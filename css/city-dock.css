@@ -1,0 +1,258 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   CITY DOCK — a city in the army dock's shell (js/city-dock.js, js/city-dock-card.js)
+   body.dock-town (it holds a town, from its opening till an army's; body.show-city-dock: and it is up): the tab row across the whole dock — the city's tabs over its card, the
+   rail (the selected card's details) over the cards; under it the city's card (#cd-card: its name,
+   ‹ › and Appoint, its line and laurel, four rows) and one row of cards — your city's one action a
+   turn and its buildings, its garrison and borders, the recruit shelf; someone else's garrison and
+   your agents there. One height, 204 px, on every tab and in every state. The shell, its tabs, its buttons, the card's rows and the pager are army-bar.css's.
+   2026-10 campaign UI rework, slices 2 and 3; the rail 2026-11 (Implemented/city-dock-rail.md);
+   campaign docks v2 2026-12 (features/Implemented/campaign-docks-v2.md).
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* The dock a grid — the tab row its whole width, the city's card and the cards under it. The tray's
+   wrapper steps out of the way (display: contents) so the tabs and the cards are the grid's own; the
+   cards take the wrapper's padding. */
+body.show-city-dock { --cab-dock-h: 204px; }
+body.dock-town .campaign-army-dock {
+  --cab-gen-w: 330px;
+  display: grid;
+  grid-template-columns: var(--cab-gen-w) minmax(0, 1fr);
+  grid-template-rows: 40px minmax(0, 1fr);
+}
+body.dock-town #cab-tray-wrap { display: contents; }
+body.dock-town #cab-tabs { grid-column: 1 / -1; grid-row: 1; min-width: 0; margin: 0 16px; }
+body.dock-town #cab-general { display: none; }
+body.dock-town #cd-card { display: grid; grid-column: 1; grid-row: 2; }
+body.dock-town #cd-card::after { top: 10px; }
+/* (the bracket over a group stands in the tray's top padding) */
+body.dock-town #cab-tray-cards {
+  grid-column: 2; grid-row: 2;
+  flex-wrap: nowrap; align-content: flex-start; align-items: flex-start; gap: var(--cab-card-gap);
+  padding: 18px 16px 8px;
+}
+
+/* ── The city's card: its head (name, ‹ ›, Appoint; its line and laurel) and four rows ── */
+#cd-card { display: none; }
+/* 12 + head 39 + 7 + four rows 100 + 6 = the 164 px under the tabs: the name clears the tab row */
+body.dock-town #cd-card { grid-template-rows: auto auto; align-content: center; gap: 7px; padding: 12px 16px 6px; }
+#cd-card .dk-name .cd-step:first-child { margin-left: -2px; }
+.cd-step {
+  flex: none; display: inline-flex; align-items: center; justify-content: center;
+  width: 18px; height: 18px; padding: 0;
+  font: 14px/1 var(--font-serif); color: var(--text-muted);
+  background: var(--cd-rail-fact); border: 1px solid var(--rule-faint); border-radius: 4px; cursor: pointer;
+}
+.cd-step:hover { color: var(--accent-gold-bright); border-color: var(--accent-gold); }
+.cd-step__n { flex: none; margin-left: 2px; font-size: 10.5px; color: var(--text-faint); }
+/* Appoint beside the name, on every tab: lit (the go colour) when you can; pressed, its choices on the rail */
+.dk-name .dk-appoint { flex: none; margin-left: auto; height: 24px; padding: 0 9px; font-size: 12px; }
+.dk-appoint[aria-pressed="true"] { color: var(--accent-gold-bright); border-color: var(--accent-gold); box-shadow: 0 0 0 1px var(--accent-gold); }
+/* the trait's laurel at the end of the town's line: its name and what it does on hover or tap; it
+   overhangs the line rather than making it taller */
+.cd-trait.ii-q {
+  flex: none; display: inline-flex; align-items: center; justify-content: center;
+  width: 20px; height: 20px; margin: -3px 0 -3px 6px; padding: 0;
+  font-size: 0; border-radius: 50%;
+  color: var(--accent-gold);
+  background: var(--panel-bg-deep);
+  border: 1px solid var(--frame-bronze);
+}
+.cd-trait .roman-ico { width: 13px; height: 13px; }
+
+/* the sea's coasts, or land you haven't charted: the card alone, where a city's card stands, at the
+   dock's left end, and only as tall as what it holds (--cd-alone-h, city-dock.js _renderAlone). Put there by
+   its margin, not its transform: the slide's -50% is the card's own width, so it rises straight up
+   (a translate to the left end ran from the middle sideways). cd-alone stays on as it slides away
+   (city-dock.js close), so it leaves narrow too. */
+body.cd-alone:not(.show-army-bar) { --cab-dock-h: var(--cd-alone-h, 204px); }
+body.cd-alone:not(.show-army-bar) .campaign-army-dock {
+  --cab-gen-w: 330px;
+  width: var(--cab-gen-w);
+  margin-left: calc((var(--cab-gen-w) - var(--cab-dock-w)) / 2);
+}
+body.dock-town.cd-alone .campaign-army-dock { grid-template-columns: var(--cab-gen-w); grid-template-rows: minmax(0, 1fr); }
+body.dock-town.cd-alone #cab-tray-wrap { display: none; }
+body.dock-town.cd-alone #cd-card { grid-row: 1; grid-template-rows: none; align-self: start; padding-bottom: 12px; }
+body.dock-town.cd-alone #cd-card::after { display: none; }
+.cd-coasts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px 16px; font-size: 11px; color: var(--text-muted); }
+.cd-coasts > span { display: flex; align-items: center; gap: 5px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: help; }
+.cd-coasts b { margin-left: auto; padding-left: 4px; font-weight: normal; color: var(--text-cream); }
+.cd-coasts b em { font-style: normal; color: var(--text-muted); }
+
+/* ── The rail: the selected card's details on the tab row (city-dock.js _renderRail) ──
+   After a bronze line, a dark well filling the row: the card's glyph in gold, what it becomes and
+   its ?, its facts as chips, its button at the far right. Nothing in it wraps or is cut: the widest
+   line any people's card can show fits every window, the tabs giving up their names where it
+   wouldn't (_fitTabs, #cab-tabs.is-tight). With no card picked, the tab's own line: the garrison and
+   its defence, a free people's clientage; Appoint's choices while it is pressed. */
+.cd-rail { flex: 1 1 auto; min-width: 0; align-self: center; display: flex; align-items: center; padding-bottom: 1px; }
+.cd-rail[hidden] { display: none; }
+.cd-rail::before {
+  content: ""; flex: none; align-self: stretch; width: 2px; margin: 1px 12px 1px 16px; border-radius: 1px;
+  background: linear-gradient(180deg, transparent, var(--accent-bronze-soft) 20%, var(--accent-bronze-soft) 80%, transparent);
+}
+.cd-rail__well {
+  flex: 1 1 auto; min-width: 0;
+  display: flex; align-items: center; gap: 8px;
+  height: 34px; padding: 0 4px 0 9px; box-sizing: border-box;
+  background: var(--cd-rail-well);
+  border: 1px solid var(--rule-faint);
+  border-radius: 5px;
+  box-shadow: var(--cd-rail-well-shade);
+}
+.cd-rail__g { flex: none; width: 18px; height: 18px; color: var(--accent-gold); }
+.cd-rail__name { flex: none; display: flex; align-items: center; margin-left: -2px; font-size: 13.5px; color: var(--text-title); white-space: nowrap; }
+.cd-rail__facts { flex: none; display: flex; gap: 5px; }
+.cd-rail__well .cab-btn { flex: none; height: 26px; margin-left: auto; padding: 0 12px; font-size: 12.5px; }
+/* Appoint's choices, side by side after its name */
+.cd-rail__well--choose .cab-btn { margin-left: 0; }
+.cd-rail__well--choose .cab-btn:first-of-type { margin-left: 6px; }
+/* the tug-of-war on the line: who, the bar, who (the defence gives way before the facts do) */
+.cd-tug { flex: 0 1 260px; min-width: 120px; display: flex; align-items: center; gap: 7px; margin-left: 10px; padding-left: 10px;
+  border-left: 1px solid var(--rule-faint); white-space: nowrap; font-size: 11px; color: var(--text-faint); }
+.cd-tug b { font: bold 14px var(--font-serif); color: var(--text-title); }
+.cd-tug .map-order__tug { flex: 1 1 auto; min-width: 40px; margin: 0; }
+.cd-tug > .ii-q { margin: 0 -2px 0 0; }
+/* a fact: its glyph and its words; good news green, time muted; an upgrade's number now, greyed, before its next */
+.cd-fact {
+  flex: none; display: inline-flex; align-items: center; gap: 4px;
+  height: 20px; padding: 0 7px 0 5px; box-sizing: border-box;
+  font-size: 11.5px; white-space: nowrap; color: var(--text-cream);
+  background: var(--cd-rail-fact);
+  border: 1px solid var(--rule-faint);
+  border-radius: 10px;
+}
+.cd-fact .roman-ico { flex: none; width: 13px; height: 13px; color: var(--accent-bronze-soft); }
+.cd-fact.is-good { color: var(--fx-gain); }
+.cd-fact.is-bad { color: var(--fx-loss); }
+.cd-fact.is-time { color: var(--text-muted); }
+.cd-fact b { font-weight: normal; color: var(--text-faint); }
+/* a window too narrow for the widest line beside the tabs' names: the tabs keep their icons (their
+   names in their tooltips) */
+#cab-tabs.is-tight .cab-tab { gap: 0; padding-left: 12px; padding-right: 12px; font-size: 0; }
+#cab-tabs.is-tight .cab-tab i { margin-left: 5px; font-size: 10.5px; }
+
+/* ── The cards ── */
+.cd-grp { display: flex; flex-direction: column; max-width: 100%; }
+.cd-grp__cards { display: flex; flex-wrap: wrap; gap: var(--cab-card-gap); }
+body.dock-town .cd-grp { flex: none; max-width: none; }
+body.dock-town .cd-grp__cards { flex-wrap: nowrap; }
+/* the bracket over a group: the city's actions (they share one a turn), the orders, the borders, an
+   agent's operations, a garrison you haven't counted. It stands in the tray's top padding (the
+   negative margin) and the group is as wide as the wider of it and its cards, so a long bracket over
+   one card stays whole. */
+.cd-grp__brk {
+  height: 10px; margin: -14px 0 4px;
+  display: flex; align-items: center; gap: 6px;
+  font-size: 9px; line-height: 10px; letter-spacing: 0.12em; text-transform: uppercase; white-space: nowrap;
+  color: var(--text-faint);
+}
+.cd-grp__brk::before, .cd-grp__brk::after { content: ""; flex: 1; min-width: 8px; height: 1px; background: var(--accent-bronze-deep); }
+.cd-grp__brk .ii-q { width: 12px; height: 12px; margin-left: -3px; }
+.cd-rule {
+  flex: none; align-self: stretch; width: 1px; margin: 4px 8px;
+  background: linear-gradient(180deg, transparent, var(--tb-rule), transparent);
+}
+
+/* a building, an action, an order or an empty slot: as tall as a card with its name under it, so every
+   tab's cards stand one height; ten of them in a row fit the dock beside the list at 1920 px
+   (army-bar.js DOCK_ROW_W) */
+.cd-card {
+  --cat: var(--accent-bronze-deep);
+  position: relative; flex: none;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  width: 88px; height: var(--cab-card-h); margin: 0; padding: 12px 4px 19px; box-sizing: border-box;
+  font-family: var(--font-serif);
+  cursor: pointer;
+  background: var(--cd-card-bg);
+  border: 1px solid var(--cd-card-border);
+  border-top: 3px solid var(--cat);
+  border-radius: 3px;
+}
+body.dock-town .cd-card { height: 116px; }
+.cd-card[data-cat="military"] { --cat: var(--cat-military); }
+.cd-card[data-cat="economy"]  { --cat: var(--cat-economy); }
+.cd-card[data-cat="civic"]    { --cat: var(--cat-civic); }
+.cd-card[data-cat="strategic"] { --cat: var(--cat-strategic); }
+.cd-card[data-cat="trade"]    { --cat: var(--cat-trade); }
+.cd-card[data-cat="culture"]  { --cat: var(--cat-culture); }
+.cd-card:hover { filter: brightness(1.15); }
+.cd-card[disabled] { cursor: default; filter: none; }
+.cd-card[disabled] .cd-card__g, .cd-card[disabled] .cd-card__name { opacity: 0.45; }
+.cd-card.is-sel { box-shadow: 0 0 0 2px var(--accent-gold), 0 0 12px rgba(240, 192, 64, 0.55); }
+.cd-card .cd-card__g { width: 32px; height: 32px; color: var(--accent-gold-soft); }
+.cd-card.is-off .cd-card__g,
+.cd-card.is-off .cd-card__name { opacity: 0.45; }
+/* a subject's card (the Subjects tab): its emblem in the glyph's place, a mark while it is sent here */
+.cd-card .dip-medal { width: 40px; height: 40px; margin: -4px 0 -2px; }
+.cd-card.is-off .dip-medal { opacity: 0.45; }
+.cd-card .cd-card__mark { position: absolute; left: 4px; top: 4px; width: 15px; height: 15px; color: var(--accent-gold-bright); }
+.cd-card__top { position: absolute; right: 4px; top: 1px; font-size: 9.5px; color: var(--accent-gold-soft); }
+.cd-stars b { font-weight: normal; letter-spacing: -1px; color: var(--cd-star-off); }
+.cd-stars b.on { color: var(--accent-gold-bright); }
+.cd-card__name { margin-top: 6px; font-size: 11.5px; line-height: 1.15; text-align: center; color: var(--text-title); }
+.cd-card__foot {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  display: flex; align-items: center; justify-content: center;
+  height: 17px;
+  font-size: 10.5px;
+  color: var(--accent-gold-bright);
+  background: rgba(0, 0, 0, 0.6);
+  border-top: 1px solid var(--accent-bronze-deep);
+}
+.cd-card__foot.is-done { color: var(--fx-gain); }
+/* a price: the coin, then the number (a card's foot, the Recruit shelf) */
+.roman-ico.cd-price { width: 10px; height: 10px; margin: 0 3px; }
+.cab-shelf__price { display: flex; align-items: center; font-size: 10.5px; line-height: 1; color: var(--accent-gold-bright); }
+.cab-shelf__price.is-short, .cab-shelf__offer.is-off .cab-shelf__price { color: var(--text-faint); }
+.cd-card.is-off .cd-card__foot { font-style: italic; color: var(--text-faint); }
+/* a building going up: how far, as its foot's top rule */
+.cd-card__bar {
+  position: absolute; left: 0; bottom: 17px; z-index: 1;
+  width: 100%; height: 2px;
+  appearance: none; -webkit-appearance: none;
+  border: none; border-radius: 0;
+  background: rgba(0, 0, 0, 0.5);
+  overflow: hidden;
+}
+.cd-card__bar::-webkit-progress-bar { background: rgba(0, 0, 0, 0.5); }
+.cd-card__bar::-webkit-progress-value { background: var(--accent-gold); }
+.cd-card__bar::-moz-progress-bar { background: var(--accent-gold); }
+/* the empty slots, folded into one card ("+ n free"), and the build list's way back: solid enough
+   to read as a place to fill, the + in gold */
+.cd-card--empty { justify-content: center; padding: 0; border: 1px dashed var(--accent-bronze-soft); background: var(--cd-rail-fact); }
+.cd-card--empty .cd-card__g { color: var(--accent-gold); }
+.cd-card--empty:hover { border-style: solid; border-color: var(--accent-gold); }
+.cd-card__free { position: absolute; left: 0; right: 0; bottom: 8px; font-size: 10.5px; text-align: center; color: var(--text-muted); }
+.cd-card--back .cd-card__g { color: var(--text-faint); }
+.cd-card--back { padding-top: 0; padding-bottom: 0; }
+/* the Garrison tab's orders: Reinforce, or Diplomacy ↗ */
+.cd-card.dk-order { width: 76px; padding-bottom: 12px; }
+
+/* the garrison's men and docked ships: the dock's own cards */
+.cd-unit { display: inline-block; flex: none; }
+.cd-unit .cab-card { margin: 0; cursor: pointer; }   /* a click: its stats (city-dock.js _garrisonStats) */
+.cd-unit[data-myst] .cab-card { cursor: default; }
+
+/* a border on the Garrison tab: its people's colour, its men (or ? until scouted), "yours" in green,
+   red when it could take the city */
+.dk-border {
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  width: 68px; height: var(--cab-card-h); margin: 0; padding: 0; box-sizing: border-box;
+  border: 1px solid var(--rule-faint); border-radius: 3px; background: var(--cd-rail-well);
+  font: 10.5px var(--font-serif); color: var(--text-faint); cursor: pointer;
+}
+.dk-border:hover { border-color: var(--accent-gold); filter: brightness(1.15); }   /* a click: that city */
+.dk-border .cd-dot { position: absolute; top: 6px; left: 6px; width: 9px; height: 9px; }
+.dk-border b { font: bold 22px/1 var(--font-serif); color: var(--text-title); }
+.dk-border em { font-style: normal; text-align: center; }
+.dk-border.is-threat { border-color: var(--fx-loss); }
+.dk-border.is-threat b { color: var(--fx-loss); }
+.dk-border.is-yours b { color: var(--fx-gain); }
+
+/* the recruit shelf (army-bar.css): the warships after a rule. No price and no reason under a card —
+   the selected card's line and button say them — so the cards line up by their tops */
+.cab-shelf .cd-rule { align-self: stretch; }
+body.dock-town .cab-shelf { flex-wrap: nowrap; align-items: flex-start; gap: var(--cab-card-gap); }
+body.dock-town .cab-shelf__offer { flex: none; width: 76px; }
+body.dock-town .cab-shelf__name { max-width: 76px; font-size: 10.5px; white-space: normal; text-align: center; }

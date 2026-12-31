@@ -1,0 +1,83 @@
+/* ── MAP MODES — the menu and the key (js/map-modes.js, its menu half) ──────────────────────────
+   Campaign UI rework, the nav-panels slice (step 6). The topbar's Map button opens a menu of the modes as
+   tiles, each with its glyph, the active one lit; the menu is placed under the button on open. The active
+   mode's key stands on the map, bottom-left (above the dock while it is up), while any mode but Political
+   is on, with a ✕ back to Political. Glyphs at 32 px on the tiles, 16 px in the key. */
+
+.map-mode-menu {
+  position: absolute;
+  top: 78px;
+  right: 18px;
+  z-index: var(--z-popover);
+  width: 348px;
+  padding: 10px;
+  display: none;
+  border-radius: 6px;
+  background: var(--tb-pill-bg);
+  border: 1px solid var(--tb-pill-border);
+  box-shadow: var(--bhud-drop);
+}
+.map-mode-menu.is-open { display: block; }
+
+.map-mode-menu__title { display: flex; align-items: center; gap: 7px; margin: 0 2px 8px; font-size: 10.5px; letter-spacing: 2px; text-transform: uppercase; color: var(--accent-bronze-soft); }
+.map-mode-menu__title .roman-ico { width: 16px; height: 16px; color: var(--accent-gold); }
+
+#map-mode-menu-list { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+.map-mode-tile { display: flex; flex-direction: column; align-items: center; gap: 4px; margin: 0; padding: 8px 2px 6px; border-radius: 4px; cursor: pointer;
+                 font: 11.5px var(--font-serif); color: var(--text-muted); background: var(--dip-card-bg); border: 1px solid var(--rule-faint); }
+.map-mode-tile[hidden] { display: none; }
+.map-mode-tile .roman-ico { width: 32px; height: 32px; color: var(--accent-bronze-soft); }
+.map-mode-tile > span:last-child { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.map-mode-tile:hover { color: var(--text-cream); border-color: var(--accent-bronze-soft); }
+.map-mode-tile.is-on { color: var(--accent-gold-bright); border-color: var(--accent-gold); background: rgba(70, 44, 6, 0.75); }
+.map-mode-tile.is-on .roman-ico { color: var(--accent-gold); }
+
+/* ── the key on the map ── */
+.map-mode-key {
+  position: fixed;
+  left: max(14px, calc(var(--safe-corner) / var(--ui-scale, 1)));   /* clear of a rounded screen corner */
+  bottom: 16px;
+  z-index: var(--z-map-floating);
+  zoom: var(--ui-scale, 1);
+  max-width: calc((100vw - 28px) / var(--ui-scale, 1));   /* as wide as its rows (and their ? lines), never past the window */
+  padding: 8px 12px;
+  border-radius: 6px;
+  background: var(--tb-pill-bg);
+  border: 1px solid var(--tb-pill-border);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+  font: 13px var(--font-serif);
+  color: var(--text-cream);
+}
+.map-mode-key[hidden] { display: none; }
+body.show-army-bar .map-mode-key,
+body.show-city-dock .map-mode-key { bottom: calc(var(--cab-dock-h) + 16px); }
+body.battle-fullscreen .map-mode-key { display: none; }
+.map-mode-key__hd { display: flex; align-items: center; gap: 8px; }
+.map-mode-key__hd .roman-ico { width: 16px; height: 16px; color: var(--accent-gold); }
+.map-mode-key__hd b { font-weight: normal; letter-spacing: 0.5px; }
+.map-mode-key__x { margin: 0 0 0 auto; padding: 0 6px; border: none; border-radius: 3px; cursor: pointer; background: none; font: 13px var(--font-serif); color: var(--text-muted); }
+.map-mode-key__x:hover { color: var(--text-cream); background: rgba(255, 255, 255, 0.06); }
+.map-mode-key__q { margin: 0; padding: 0; width: 18px; height: 18px; border-radius: 50%; cursor: pointer; background: none;
+                   border: 1px solid var(--accent-bronze-soft); font: 11px/16px var(--font-serif); color: var(--text-muted); }
+.map-mode-key__q:hover, .map-mode-key__q[aria-pressed="true"] { color: var(--accent-gold-bright); border-color: var(--accent-gold); }
+
+/* one row per colour: the swatch (or the mark), the words, and — after the ? — its line beside them */
+.map-mode-key__list { display: grid; grid-template-columns: auto; gap: 5px 18px; margin-top: 6px; padding-top: 7px;
+                      border-top: 1px solid var(--rule-faint); font-size: 12.5px; color: var(--text-muted); }
+.map-mode-key.is-cols .map-mode-key__list { grid-auto-flow: column; grid-template-rows: repeat(var(--rows, 5), auto); }
+.map-mode-key__row { display: grid; grid-template-columns: 20px auto; align-items: center; gap: 8px; white-space: nowrap; }
+.map-mode-key__sw { width: 18px; height: 14px; border-radius: 2px; border: 1px solid rgba(0, 0, 0, 0.55);
+                    background: linear-gradient(var(--fill), var(--fill)), var(--map-key-ground); }
+.map-mode-key__sw--sea { background: var(--fill); }
+.map-mode-key__mark { justify-self: center; image-rendering: pixelated; }
+.map-mode-key__help { display: none; font-size: 11.5px; opacity: 0.85; }
+.map-mode-key.is-help .map-mode-key__row { grid-template-columns: 20px 118px auto; }
+.map-mode-key.is-help .map-mode-key__row--ramp { grid-template-columns: 20px 172px auto; }
+.map-mode-key.is-help .map-mode-key__help { display: block; }
+.map-mode-key.is-help .map-mode-key__row > span:not(.map-mode-key__help) { color: var(--text-cream); }
+
+/* a scale: its title, the bar, its two ends under it */
+.map-mode-key__ramp { display: grid; gap: 3px; white-space: nowrap; }
+.map-mode-key__ramp-t { font-size: 11px; letter-spacing: 1px; text-transform: uppercase; color: var(--accent-bronze-soft); }
+.map-mode-key__bar { width: 170px; height: 11px; border-radius: 2px; border: 1px solid rgba(0, 0, 0, 0.55); background: var(--ramp), var(--map-key-ground); }
+.map-mode-key__ends { display: flex; justify-content: space-between; width: 172px; font-size: 11.5px; }

@@ -1,0 +1,187 @@
+/* ── The topbar: two pills (2026-10 campaign UI rework, 8c) ───────────────────────
+   Left, the realm: the player's medallion and name with the turn and season, then each
+   figure with its glyph — the treasury with its trend, meters for provinces (toward the
+   win), unrest and war exhaustion. Right, the orders: a glyph and its word (or the glyph
+   alone in a bronze plate: Settings → "Topbar buttons: Glyphs only"), the menu, and End
+   Turn, the one gilt plate. The alert rail hangs under the left pill (alert-rail.css).
+   See docs/features/Implemented/campaign-ui-rework.md, 8c. */
+.topbar-left,.topbar-right{
+  position:absolute;top:0;height:var(--tb-h);display:flex;align-items:center;gap:12px;
+  padding:0 14px 0 6px;font-family:var(--font-serif);
+  background:var(--tb-pill-bg);border:1px solid var(--tb-pill-border);border-top-color:var(--tb-pill-top);
+  border-radius:6px;box-shadow:var(--tb-pill-shadow);pointer-events:auto;
+}
+.topbar-left{left:0}
+.topbar-right{right:0;padding:0 7px 0 8px}
+.tb-rule{width:1px;align-self:stretch;margin:10px 0;flex:none;background:linear-gradient(180deg,transparent,var(--tb-rule),transparent)}
+
+/* Whose realm, and when (hovering it opens the season's tip). */
+.tb-realm{display:flex;align-items:center;gap:8px;padding:2px 8px 2px 0;border-radius:4px}
+.tb-realm__medal{width:32px;height:32px;flex:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,0.65))}
+.tb-realm__medal img{display:block;width:100%;height:100%}
+.tb-realm__medal:empty{display:none}
+.tb-realm__name{font:700 14px/1 'Cinzel',var(--font-serif);letter-spacing:0.16em;color:var(--accent-gold);text-shadow:0 0 12px rgba(240,192,64,0.25);white-space:nowrap}
+.tb-realm__when{display:flex;align-items:center;gap:5px;margin-top:5px;font-size:11.5px;line-height:1;color:var(--text-muted);white-space:nowrap}
+.tb-realm__when b{font-weight:normal;color:var(--text-cream)}
+.tb-realm__dot{color:var(--text-dim)}
+
+/* The season's colour, for its icon in the bar and the title of its tip. */
+[data-season="Spring"]{--season:var(--season-spring)}
+[data-season="Summer"]{--season:var(--season-summer)}
+[data-season="Autumn"]{--season:var(--season-autumn)}
+[data-season="Winter"]{--season:var(--season-winter)}
+#t-season-icon{width:16px;height:16px;color:var(--season)}
+
+/* A figure: its glyph, the number, and under it a trend or a meter. */
+.tb-stat{display:flex;align-items:center;gap:7px;padding:4px 6px;border-radius:4px;white-space:nowrap}
+.tb-realm:hover,.tb-stat:hover{background:var(--tb-hover)}
+.tb-stat__ico.roman-ico{width:16px;height:16px;flex:none;color:var(--tb-glyph)}
+.tb-stat__v{font-size:15px;line-height:1;color:var(--text-cream);font-variant-numeric:tabular-nums}
+#t-gold{color:var(--tb-gold)}
+#t-gold.is-neg{color:var(--tb-gold-neg)}
+.tb-stat__of{font-size:11px;color:var(--text-faint)}
+.tb-stat__sub{margin-top:4px;font-size:10.5px;line-height:1;color:var(--fx-gain)}
+.tb-stat__sub.is-neg{color:var(--fx-loss)}
+/* topbar.js sets --fill on each meter */
+.tb-meter{display:block;width:44px;height:3px;margin-top:5px;border-radius:2px;overflow:hidden;background:var(--tb-meter-bg);box-shadow:0 0 0 1px var(--tb-meter-ring)}
+.tb-meter::before{content:"";display:block;width:var(--fill,0%);height:100%;background:var(--accent-bronze-soft)}
+.tb-meter--win::before{background:linear-gradient(90deg,var(--accent-gold-amber),var(--accent-gold))}
+.tb-stat.is-warn .tb-stat__ico{color:var(--fx-warn)}
+.tb-stat.is-warn .tb-stat__v{color:var(--tb-warn)}
+.tb-stat.is-warn .tb-meter::before{background:var(--fx-warn)}
+.tb-stat.is-danger .tb-stat__ico{color:var(--fx-loss)}
+.tb-stat.is-danger .tb-stat__v{color:var(--tb-danger)}
+.tb-stat.is-danger .tb-meter::before{background:var(--fx-loss)}
+
+/* The strain chip after the treasury's figure, by tier (topbar.js sets data-tier). */
+.tb-strain{margin-left:6px;padding:1px 5px;border:1px solid currentColor;border-radius:3px;font-size:9.5px;font-weight:bold;letter-spacing:0.08em;text-transform:uppercase;vertical-align:2px;color:var(--tb-gold-neg)}
+.tb-strain[data-tier="1"]{color:var(--tb-strain-1)}
+.tb-strain[data-tier="2"]{color:var(--tb-strain-2)}
+.tb-strain[hidden]{display:none}
+
+/* A figure with a hover tip (the realm's season, the treasury); mobile-ui opens it on a tap. */
+.tstat--tip{position:relative;cursor:help}
+.tb-tip{
+  position:absolute;top:calc(100% + 8px);left:50%;transform:translateX(-50%);min-width:210px;
+  padding:10px 14px;background:var(--surface-solid);border:1px solid var(--tip-border);border-top-color:var(--tb-pill-top);border-radius:6px;
+  box-shadow:var(--tip-shadow);z-index:var(--z-tooltip);font-family:var(--font-serif);font-weight:normal;
+  color:var(--text-muted);text-align:left;pointer-events:none;
+}
+.tb-tip--wide{min-width:240px}
+.tb-tip__title{
+  display:flex;align-items:center;gap:7px;font-weight:bold;font-size:12px;color:var(--season,var(--accent-gold-warm));
+  border-bottom:1px solid var(--tip-rule);padding-bottom:5px;margin-bottom:6px;
+}
+.tb-tip--wide .tb-tip__title{letter-spacing:0.5px}
+.tb-tip__title .roman-season-icon{width:16px;height:16px;margin-right:1px}
+.tb-tip__ico.roman-ico{width:16px;height:16px;color:var(--tb-glyph)}
+.tb-tip__rows{font-size:11px;line-height:1.7}
+.tb-tip__rows--season{line-height:1.8}
+.tb-tip__row{display:flex;justify-content:space-between;gap:14px}
+.tb-tip__rows--season .tb-tip__row{gap:12px}
+.tb-tip__k{color:var(--tip-label)}
+.tb-tip__v--pos{color:var(--tip-pos)}
+.tb-tip__v--neg{color:var(--tip-neg)}
+.tb-tip__v--note{color:var(--tip-label)}
+.tb-tip__total{border-top:1px solid var(--tip-rule);margin-top:6px;padding-top:5px;font-weight:bold;color:var(--accent-gold-warm)}
+.tb-tip__total--neg{color:var(--tip-neg)}
+/* Provinces', unrest's and war exhaustion's tips (topbar.js): a count after a row's name, a
+   section's heading, and the ladder of thresholds — the ones passed lit, the next plain. */
+.tb-tip__note{margin-left:6px;font-size:10px;color:var(--text-faint)}
+.tb-tip__sub{margin:8px 0 1px;padding-top:6px;border-top:1px solid var(--tip-rule);font-size:10px;letter-spacing:0.08em;text-transform:uppercase;color:var(--tip-label)}
+.tb-tip__steps{margin-top:8px;padding-top:6px;border-top:1px solid var(--tip-rule);line-height:1.55}
+.tb-tip__step{display:flex;gap:10px;color:var(--text-dim)}
+.tb-tip__step + .tb-tip__step{margin-top:3px}
+.tb-tip__step b{flex:none;width:20px;text-align:right;font-weight:normal;font-variant-numeric:tabular-nums}
+.tb-tip__step.is-next{color:var(--text-muted)}
+.tb-tip__step.is-reached{color:var(--tb-warn)}
+.tb-stat.is-danger .tb-tip__step.is-reached{color:var(--tb-danger)}
+/* War exhaustion under unrest's tip, only where its own figure is hidden (mobile.css). */
+.tb-tip__part--exhaust{display:none}
+
+/* The orders: a glyph and its word, flat until hovered. */
+.tb-btns{display:flex;gap:2px;flex-shrink:0;align-items:center}
+.tbtn{padding:8px 16px;border-radius:6px;font-family:Georgia,serif;font-size:13px;cursor:pointer;border:1px solid var(--accent-bronze);background:var(--panel-bg-btn);color:var(--accent-gold-soft);white-space:nowrap}
+.tbtn:hover:not([disabled]){background:var(--panel-bg-btn-hover)}
+#topbar .tb-order{
+  position:relative;display:flex;align-items:center;gap:6px;height:36px;padding:0 9px;
+  border:1px solid transparent;border-radius:4px;background:none;color:var(--text-muted);font:12.5px/1 var(--font-serif);
+}
+#topbar .tb-order[hidden]{display:none}
+#topbar .tb-order:hover:not([disabled]){background:var(--tb-hover);border-color:var(--tb-plate-border);color:var(--text-cream)}
+.tb-order__g.roman-ico{width:16px;height:16px;color:var(--tb-glyph)}
+#topbar .tb-btns > .tb-rule{margin:10px 4px}
+/* Glyphs only (Settings), and when the two pills would meet (topbar.js #topbar.is-cramped):
+   the words go and the glyphs stay; each button's title still names it. */
+body.tb-glyphs-only .tb-order__t,
+#topbar.is-cramped .tb-order__t{display:none}
+#topbar.is-cramped .tb-order{padding:0 8px}
+/* …and when the glyphs alone still meet the figures (a window under ~1,200 px: a web page's frame): both pills close
+   up, every figure kept. Past that, both drawn smaller by what is missing (topbar.js --tb-squeeze). */
+#topbar.is-tight .topbar-left{gap:4px;padding-right:6px}
+#topbar.is-tight .topbar-right{padding:0 5px}
+#topbar.is-tight .tb-realm{padding-right:2px;gap:6px}
+#topbar.is-tight .tb-realm__name{font-size:12.5px;letter-spacing:0.05em}
+#topbar.is-tight .tb-realm__when{gap:3px;font-size:11px}
+#topbar.is-tight .tb-stat{gap:4px;padding:4px 3px}
+#topbar.is-tight .tb-meter{width:34px}
+#topbar.is-tight .tb-order{padding:0 5px}
+#topbar.is-tight .tb-btns{gap:1px}
+#topbar.is-tight .tb-btns > .tb-rule{margin:10px 2px}
+#topbar.is-tight .tbtn-end{margin-left:2px;padding:0 8px;letter-spacing:0.05em}
+#topbar.is-squeezed :is(.topbar-left,.topbar-right){zoom:var(--tb-squeeze,1)}
+body.tb-glyphs-only .tb-btns{gap:5px}
+body.tb-glyphs-only #topbar .tb-order{width:38px;height:38px;padding:0;justify-content:center;border-color:var(--tb-plate-border);background:var(--tb-plate-bg);box-shadow:var(--tb-plate-shine)}
+body.tb-glyphs-only #topbar .tb-order:hover:not([disabled]){border-color:var(--accent-gold)}
+body.tb-glyphs-only .tb-order__g.roman-ico{width:16px;height:16px}
+/* The coins: something waits behind an order, so its glyph is struck on a coin, in the glyph's own place (the bar
+   grows no wider, the word stays put). Red: it needs you now — answers, the council's sitting, a bad event. Gold:
+   something to take — a reward, a story's choice, a bloc running high. Green: a good event. How many is the alert
+   rail's to say. data-wants: II.topbar.wants; Events: data-event, this turn's event (random-events.js), and where it
+   has none data-story (politics-ui.js). docs/features/Implemented/topbar-coins.md */
+.tb-order[data-wants="act"],#btn-events[data-event="bad"]{--coin:var(--coin-act);--coin-edge:var(--coin-rim-act);--coin-glyph:var(--accent-gold-bright)}
+.tb-order[data-wants="ready"],#btn-events[data-story]:not([data-event]){--coin:var(--coin-ready);--coin-edge:var(--coin-rim);--coin-glyph:var(--coin-ink)}
+#btn-events[data-event="good"]{--coin:var(--coin-good);--coin-edge:var(--coin-rim);--coin-glyph:var(--coin-ink)}
+.tb-order:is([data-wants],[data-event],[data-story])::before{
+  content:"";position:absolute;top:50%;left:2px;width:24px;height:24px;margin-top:-12px;border-radius:50%;
+  background:var(--coin);box-shadow:inset 0 0 0 1px var(--coin-edge),var(--coin-drop);
+}
+.tb-order:is([data-wants],[data-event],[data-story]) .tb-order__g.roman-ico{position:relative;left:-3px;color:var(--coin-glyph)}
+/* the glyph alone: the coin in the middle of its button */
+body.tb-glyphs-only .tb-order:is([data-wants],[data-event],[data-story])::before,
+#topbar.is-cramped .tb-order:is([data-wants],[data-event],[data-story])::before{left:50%;margin-left:-12px}
+body.tb-glyphs-only .tb-order:is([data-wants],[data-event],[data-story]) .tb-order__g.roman-ico,
+#topbar.is-cramped .tb-order:is([data-wants],[data-event],[data-story]) .tb-order__g.roman-ico{left:0}
+/* The menu: its columns in a bronze plate. */
+#topbar #btn-savemenu{width:36px;min-width:0;height:36px;padding:0;border-color:var(--tb-plate-border);border-radius:4px;background:var(--tb-plate-bg);box-shadow:var(--tb-plate-shine)}
+#topbar #btn-savemenu:hover:not([disabled]){border-color:var(--accent-gold)}
+/* End Turn: the one gilt plate. */
+#topbar .tbtn-end{
+  height:38px;margin-left:4px;padding:0 13px 0 15px;border:1px solid var(--accent-gold);border-radius:4px;
+  font:700 12.5px/1 'Cinzel',var(--font-serif);letter-spacing:0.12em;text-transform:uppercase;color:var(--tb-end-text);
+  background:var(--tb-end-bg);box-shadow:var(--tb-end-shadow);
+}
+#topbar .tbtn-end:hover:not([disabled]){filter:brightness(1.15)}
+#topbar .tbtn-end[disabled]{filter:grayscale(0.6) brightness(0.7);cursor:default}
+
+body.treasury-strained #topbar{top:var(--tb-strained-top)}
+
+/* Treasury strain (negative gold) */
+#treasury-strain-banner.treasury-strain-banner{
+  display:block;margin:0;padding:8px 14px;border-radius:6px;
+  position:absolute;top:6px;left:20px;right:20px;z-index:25;
+  border:1px solid rgba(200,80,40,0.55);background:linear-gradient(180deg,rgba(60,18,8,0.92) 0%,rgba(28,8,4,0.9) 100%);
+  color:#e8c8a0;font-size:12px;line-height:1.45;font-family:Georgia,serif;
+  box-shadow:0 4px 18px rgba(0,0,0,0.45);
+}
+#treasury-strain-banner[hidden]{display:none}
+#treasury-strain-banner .tsb-icon{margin-right:8px;color:#ff8844}
+#treasury-strain-banner .tsb-main{display:inline;margin-right:10px;color:#f0a070}
+#treasury-strain-banner .tsb-sub{display:block;margin-top:4px;font-size:11px;color:#c89878}
+
+#msgbar{position:absolute;padding-bottom: 10px;padding-top: 10px;bottom:var(--msg-bottom, 50px);left:50%;transform:translateX(-50%);text-align:center;color:#c8a050;font-style:italic;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding:4px 14px;max-width:var(--msg-max, 62vw);background:rgba(8,4,0,.72);border:1px solid rgba(106,74,8,.55);border-radius:999px;z-index:var(--z-map-overlay)}
+.vol-wrap{display:flex;align-items:center;gap:5px}
+#btn-vol{padding:8px 11px 8px 28px;font-size:13px;letter-spacing:0;min-width:52px}
+#vol-slider{-webkit-appearance:none;appearance:none;width:62px;height:3px;border-radius:2px;background:#3a2208;outline:none;cursor:pointer;vertical-align:middle}
+#vol-slider::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;background:var(--accent-gold);border:1px solid var(--accent-gold-border);cursor:pointer}
+#vol-slider::-moz-range-thumb{width:13px;height:13px;border-radius:50%;background:var(--accent-gold);border:1px solid var(--accent-gold-border);cursor:pointer;border:none}

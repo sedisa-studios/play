@@ -1,0 +1,113 @@
+/* ── DIPLOMACY — the Clients tab (js/diplomacy-ui-clients.js, diplomacy-ui-sheet.js) ─────────
+   The list at the left, whoever is picked on the sheet at the right: its head on one line, then its columns.
+   Nothing here moves at a click: the reasons keep room for the longest list among your subjects (--rows, set by
+   the sheet), the columns for the tallest, and a free people's sheet stands as tall as a subject's. */
+
+#dip-clients { display: grid; grid-template-columns: 288px minmax(0, 1fr); gap: 16px; min-height: 0; overflow: hidden; }
+#dip-head { display: flex; align-items: center; gap: 20px; margin: 0 18px 0 auto; font-size: 12.5px; white-space: nowrap; }
+#dip-head.is-off { visibility: hidden; }
+
+/* ── the list ── */
+.dip-clist { display: flex; flex-direction: column; min-width: 0; min-height: 0; height: 0; min-height: 100%; }
+.dip-clist__in { flex: 1; display: flex; flex-direction: column; gap: 3px; min-height: 0; overflow: hidden; }
+.dip-clist__in > .is-off { display: none; }
+.dip-clist__in > * { flex: none; }
+.dip-list__k { display: flex; align-items: center; margin: 10px 0 4px; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-faint); }
+.dip-list__k:first-child { margin-top: 0; }
+.dip-clist .dip-pow { box-sizing: border-box; padding: 5px 9px; }
+.dip-clist .dip-pow--still, .dip-clist .dip-pow--still:hover { cursor: default; background: var(--dip-card-bg); }
+.dip-clist .dip-pow__id { min-width: 0; }
+.dip-clist small { display: block; overflow: hidden; font-size: 11.5px; white-space: nowrap; text-overflow: ellipsis; color: var(--text-faint); }
+.dip-clist small.is-on { color: var(--order-march); } .dip-clist small.is-break { color: var(--fx-loss); }
+.dip-loyal { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; margin-left: auto; font: bold 14px var(--font-serif); }
+.dip-loyal .dip-meter i { background: currentColor; }
+.dip-cpages { justify-content: center; margin-top: 6px; }
+.is-loyal { color: var(--fx-gain); } .is-waver { color: var(--odds-even); } .is-break { color: var(--fx-loss); }
+
+/* ── the sheet's head ── */
+.dsh { min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.dsh-hd { display: flex; align-items: center; gap: 14px; min-height: 64px; padding: 4px 0 12px; border-bottom: 1px solid var(--rule-faint); }
+.dsh-id { flex: none; max-width: 34%; min-width: 0; } .dsh-id b { display: block; font-size: 21px; color: var(--fl); } .dsh-id .dip-towns { flex-wrap: nowrap; margin-top: 5px; white-space: nowrap; }
+.dsh-ladder { flex: 1 1 auto; max-width: 520px; margin: 0 0 0 14px; white-space: nowrap; } .dsh-ladder .ii-q { margin-left: 4px; }
+.dsh-run { position: relative; flex: 1; display: flex; align-items: center; min-width: 34px; }
+.dsh-run em { position: absolute; left: 0; right: 0; bottom: 5px; font-style: normal; font-size: 10.5px; text-align: center; color: var(--text-muted); }
+.dsh-ask { flex: none; display: flex; align-items: center; gap: 7px; margin-left: auto; padding: 6px 6px 6px 13px; font-size: 14px; white-space: nowrap; color: var(--fl);
+  border: 1px solid var(--fc); border-radius: 5px; background: color-mix(in srgb, var(--fc) 16%, transparent); }
+.dsh-ask .dip-btn { padding: 5px 10px; font-size: 12.5px; } .dsh-ask .dip-btn:first-of-type { margin-left: 8px; }
+.help-ranks { display: grid; grid-template-columns: repeat(4, auto); gap: 3px 16px; white-space: nowrap; }
+.ii-help-tip:has(.help-ranks) { max-width: none; }
+.ii-help-tip .help-ranks b { color: var(--text-faint); } .ii-help-tip .help-ranks b.is-here { color: var(--accent-gold-bright); }
+
+/* ── its columns ── */
+.dsh-cols { flex: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; min-height: 364px; margin-top: 12px; }
+.dsh-cols--free { align-items: start; }
+.dsh-like { visibility: hidden; align-self: stretch; display: grid; }
+.dsh-col { display: flex; flex-direction: column; gap: 7px; min-width: 0; padding: 11px 13px 13px; border-radius: 5px; background: var(--dip-card-bg); border: 1px solid var(--rule-faint); }
+.dsh-k { display: flex; align-items: center; gap: 7px; min-height: 22px; font-size: 15px; color: var(--text-title); }
+.dsh-k .roman-ico { width: 18px; height: 18px; color: var(--accent-gold); }
+.dsh-k em { display: flex; align-items: center; gap: 6px; margin-left: auto; font-style: normal; font-size: 12.5px; } .dsh-k > .ii-q { margin-left: 0; }
+.dsh-big { display: flex; align-items: baseline; gap: 8px; margin-top: 2px; } .dsh-big b { font: bold 30px/1 var(--font-serif); } .dsh-big span { font-size: 13px; } .dsh-big em.is-held { margin-left: auto; color: var(--text-muted); } .dsh-big em { margin-left: -3px; font-style: normal; font-size: 13px; white-space: nowrap; }
+.dsh-bar { position: relative; height: 8px; margin: 4px 0 17px; border-radius: 4px; background: rgba(0, 0, 0, 0.55); box-shadow: 0 0 0 1px var(--dip-card-border); }
+.dsh-bar i { position: absolute; left: 0; top: 0; bottom: 0; width: var(--fill); border-radius: 4px; background: currentColor; }
+.dsh-bar u { position: absolute; top: -3px; bottom: -3px; left: var(--at); width: 2px; background: var(--text-cream); opacity: 0.8; }
+.dsh-bar u::after { content: attr(data-w); position: absolute; top: 15px; left: 50%; transform: translateX(-50%); font: 10.5px var(--font-serif); white-space: nowrap; color: var(--text-faint); }
+.dsh-why { --row: 21px; display: grid; grid-auto-rows: var(--row); align-content: start; min-height: calc(var(--row) * var(--rows) + 4px); }
+.dsh-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; color: var(--text-muted); }
+.dsh-row.is-sum { margin-top: 2px; padding-top: 4px; border-top: 1px solid var(--rule-faint); color: var(--text-cream); }
+.dsh-nil { color: var(--text-faint); }
+
+/* every button: the verb, under it what it changes or why it can't, at the right its price or › */
+.dsh-acts { display: flex; flex-direction: column; gap: 6px; margin-top: auto; padding-top: 6px; }
+.dsh-acts .dip-btn { width: 100%; min-height: 43px; box-sizing: border-box; white-space: normal; }
+.dsh-acts .dip-btn > span:not(.roman-ico) { flex: 1; min-width: 0; }
+.dsh-acts .dip-btn small { color: var(--fx-gain); } .dsh-acts .dip-btn small.is-cost { color: var(--fx-loss); }
+.dsh-acts .dip-btn small.is-why, .dsh-acts .dip-btn[disabled] small { color: var(--text-muted); }
+.dsh-acts .dip-btn em, .dsh-ask .dip-btn em { display: inline-flex; align-items: center; justify-content: flex-end; gap: 4px; min-width: 34px; padding-left: 0; border-left: 0; font-size: 13px; white-space: nowrap; color: var(--text-cream); }
+.dsh-ask .dip-btn em { min-width: 0; margin-left: 4px; }
+.dsh-acts .dip-btn em .roman-ico, .dsh-ask .dip-btn em .roman-ico, .dsh-orders em .roman-ico { width: 13px; height: 13px; color: var(--accent-gold); }
+.dsh-acts .dip-btn em.dsh-next, .dsh-orders em.dsh-next { font-size: 19px; line-height: 1; color: var(--text-muted); }
+
+/* the army: its units, and its orders as one choice */
+.dsh-units { display: flex; gap: 3px; } .dsh-units i { flex: 0 1 15px; height: 18px; border-radius: 2px; background: var(--accent-gold-soft); box-shadow: 0 0 0 1px var(--accent-bronze); }
+.dsh-units i.is-gap { background: transparent; box-shadow: inset 0 0 0 1px var(--accent-bronze-dark); }
+.dsh-orders { flex: 1; display: grid; grid-auto-rows: 1fr; gap: 4px; max-height: 190px; }
+.dsh-orders button { display: flex; align-items: center; gap: 8px; width: 100%; box-sizing: border-box; padding: 7px 10px; font: 13px var(--font-serif); text-align: left; cursor: pointer;
+  color: var(--text-muted); background: transparent; border: 1px solid var(--rule-faint); border-radius: 4px; }
+.dsh-orders button .roman-ico { flex: none; width: 16px; height: 16px; }
+.dsh-orders button em { display: inline-flex; align-items: center; gap: 4px; margin-left: auto; font-style: normal; font-size: 11.5px; white-space: nowrap; color: var(--text-faint); }
+.dsh-orders button:hover:not([disabled]) { border-color: var(--accent-bronze); }
+.dsh-orders button[aria-pressed="true"] { color: var(--text-title); border-color: var(--order-march); background: var(--tb-plate-bg); cursor: default; }
+.dsh-orders button[aria-pressed="true"] > .roman-ico { color: var(--order-march); }
+.dsh-orders button[disabled] { opacity: 0.5; cursor: default; }
+
+/* the bond: the tribute a switch, its buttons filling the column; Build opens in its place */
+.dsh-tax { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px 0; font-size: 13px; color: var(--text-muted); } .dsh-tax > span { grid-column: 1 / -1; }
+.dsh-tax button { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 7px 4px; font: 12.5px var(--font-serif); color: var(--text-muted); background: transparent; border: 1px solid var(--rule-faint); cursor: pointer; }
+.dsh-tax button + button { border-left: 0; } .dsh-tax button:first-of-type { border-radius: 4px 0 0 4px; } .dsh-tax button:last-of-type { border-radius: 0 4px 4px 0; }
+.dsh-tax button b { font-size: 15px; color: var(--text-cream); }
+.dsh-tax button[aria-pressed="true"] { color: var(--text-title); background: var(--tb-plate-bg); box-shadow: inset 0 0 0 1px var(--order-march); } .dsh-tax button[disabled] { opacity: 0.5; cursor: default; }
+.dsh-col--bond .dsh-acts { flex: 1; margin-top: 0; } .dsh-col--bond .dsh-acts .dip-btn { flex: 1 1 auto; max-height: 60px; }
+.dsh-col--bond .dsh-acts--pick .dip-btn { flex: 0 0 auto; }
+.dsh-back { width: 22px; height: 22px; padding: 0 0 3px; font: 18px/1 var(--font-serif); color: var(--accent-gold); background: transparent; border: 1px solid var(--rule-faint); border-radius: 4px; cursor: pointer; }
+.dsh-back:hover { border-color: var(--accent-gold); }
+
+/* ── a narrow window ── */
+@media (max-width: 1200px) {
+  #dip-clients { grid-template-columns: 214px minmax(0, 1fr); gap: 12px; } #dip-head { gap: 10px; }
+  .dip-clist .dip-meter { width: 40px; }
+  .dsh-hd { gap: 9px; min-height: 44px; padding: 0 0 8px; } .dsh-hd .dip-medal--lg { width: 44px; height: 44px; } .dsh-id b { font-size: 17px; }
+  .dsh-ladder { gap: 4px; margin-left: 6px; } .dsh-ladder .dip-ladder__s { padding: 2px 7px; font-size: 11px; } .dsh-run { min-width: 12px; }
+  .dsh-ask { gap: 5px; padding: 4px 4px 4px 9px; font-size: 12.5px; } .dsh-ask .dip-btn { padding: 4px 7px; font-size: 11.5px; } .dsh-ask .dip-btn:first-of-type { margin-left: 3px; }
+  .dsh-cols { gap: 8px; margin-top: 8px; } .dsh-col { gap: 5px; padding: 9px 10px 11px; } .dsh-acts { gap: 5px; } .dsh-acts .dip-btn { padding: 5px 8px; } .dsh-units i { height: 15px; }
+}
+/* ── a window far wider than tall: the buttons side by side, the head on one line ── */
+@media (max-height: 520px) {
+  .dsh-hd { min-height: 0; padding: 0 0 6px; } .dsh-hd .dip-medal--lg { width: 32px; height: 32px; } .dsh-id { display: flex; align-items: center; gap: 12px; } .dsh-id .dip-towns { margin: 0; }
+  .dip-clist .dip-pow { padding: 2px 9px; } .dip-list__k { margin: 5px 0 2px; }
+  .dsh-cols { min-height: 0; margin-top: 7px; } .dsh-col { gap: 4px; padding: 7px 11px 9px; } .dsh-k { min-height: 18px; } .dsh-bar { margin-bottom: 14px; } .dsh-big b { font-size: 24px; } .dsh-why { --row: 14px; }
+  .dsh-acts { flex-flow: row wrap; gap: 5px; padding-top: 3px; } .dsh-acts .dip-btn { flex: 1 1 40%; width: auto; min-height: 0; padding: 4px 8px; }
+  .dsh-orders { gap: 3px; } .dsh-orders button { padding: 4px 9px; }
+  .dsh-tax { grid-template-columns: auto repeat(3, minmax(0, 1fr)); align-items: center; } .dsh-tax > span { grid-column: auto; padding-right: 10px; } .dsh-tax button { flex-direction: row; justify-content: center; gap: 7px; padding: 4px; }
+  .dsh-col--bond .dsh-acts { display: grid; grid-template-columns: 1fr; grid-auto-rows: minmax(0, 1fr); gap: 4px; } .dsh-col--bond .dsh-acts .dip-btn { width: 100%; }
+  .dsh-back { width: 18px; height: 18px; font-size: 15px; }
+}

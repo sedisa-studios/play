@@ -1,0 +1,1064 @@
+/* ─────────────────────────────────────────────────────────────────────
+   Imperium Invictum — Roman UI glyphs
+   ─────────────────────────────────────────────────────────────────────
+   Icons are pixel art since 2026-10 (the campaign UI rework): 16×16 drawings in two tones — the
+   shape and a half-strength shade — kept in scripts/glyphs/glyphs-px.js
+   (node glyphs-px.js --css NAME prints a rule), drawn at 16 px or 32 px so their pixels stay whole.
+   They are inlined SVG applied as CSS masks so they inherit the current accent colour. Each icon sets --svg on itself;
+   shared base rules apply the mask. This removes the duplicate
+   declarations of `mask-image` / `-webkit-mask-image` that bloated the
+   previous version and keeps each glyph's shape on a single line.
+   ───────────────────────────────────────────────────────────────────── */
+
+.roman-ico {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  vertical-align: -0.18em;
+  background: currentColor;
+  -webkit-mask: var(--svg) center / contain no-repeat;
+          mask: var(--svg) center / contain no-repeat luminance;
+  /* Masked by luminance (2026-10, 8c): white is the glyph, black engraves (at an opacity)
+     or erases (solid). As an alpha mask black was as solid as white, so the details the
+     glyphs draw in black (the torch's heart, the shield's boss) never showed. */
+}
+
+
+/* ── §1. Top-bar stat glyphs ─────────────────────────────────────── */
+
+/* Sol — the sun, a disc and eight rays (a general's skill) */
+.roman-ico--sol {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M7 0h2v1h-2zM7 1h2v1h-2zM2 2h1v1h-1zM7 2h2v1h-2zM13 2h1v1h-1zM3 3h1v1h-1zM12 3h1v1h-1zM6 4h4v1h-4zM5 5h6v1h-6zM4 6h3v1h-3zM9 6h3v1h-3zM0 7h3v1h-3zM4 7h2v1h-2zM10 7h2v1h-2zM13 7h3v1h-3zM0 8h3v1h-3zM4 8h2v1h-2zM10 8h2v1h-2zM13 8h3v1h-3zM4 9h3v1h-3zM9 9h3v1h-3zM5 10h6v1h-6zM6 11h4v1h-4zM3 12h1v1h-1zM12 12h1v1h-1zM2 13h1v1h-1zM7 13h2v1h-2zM13 13h1v1h-1zM7 14h2v1h-2zM7 15h2v1h-2z'/%3E%3Cpath fill='white' opacity='.5' d='M7 6h2v1h-2zM6 7h1v1h-1zM9 7h1v1h-1zM6 8h1v1h-1zM9 8h1v1h-1zM7 9h2v1h-2z'/%3E%3C/svg%3E");
+}
+
+/* Aureus — a stack of coins, one standing before it (the treasury) */
+.roman-ico--aureus {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M2 1h6v1h-6zM1 2h1v1h-1zM8 2h1v1h-1zM2 3h6v1h-6zM1 4h1v1h-1zM8 4h1v1h-1zM2 5h6v1h-6zM1 6h1v1h-1zM8 6h1v1h-1zM10 6h4v1h-4zM2 7h6v1h-6zM9 7h1v1h-1zM14 7h1v1h-1zM1 8h1v1h-1zM8 8h2v1h-2zM11 8h2v1h-2zM14 8h2v1h-2zM2 9h6v1h-6zM9 9h1v1h-1zM11 9h2v1h-2zM14 9h1v1h-1zM1 10h1v1h-1zM8 10h2v1h-2zM11 10h2v1h-2zM14 10h2v1h-2zM2 11h6v1h-6zM9 11h1v1h-1zM14 11h1v1h-1zM10 12h4v1h-4z'/%3E%3Cpath fill='white' opacity='.5' d='M2 2h6v1h-6zM2 4h6v1h-6zM2 6h6v1h-6zM10 7h4v1h-4zM2 8h6v1h-6zM10 8h1v1h-1zM13 8h1v1h-1zM10 9h1v1h-1zM13 9h1v1h-1zM2 10h6v1h-6zM10 10h1v1h-1zM13 10h1v1h-1zM10 11h4v1h-4z'/%3E%3C/svg%3E");
+}
+
+/* Denarii — a stack of coins and a rising arrow (income) */
+.roman-ico--denarii-up {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M11 0h2v1h-2zM10 1h4v1h-4zM9 2h6v1h-6zM11 3h2v1h-2zM11 4h2v1h-2zM11 5h2v1h-2zM2 6h6v1h-6zM11 6h2v1h-2zM1 7h1v1h-1zM8 7h1v1h-1zM11 7h2v1h-2zM2 8h6v1h-6zM1 9h1v1h-1zM8 9h1v1h-1zM2 10h6v1h-6zM1 11h1v1h-1zM8 11h1v1h-1zM2 12h6v1h-6zM1 13h1v1h-1zM8 13h1v1h-1zM2 14h6v1h-6z'/%3E%3Cpath fill='white' opacity='.5' d='M2 7h6v1h-6zM2 9h6v1h-6zM2 11h6v1h-6zM2 13h6v1h-6z'/%3E%3C/svg%3E");
+}
+
+/* Vexillum — the standard: spear-tip, crossbar, cloth (provinces, a general) */
+.roman-ico--vexillum {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M7 0h1v1h-1zM6 1h3v1h-3zM7 2h1v1h-1zM2 3h12v1h-12zM3 4h10v1h-10zM3 5h1v1h-1zM12 5h1v1h-1zM3 6h1v1h-1zM5 6h6v1h-6zM12 6h1v1h-1zM3 7h1v1h-1zM5 7h2v1h-2zM9 7h2v1h-2zM12 7h1v1h-1zM3 8h1v1h-1zM5 8h6v1h-6zM12 8h1v1h-1zM3 9h1v1h-1zM12 9h1v1h-1zM3 10h10v1h-10zM3 11h1v1h-1zM5 11h1v1h-1zM7 11h2v1h-2zM10 11h1v1h-1zM12 11h1v1h-1zM7 12h2v1h-2zM7 13h2v1h-2zM7 14h2v1h-2zM7 15h2v1h-2z'/%3E%3Cpath fill='white' opacity='.5' d='M4 5h8v1h-8zM4 6h1v1h-1zM11 6h1v1h-1zM4 7h1v1h-1zM7 7h2v1h-2zM11 7h1v1h-1zM4 8h1v1h-1zM11 8h1v1h-1zM4 9h8v1h-8z'/%3E%3C/svg%3E");
+}
+
+/* Torch — the flame, its heart, the bowl and haft (unrest) */
+.roman-ico--torch {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M7 0h1v1h-1zM6 1h2v1h-2zM10 1h1v1h-1zM5 2h3v1h-3zM9 2h2v1h-2zM4 3h5v1h-5zM10 3h1v1h-1zM4 4h2v1h-2zM7 4h3v1h-3zM3 5h3v1h-3zM8 5h2v1h-2zM11 5h1v1h-1zM3 6h2v1h-2zM8 6h3v1h-3zM4 7h1v1h-1zM8 7h2v1h-2zM5 8h4v1h-4zM4 9h6v1h-6zM5 10h4v1h-4zM6 11h2v1h-2zM6 12h1v1h-1zM6 13h2v1h-2zM6 14h1v1h-1zM6 15h2v1h-2z'/%3E%3Cpath fill='white' opacity='.5' d='M6 4h1v1h-1zM6 5h2v1h-2zM5 6h3v1h-3zM5 7h3v1h-3zM9 10h1v1h-1zM8 11h1v1h-1zM7 12h1v1h-1zM7 14h1v1h-1z'/%3E%3C/svg%3E");
+}
+
+/* Turris — a tower: merlons, masonry, a slit, a gate (fortification) */
+.roman-ico--turris {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M4 1h1v1h-1zM6 1h2v1h-2zM9 1h2v1h-2zM12 1h1v1h-1zM4 2h9v1h-9zM5 3h7v1h-7zM5 4h3v1h-3zM9 4h3v1h-3zM5 5h3v1h-3zM9 5h3v1h-3zM5 7h7v1h-7zM5 8h7v1h-7zM5 10h7v1h-7zM5 11h3v1h-3zM9 11h3v1h-3zM5 12h2v1h-2zM10 12h2v1h-2zM4 13h3v1h-3zM10 13h3v1h-3zM3 14h4v1h-4zM10 14h4v1h-4z'/%3E%3Cpath fill='white' opacity='.5' d='M12 3h1v1h-1zM12 4h1v1h-1zM12 5h1v1h-1zM5 6h9v1h-9zM12 7h1v1h-1zM12 8h1v1h-1zM5 9h9v1h-9zM12 10h1v1h-1zM12 11h1v1h-1zM12 12h1v1h-1zM13 13h1v1h-1zM14 14h1v1h-1zM2 15h5v1h-5zM10 15h5v1h-5z'/%3E%3C/svg%3E");
+}
+
+/* Faction Overview unit/income glyphs (intro.js) and the rail's. Inline since 8c: these were
+   masks loaded from img/overview-*.svg, which are refused under file://, so they never showed.
+   Gladius — a single sword (infantry; the rail's "walls breached"). */
+.roman-ico--gladius {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M7 0h2v1h-2zM7 1h2v1h-2zM7 2h1v1h-1zM7 3h2v1h-2zM7 4h1v1h-1zM7 5h2v1h-2zM7 6h1v1h-1zM7 7h2v1h-2zM7 8h1v1h-1zM4 9h8v1h-8zM5 10h6v1h-6zM7 11h2v1h-2zM7 13h2v1h-2zM6 14h4v1h-4z'/%3E%3Cpath fill='white' opacity='.5' d='M8 2h1v1h-1zM8 4h1v1h-1zM8 6h1v1h-1zM8 8h1v1h-1zM7 12h2v1h-2z'/%3E%3C/svg%3E");
+}
+/* Pilum — the javelin on the diagonal (light infantry) */
+.roman-ico--pilum {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M13 0h2v1h-2zM12 1h3v1h-3zM11 2h4v1h-4zM12 3h2v1h-2zM11 4h1v1h-1zM10 5h1v1h-1zM9 6h1v1h-1zM8 7h3v1h-3zM7 8h3v1h-3zM6 9h2v1h-2zM5 10h2v1h-2zM4 11h2v1h-2zM3 12h2v1h-2zM2 13h2v1h-2zM1 14h2v1h-2zM0 15h2v1h-2z'/%3E%3C/svg%3E");
+}
+/* Equus — a horse's head (cavalry) */
+.roman-ico--equus {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M6 1h1v1h-1zM9 1h1v1h-1zM5 2h2v1h-2zM8 2h2v1h-2zM5 3h6v1h-6zM4 4h7v1h-7zM3 5h4v1h-4zM8 5h3v1h-3zM12 5h1v1h-1zM2 6h8v1h-8zM12 6h2v1h-2zM1 7h9v1h-9zM13 7h2v1h-2zM1 8h4v1h-4zM7 8h4v1h-4zM14 8h1v1h-1zM1 9h3v1h-3zM8 9h4v1h-4zM14 9h1v1h-1zM2 10h1v1h-1zM9 10h4v1h-4zM14 10h1v1h-1zM10 11h4v1h-4zM10 12h4v1h-4zM9 13h5v1h-5zM9 14h5v1h-5z'/%3E%3Cpath fill='white' opacity='.5' d='M11 4h1v1h-1zM7 5h1v1h-1zM11 5h1v1h-1zM10 6h2v1h-2zM10 7h3v1h-3zM11 8h3v1h-3zM12 9h2v1h-2zM13 10h1v1h-1z'/%3E%3C/svg%3E");
+}
+/* Arcus — the bow and its arrow (archers, missile ships) */
+.roman-ico--arcus {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M5 0h2v1h-2zM5 1h1v1h-1zM7 1h2v1h-2zM5 2h1v1h-1zM9 2h1v1h-1zM5 3h1v1h-1zM10 3h1v1h-1zM5 4h1v1h-1zM11 4h1v1h-1zM5 5h1v1h-1zM11 5h1v1h-1zM13 5h1v1h-1zM5 6h1v1h-1zM12 6h3v1h-3zM0 7h2v1h-2zM3 7h13v1h-13zM5 8h1v1h-1zM12 8h3v1h-3zM5 9h1v1h-1zM11 9h1v1h-1zM13 9h1v1h-1zM5 10h1v1h-1zM11 10h1v1h-1zM5 11h1v1h-1zM10 11h1v1h-1zM5 12h1v1h-1zM9 12h1v1h-1zM5 13h1v1h-1zM7 13h2v1h-2zM5 14h2v1h-2z'/%3E%3Cpath fill='white' opacity='.5' d='M2 7h1v1h-1z'/%3E%3C/svg%3E");
+}
+/* Nummi — two stacks of coins and one falling (coin; the rail's missions) */
+.roman-ico--nummi {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M6 1h4v1h-4zM5 2h1v1h-1zM10 2h1v1h-1zM6 3h4v1h-4zM1 5h6v1h-6zM0 6h1v1h-1zM7 6h1v1h-1zM1 7h6v1h-6zM9 7h6v1h-6zM0 8h1v1h-1zM7 8h2v1h-2zM15 8h1v1h-1zM1 9h6v1h-6zM9 9h6v1h-6zM0 10h1v1h-1zM7 10h2v1h-2zM15 10h1v1h-1zM1 11h6v1h-6zM9 11h6v1h-6zM0 12h1v1h-1zM7 12h2v1h-2zM15 12h1v1h-1zM1 13h6v1h-6zM9 13h6v1h-6z'/%3E%3Cpath fill='white' opacity='.5' d='M6 2h4v1h-4zM1 6h6v1h-6zM1 8h6v1h-6zM9 8h6v1h-6zM1 10h6v1h-6zM9 10h6v1h-6zM1 12h6v1h-6zM9 12h6v1h-6z'/%3E%3C/svg%3E");
+}
+/* Caduceus — the herald's staff, its wings and snakes (envoys) */
+.roman-ico--caduceus {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M7 0h2v1h-2zM0 1h2v1h-2zM6 1h4v1h-4zM14 1h2v1h-2zM1 2h3v1h-3zM6 2h4v1h-4zM12 2h3v1h-3zM2 3h4v1h-4zM7 3h2v1h-2zM10 3h4v1h-4zM4 4h2v1h-2zM7 4h2v1h-2zM10 4h2v1h-2zM5 5h6v1h-6zM4 6h2v1h-2zM7 6h2v1h-2zM10 6h2v1h-2zM4 7h1v1h-1zM7 7h2v1h-2zM11 7h1v1h-1zM4 8h2v1h-2zM7 8h2v1h-2zM10 8h2v1h-2zM5 9h6v1h-6zM4 10h2v1h-2zM7 10h2v1h-2zM10 10h2v1h-2zM4 11h1v1h-1zM7 11h2v1h-2zM11 11h1v1h-1zM4 12h2v1h-2zM7 12h2v1h-2zM10 12h2v1h-2zM5 13h6v1h-6zM7 14h2v1h-2zM7 15h2v1h-2z'/%3E%3C/svg%3E");
+}
+
+/* Urbs — a city: its temple and roofs behind a wall and gate (cities, people) */
+.roman-ico--urbs {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M7 0h1v1h-1zM6 1h1v1h-1zM8 1h1v1h-1zM5 2h1v1h-1zM9 2h1v1h-1zM4 3h7v1h-7zM5 4h1v1h-1zM7 4h1v1h-1zM9 4h1v1h-1zM5 5h1v1h-1zM7 5h1v1h-1zM9 5h1v1h-1zM1 6h2v1h-2zM4 6h1v1h-1zM6 6h3v1h-3zM10 6h1v1h-1zM12 6h2v1h-2zM1 7h3v1h-3zM5 7h5v1h-5zM11 7h3v1h-3zM1 8h3v1h-3zM5 8h5v1h-5zM11 8h3v1h-3zM1 9h3v1h-3zM5 9h5v1h-5zM11 9h3v1h-3zM1 10h3v1h-3zM5 10h2v1h-2zM8 10h2v1h-2zM11 10h3v1h-3zM1 11h2v1h-2zM5 11h1v1h-1zM9 11h1v1h-1zM11 11h2v1h-2zM1 12h2v1h-2zM5 12h1v1h-1zM9 12h1v1h-1zM11 12h2v1h-2zM1 13h2v1h-2zM5 13h1v1h-1zM9 13h1v1h-1zM11 13h2v1h-2zM0 14h15v1h-15z'/%3E%3Cpath fill='white' opacity='.5' d='M7 1h1v1h-1zM6 2h3v1h-3zM1 4h2v1h-2zM12 4h2v1h-2zM0 5h5v1h-5zM11 5h4v1h-4zM0 9h1v1h-1zM4 9h1v1h-1zM10 9h1v1h-1zM14 9h1v1h-1zM3 11h1v1h-1zM13 11h1v1h-1zM3 12h1v1h-1zM13 12h1v1h-1zM3 13h1v1h-1zM13 13h1v1h-1zM1 15h13v1h-13z'/%3E%3C/svg%3E");
+}
+
+/* Capitolium — a temple front (the capital, buildings; politics) */
+.roman-ico--capitolium {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M7 1h2v1h-2zM5 2h6v1h-6zM3 3h3v1h-3zM10 3h3v1h-3zM1 4h14v1h-14zM2 6h2v1h-2zM6 6h2v1h-2zM10 6h2v1h-2zM14 6h1v1h-1zM2 7h2v1h-2zM6 7h2v1h-2zM10 7h2v1h-2zM14 7h1v1h-1zM2 8h1v1h-1zM6 8h1v1h-1zM10 8h1v1h-1zM14 8h1v1h-1zM2 9h2v1h-2zM6 9h2v1h-2zM10 9h2v1h-2zM14 9h1v1h-1zM2 10h1v1h-1zM6 10h1v1h-1zM10 10h1v1h-1zM14 10h1v1h-1zM2 11h2v1h-2zM6 11h2v1h-2zM10 11h2v1h-2zM14 11h1v1h-1zM1 12h14v1h-14zM0 13h16v1h-16z'/%3E%3Cpath fill='white' opacity='.5' d='M6 3h4v1h-4zM1 5h14v1h-14zM3 8h1v1h-1zM7 8h1v1h-1zM11 8h1v1h-1zM3 10h1v1h-1zM7 10h1v1h-1zM11 10h1v1h-1zM1 14h14v1h-14z'/%3E%3C/svg%3E");
+}
+
+/* Scutum — the tall shield, its spine and boss (defence, war exhaustion) */
+.roman-ico--scutum {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M3 1h10v1h-10zM2 2h1v1h-1zM7 2h2v1h-2zM13 2h1v1h-1zM2 3h1v1h-1zM7 3h2v1h-2zM13 3h1v1h-1zM2 4h1v1h-1zM7 4h2v1h-2zM13 4h1v1h-1zM2 5h1v1h-1zM7 5h2v1h-2zM13 5h1v1h-1zM2 6h1v1h-1zM6 6h4v1h-4zM13 6h1v1h-1zM2 7h1v1h-1zM5 7h6v1h-6zM13 7h1v1h-1zM2 8h1v1h-1zM5 8h6v1h-6zM13 8h1v1h-1zM2 9h1v1h-1zM6 9h4v1h-4zM13 9h1v1h-1zM2 10h1v1h-1zM7 10h2v1h-2zM13 10h1v1h-1zM2 11h1v1h-1zM7 11h2v1h-2zM13 11h1v1h-1zM2 12h1v1h-1zM7 12h2v1h-2zM13 12h1v1h-1zM2 13h1v1h-1zM7 13h2v1h-2zM13 13h1v1h-1zM3 14h10v1h-10z'/%3E%3Cpath fill='white' opacity='.5' d='M3 2h4v1h-4zM9 2h4v1h-4zM3 3h4v1h-4zM9 3h4v1h-4zM3 4h4v1h-4zM9 4h4v1h-4zM3 5h4v1h-4zM9 5h4v1h-4zM3 6h3v1h-3zM10 6h3v1h-3zM3 7h2v1h-2zM11 7h2v1h-2zM3 8h2v1h-2zM11 8h2v1h-2zM3 9h3v1h-3zM10 9h3v1h-3zM3 10h4v1h-4zM9 10h4v1h-4zM3 11h4v1h-4zM9 11h4v1h-4zM3 12h4v1h-4zM9 12h4v1h-4zM3 13h4v1h-4zM9 13h4v1h-4z'/%3E%3C/svg%3E");
+}
+
+/* Libra — the balance scales the diplomatic dispatch heading draws (§11), as an
+   icon: the alert rail's "proposals await an answer". */
+.roman-ico--libra {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M7 0h2v1h-2zM1 1h14v1h-14zM2 2h1v1h-1zM7 2h2v1h-2zM13 2h1v1h-1zM1 3h1v1h-1zM3 3h1v1h-1zM7 3h2v1h-2zM12 3h1v1h-1zM14 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM7 4h2v1h-2zM11 4h1v1h-1zM15 4h1v1h-1zM0 5h5v1h-5zM7 5h2v1h-2zM11 5h5v1h-5zM1 6h3v1h-3zM7 6h2v1h-2zM12 6h3v1h-3zM7 7h2v1h-2zM7 8h2v1h-2zM7 9h2v1h-2zM7 10h2v1h-2zM7 11h2v1h-2zM5 12h6v1h-6zM4 13h8v1h-8z'/%3E%3C/svg%3E");
+}
+
+
+/* ── §1b. Top-bar orders (8c) ───────────────────────────────────── */
+
+/* Rota Fortunae — Fortune's wheel (Events) */
+.roman-ico--rota {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M5 1h6v1h-6zM3 2h2v1h-2zM7 2h2v1h-2zM11 2h2v1h-2zM2 3h1v1h-1zM7 3h2v1h-2zM13 3h1v1h-1zM1 4h1v1h-1zM3 4h1v1h-1zM7 4h2v1h-2zM12 4h1v1h-1zM14 4h1v1h-1zM1 5h1v1h-1zM4 5h1v1h-1zM7 5h2v1h-2zM11 5h1v1h-1zM14 5h1v1h-1zM0 6h1v1h-1zM5 6h1v1h-1zM7 6h2v1h-2zM10 6h1v1h-1zM15 6h1v1h-1zM0 7h7v1h-7zM9 7h7v1h-7zM0 8h7v1h-7zM9 8h7v1h-7zM0 9h1v1h-1zM5 9h1v1h-1zM7 9h2v1h-2zM10 9h1v1h-1zM15 9h1v1h-1zM1 10h1v1h-1zM4 10h1v1h-1zM7 10h2v1h-2zM11 10h1v1h-1zM14 10h1v1h-1zM1 11h1v1h-1zM3 11h1v1h-1zM7 11h2v1h-2zM12 11h1v1h-1zM14 11h1v1h-1zM2 12h1v1h-1zM7 12h2v1h-2zM13 12h1v1h-1zM3 13h2v1h-2zM7 13h2v1h-2zM11 13h2v1h-2zM5 14h6v1h-6z'/%3E%3Cpath fill='white' opacity='.5' d='M7 7h2v1h-2zM7 8h2v1h-2z'/%3E%3C/svg%3E");
+}
+
+/* Laurus — the laurel wreath (Missions, Romanization) */
+.roman-ico--laurus {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M2 1h1v1h-1zM13 1h1v1h-1zM1 2h2v1h-2zM13 2h2v1h-2zM1 3h1v1h-1zM3 3h1v1h-1zM12 3h1v1h-1zM14 3h1v1h-1zM0 4h2v1h-2zM14 4h2v1h-2zM0 5h1v1h-1zM2 5h2v1h-2zM12 5h2v1h-2zM15 5h1v1h-1zM0 6h2v1h-2zM14 6h2v1h-2zM0 7h1v1h-1zM2 7h2v1h-2zM12 7h2v1h-2zM15 7h1v1h-1zM1 8h1v1h-1zM3 8h1v1h-1zM12 8h1v1h-1zM14 8h1v1h-1zM1 9h2v1h-2zM4 9h1v1h-1zM11 9h1v1h-1zM13 9h2v1h-2zM2 10h2v1h-2zM5 10h1v1h-1zM10 10h1v1h-1zM12 10h2v1h-2zM3 11h3v1h-3zM10 11h3v1h-3zM5 12h6v1h-6zM4 13h1v1h-1zM6 13h1v1h-1zM9 13h1v1h-1zM11 13h1v1h-1zM3 14h1v1h-1zM12 14h1v1h-1z'/%3E%3Cpath fill='white' opacity='.5' d='M2 3h1v1h-1zM13 3h1v1h-1zM2 4h1v1h-1zM13 4h1v1h-1zM1 5h1v1h-1zM14 5h1v1h-1zM2 6h1v1h-1zM13 6h1v1h-1zM1 7h1v1h-1zM14 7h1v1h-1zM2 8h1v1h-1zM13 8h1v1h-1zM3 9h1v1h-1zM12 9h1v1h-1zM4 10h1v1h-1zM11 10h1v1h-1zM6 11h1v1h-1zM9 11h1v1h-1z'/%3E%3C/svg%3E");
+}
+
+/* Ventorum rosa — the wind rose (Strategy) */
+.roman-ico--ventus {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M7 0h2v1h-2zM7 1h2v1h-2zM6 2h1v1h-1zM8 2h2v1h-2zM2 3h1v1h-1zM6 3h1v1h-1zM8 3h2v1h-2zM13 3h1v1h-1zM3 4h1v1h-1zM5 4h2v1h-2zM8 4h3v1h-3zM12 4h1v1h-1zM4 5h1v1h-1zM6 5h1v1h-1zM8 5h4v1h-4zM3 6h2v1h-2zM8 6h4v1h-4zM0 7h1v1h-1zM7 7h9v1h-9zM0 8h9v1h-9zM15 8h1v1h-1zM4 9h4v1h-4zM11 9h2v1h-2zM4 10h4v1h-4zM9 10h1v1h-1zM11 10h1v1h-1zM3 11h1v1h-1zM5 11h3v1h-3zM9 11h2v1h-2zM12 11h1v1h-1zM2 12h1v1h-1zM6 12h2v1h-2zM9 12h1v1h-1zM13 12h1v1h-1zM6 13h2v1h-2zM9 13h1v1h-1zM7 14h2v1h-2zM7 15h2v1h-2z'/%3E%3Cpath fill='white' opacity='.5' d='M7 2h1v1h-1zM7 3h1v1h-1zM7 4h1v1h-1zM5 5h1v1h-1zM7 5h1v1h-1zM5 6h3v1h-3zM12 6h1v1h-1zM1 7h6v1h-6zM9 8h6v1h-6zM3 9h1v1h-1zM8 9h3v1h-3zM8 10h1v1h-1zM10 10h1v1h-1zM8 11h1v1h-1zM8 12h1v1h-1zM8 13h1v1h-1z'/%3E%3C/svg%3E");
+}
+
+/* Fasces — the bound rods and the axe (the Realm) */
+.roman-ico--fasces {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M8 0h1v1h-1zM6 1h1v1h-1zM8 1h1v1h-1zM10 1h1v1h-1zM3 2h2v1h-2zM6 2h1v1h-1zM8 2h1v1h-1zM10 2h1v1h-1zM2 3h3v1h-3zM6 3h1v1h-1zM8 3h1v1h-1zM10 3h1v1h-1zM1 4h5v1h-5zM7 4h1v1h-1zM9 4h1v1h-1zM1 5h4v1h-4zM6 5h1v1h-1zM8 5h1v1h-1zM10 5h1v1h-1zM2 6h9v1h-9zM3 7h2v1h-2zM6 7h1v1h-1zM8 7h1v1h-1zM10 7h1v1h-1zM6 8h1v1h-1zM8 8h1v1h-1zM10 8h1v1h-1zM5 9h7v1h-7zM6 10h1v1h-1zM8 10h1v1h-1zM10 10h1v1h-1zM6 11h1v1h-1zM8 11h1v1h-1zM10 11h1v1h-1zM6 12h1v1h-1zM8 12h1v1h-1zM10 12h1v1h-1zM5 13h7v1h-7zM6 14h1v1h-1zM8 14h1v1h-1zM10 14h1v1h-1zM7 15h3v1h-3z'/%3E%3Cpath fill='white' opacity='.5' d='M7 2h1v1h-1zM9 2h1v1h-1zM7 3h1v1h-1zM9 3h1v1h-1zM6 4h1v1h-1zM8 4h1v1h-1zM10 4h1v1h-1zM7 5h1v1h-1zM9 5h1v1h-1zM7 7h1v1h-1zM9 7h1v1h-1zM7 8h1v1h-1zM9 8h1v1h-1zM7 10h1v1h-1zM9 10h1v1h-1zM7 11h1v1h-1zM9 11h1v1h-1zM7 12h1v1h-1zM9 12h1v1h-1zM7 14h1v1h-1zM9 14h1v1h-1z'/%3E%3C/svg%3E");
+}
+
+/* Check — done (a mission, a task) */
+.roman-ico--check {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M12 3h2v1h-2zM11 4h3v1h-3zM10 5h3v1h-3zM9 6h3v1h-3zM2 7h2v1h-2zM8 7h3v1h-3zM2 8h3v1h-3zM7 8h3v1h-3zM3 9h6v1h-6zM4 10h4v1h-4zM5 11h2v1h-2z'/%3E%3C/svg%3E");
+}
+
+/* Charta — a folded map (Map modes) */
+.roman-ico--charta {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M1 1h6v1h-6zM12 1h3v1h-3zM1 2h1v1h-1zM6 2h5v1h-5zM14 2h1v1h-1zM1 3h1v1h-1zM6 3h1v1h-1zM10 3h1v1h-1zM14 3h1v1h-1zM1 4h1v1h-1zM6 4h1v1h-1zM8 4h1v1h-1zM10 4h1v1h-1zM14 4h1v1h-1zM1 5h1v1h-1zM6 5h1v1h-1zM9 5h2v1h-2zM14 5h1v1h-1zM1 6h1v1h-1zM6 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM14 6h1v1h-1zM1 7h1v1h-1zM5 7h1v1h-1zM10 7h1v1h-1zM14 7h1v1h-1zM1 8h1v1h-1zM5 8h1v1h-1zM7 8h2v1h-2zM10 8h1v1h-1zM14 8h1v1h-1zM1 9h1v1h-1zM6 9h1v1h-1zM10 9h1v1h-1zM14 9h1v1h-1zM1 10h1v1h-1zM6 10h1v1h-1zM8 10h1v1h-1zM10 10h1v1h-1zM14 10h1v1h-1zM1 11h1v1h-1zM6 11h1v1h-1zM10 11h1v1h-1zM14 11h1v1h-1zM1 12h1v1h-1zM6 12h5v1h-5zM1 13h6v1h-6zM10 13h5v1h-5z'/%3E%3Cpath fill='white' opacity='.5' d='M2 2h4v1h-4zM11 2h3v1h-3zM2 3h1v1h-1zM5 3h1v1h-1zM11 3h1v1h-1zM13 3h1v1h-1zM2 4h1v1h-1zM4 4h2v1h-2zM11 4h3v1h-3zM2 5h2v1h-2zM5 5h1v1h-1zM11 5h1v1h-1zM13 5h1v1h-1zM2 6h3v1h-3zM11 6h2v1h-2zM2 7h3v1h-3zM11 7h1v1h-1zM13 7h1v1h-1zM2 8h3v1h-3zM11 8h3v1h-3zM2 9h2v1h-2zM5 9h1v1h-1zM11 9h1v1h-1zM13 9h1v1h-1zM2 10h1v1h-1zM4 10h2v1h-2zM11 10h3v1h-3zM2 11h3v1h-3zM11 11h1v1h-1zM13 11h1v1h-1zM2 12h4v1h-4zM11 12h4v1h-4z'/%3E%3C/svg%3E");
+}
+
+/* Oculus — an open eye (Recon: what you know of someone else's city, slice 3) */
+/* the camera (View, the phone's 3D camera bar; docs/features/Implemented/battle-army-bar.md §4e) */
+.roman-ico--camera {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M3 3h3v1h-3zM1 4h14v1h-14zM1 5h1v7h-1zM14 5h1v7h-1zM1 12h14v1h-14zM6 5h4v1h-4zM5 6h1v4h-1zM10 6h1v4h-1zM6 10h4v1h-4zM7 7h1v1h-1zM12 6h1v1h-1z'/%3E%3Cpath fill='white' opacity='.5' d='M6 6h4v4h-4zM2 13h14v1h-14zM15 5h1v8h-1z'/%3E%3C/svg%3E");
+}
+
+.roman-ico--oculus {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M5 3h6v1h-6zM3 4h2v1h-2zM11 4h2v1h-2zM2 5h1v1h-1zM7 5h2v1h-2zM13 5h1v1h-1zM1 6h1v1h-1zM6 6h4v1h-4zM14 6h1v1h-1zM0 7h1v1h-1zM5 7h2v1h-2zM9 7h2v1h-2zM15 7h1v1h-1zM0 8h1v1h-1zM5 8h2v1h-2zM9 8h2v1h-2zM15 8h1v1h-1zM1 9h1v1h-1zM6 9h4v1h-4zM14 9h1v1h-1zM2 10h1v1h-1zM7 10h2v1h-2zM13 10h1v1h-1zM3 11h2v1h-2zM11 11h2v1h-2zM5 12h6v1h-6z'/%3E%3Cpath fill='white' opacity='.5' d='M5 4h6v1h-6zM3 5h2v1h-2zM11 5h2v1h-2zM2 6h1v1h-1zM13 6h1v1h-1zM1 7h1v1h-1zM7 7h2v1h-2zM14 7h1v1h-1zM1 8h1v1h-1zM7 8h2v1h-2zM14 8h1v1h-1zM2 9h1v1h-1zM13 9h1v1h-1zM3 10h2v1h-2zM11 10h2v1h-2zM5 11h6v1h-6z'/%3E%3C/svg%3E");
+}
+
+/* Volumen — a scroll (the chronicle, Log) */
+.roman-ico--volumen {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M2 1h11v1h-11zM1 2h1v1h-1zM3 2h1v1h-1zM13 2h1v1h-1zM1 3h2v1h-2zM5 3h7v1h-7zM14 3h1v1h-1zM2 4h1v1h-1zM13 4h1v1h-1zM2 5h1v1h-1zM5 5h7v1h-7zM13 5h1v1h-1zM2 6h1v1h-1zM13 6h1v1h-1zM2 7h1v1h-1zM5 7h5v1h-5zM13 7h1v1h-1zM2 8h1v1h-1zM13 8h1v1h-1zM2 9h1v1h-1zM5 9h7v1h-7zM13 9h1v1h-1zM2 10h1v1h-1zM13 10h1v1h-1zM2 11h1v1h-1zM5 11h6v1h-6zM13 11h2v1h-2zM2 12h1v1h-1zM12 12h1v1h-1zM14 12h1v1h-1zM3 13h11v1h-11z'/%3E%3Cpath fill='white' opacity='.5' d='M2 2h1v1h-1zM13 12h1v1h-1z'/%3E%3C/svg%3E");
+}
+
+
+/* ── §2. Season icons (top bar + tooltip) ────────────────────────── */
+
+.roman-season-icon {
+  display: inline-block;
+  width: 13px;
+  height: 13px;
+  margin-bottom: 1px;
+  vertical-align: middle;
+  background: currentColor;
+  -webkit-mask: var(--svg) center / contain no-repeat;
+          mask: var(--svg) center / contain no-repeat;
+}
+#season-tip-title .roman-season-icon { width: 16px; height: 16px; opacity: .95; }
+
+/* Spring — a laurel sprig */
+.roman-season-icon[data-season="Spring"] {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M7 0h2v1h-2zM6 1h4v1h-4zM7 2h2v1h-2zM2 3h3v1h-3zM7 3h2v1h-2zM11 3h3v1h-3zM1 4h5v1h-5zM7 4h2v1h-2zM10 4h5v1h-5zM2 5h5v1h-5zM9 5h5v1h-5zM7 6h2v1h-2zM2 7h3v1h-3zM7 7h2v1h-2zM11 7h3v1h-3zM1 8h5v1h-5zM7 8h2v1h-2zM10 8h5v1h-5zM2 9h5v1h-5zM9 9h5v1h-5zM7 10h2v1h-2zM3 11h2v1h-2zM7 11h2v1h-2zM11 11h2v1h-2zM2 12h4v1h-4zM7 12h2v1h-2zM10 12h4v1h-4zM3 13h4v1h-4zM9 13h4v1h-4zM7 14h2v1h-2zM7 15h2v1h-2z'/%3E%3Cpath fill='white' opacity='.5' d='M7 5h2v1h-2zM7 9h2v1h-2zM7 13h2v1h-2z'/%3E%3C/svg%3E");
+}
+
+/* Summer — a wheat ear */
+.roman-season-icon[data-season="Summer"] {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M7 0h1v1h-1zM3 1h1v1h-1zM7 1h1v1h-1zM11 1h1v1h-1zM4 2h1v1h-1zM7 2h1v1h-1zM10 2h1v1h-1zM5 3h1v1h-1zM7 3h1v1h-1zM9 3h1v1h-1zM4 4h3v1h-3zM8 4h3v1h-3zM3 5h4v1h-4zM8 5h4v1h-4zM4 6h3v1h-3zM8 6h3v1h-3zM3 7h4v1h-4zM8 7h4v1h-4zM4 8h3v1h-3zM8 8h3v1h-3zM3 9h4v1h-4zM8 9h4v1h-4zM5 10h2v1h-2zM8 10h2v1h-2zM7 11h1v1h-1zM7 12h1v1h-1zM7 13h1v1h-1zM7 14h1v1h-1z'/%3E%3Cpath fill='white' opacity='.5' d='M7 4h1v1h-1zM7 5h1v1h-1zM7 6h1v1h-1zM7 7h1v1h-1zM7 8h1v1h-1zM7 9h1v1h-1zM7 10h1v1h-1z'/%3E%3C/svg%3E");
+}
+
+/* Autumn — grapes and a vine leaf */
+.roman-season-icon[data-season="Autumn"] {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M7 0h1v1h-1zM7 1h1v1h-1zM10 1h3v1h-3zM7 2h1v1h-1zM9 2h5v1h-5zM7 3h2v1h-2zM10 3h3v1h-3zM3 4h2v1h-2zM6 4h2v1h-2zM9 4h2v1h-2zM3 5h1v1h-1zM6 5h1v1h-1zM9 5h1v1h-1zM4 6h2v1h-2zM7 6h2v1h-2zM10 6h2v1h-2zM4 7h1v1h-1zM7 7h1v1h-1zM10 7h1v1h-1zM5 8h2v1h-2zM8 8h2v1h-2zM5 9h1v1h-1zM8 9h1v1h-1zM6 10h2v1h-2zM9 10h2v1h-2zM6 11h1v1h-1zM9 11h1v1h-1zM7 12h2v1h-2zM7 13h1v1h-1z'/%3E%3Cpath fill='white' opacity='.5' d='M4 5h1v1h-1zM7 5h1v1h-1zM10 5h1v1h-1zM5 7h1v1h-1zM8 7h1v1h-1zM11 7h1v1h-1zM6 9h1v1h-1zM9 9h1v1h-1zM7 11h1v1h-1zM10 11h1v1h-1zM8 13h1v1h-1z'/%3E%3C/svg%3E");
+}
+
+/* Winter — a frost crystal */
+.roman-season-icon[data-season="Winter"] {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M7 0h2v1h-2zM5 1h1v1h-1zM7 1h2v1h-2zM10 1h1v1h-1zM6 2h4v1h-4zM1 3h1v1h-1zM7 3h2v1h-2zM14 3h1v1h-1zM2 4h2v1h-2zM7 4h2v1h-2zM12 4h2v1h-2zM3 5h3v1h-3zM7 5h2v1h-2zM10 5h3v1h-3zM5 6h2v1h-2zM9 6h2v1h-2zM0 7h7v1h-7zM9 7h7v1h-7zM0 8h7v1h-7zM9 8h7v1h-7zM5 9h2v1h-2zM9 9h2v1h-2zM3 10h3v1h-3zM7 10h2v1h-2zM10 10h3v1h-3zM2 11h2v1h-2zM7 11h2v1h-2zM12 11h2v1h-2zM1 12h1v1h-1zM7 12h2v1h-2zM14 12h1v1h-1zM6 13h4v1h-4zM5 14h1v1h-1zM7 14h2v1h-2zM10 14h1v1h-1zM7 15h2v1h-2z'/%3E%3Cpath fill='white' opacity='.5' d='M7 6h2v1h-2zM7 7h2v1h-2zM7 8h2v1h-2zM7 9h2v1h-2z'/%3E%3C/svg%3E");
+}
+
+
+/* ── §3. Faction-select decorations ──────────────────────────────── */
+
+/* 8-point bronze rosette in faction-card corners (replaces ✦) */
+.roman-corner-rosette {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  pointer-events: none;
+  background: rgba(240, 192, 64, 0.7);
+  filter: drop-shadow(0 0 5px rgba(200, 160, 60, 0.55));
+  -webkit-mask: var(--svg) center / contain no-repeat;
+          mask: var(--svg) center / contain no-repeat;
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='white' d='M12 1.5l1.6 6.6 6.6 1.6-6.6 1.6-1.6 6.6-1.6-6.6-6.6-1.6 6.6-1.6z'/%3E%3Cpath fill='white' d='M12 4.5l4.2 4.2 4.2-1.2-1.2 4.2 4.2 4.2-4.2 1.2 1.2 4.2-4.2-4.2-4.2 1.2 1.2-4.2L3 14.7l4.2-1.2-1.2-4.2L10.2 8z' opacity='.0'/%3E%3Ccircle cx='12' cy='10' r='1' fill='white'/%3E%3C/svg%3E");
+}
+
+/* Large crossed-gladii watermark for empty faction placeholder */
+.roman-watermark-gladii {
+  display: block;
+  width: 64px;
+  height: 64px;
+  margin: 0 auto;
+  background: linear-gradient(160deg, #4a3008, var(--panel-bg-dark));
+  opacity: 0.22;
+  -webkit-mask: var(--svg) center / contain no-repeat;
+          mask: var(--svg) center / contain no-repeat;
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg transform='rotate(45 12 12)'%3E%3Ccircle cx='12' cy='2.5' r='1.4' fill='white'/%3E%3Crect x='10.5' y='3.4' width='3' height='2.4' rx='.4' fill='white'/%3E%3Crect x='7.4' y='5.4' width='9.2' height='1.8' rx='.4' fill='white'/%3E%3Cpath fill='white' d='M10.8 7.2h2.4l-.2 14L12 22.6l-1-1.4z'/%3E%3C/g%3E%3Cg transform='rotate(-45 12 12)'%3E%3Ccircle cx='12' cy='2.5' r='1.4' fill='white'/%3E%3Crect x='10.5' y='3.4' width='3' height='2.4' rx='.4' fill='white'/%3E%3Crect x='7.4' y='5.4' width='9.2' height='1.8' rx='.4' fill='white'/%3E%3Cpath fill='white' d='M10.8 7.2h2.4l-.2 14L12 22.6l-1-1.4z'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+
+/* ── §4. How-to-play badge (intro screen) ────────────────────────── */
+
+#howto-btn.howto-roman {
+  display: inline-flex;
+  align-items: center;
+}
+
+.roman-howto-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 17px;
+  height: 17px;
+  margin-right: 7px;
+  border-radius: 50%;
+  font-family: Georgia, serif;
+  font-style: italic;
+  font-weight: bold;
+  font-size: 11px;
+  color: var(--accent-gold);
+  background: radial-gradient(circle at 35% 30%, rgba(240, 200, 90, 0.32), rgba(60, 30, 4, 0.7) 78%);
+  border: 1px solid rgba(200, 160, 96, 0.6);
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 0, 0, 0.45),
+    inset 1px 1px 0 rgba(240, 200, 90, 0.22),
+    0 0 6px rgba(0, 0, 0, 0.5);
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.6);
+}
+
+
+/* ── §6. Top-bar right cluster (menu, volume) ────────────────────── */
+
+/* Three Doric columns — main menu */
+#btn-savemenu.roman-menu-btn {
+  position: relative;
+  font-size: 0;
+  color: transparent;
+  min-width: 42px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#btn-savemenu.roman-menu-btn::before {
+  content: "";
+  display: block;
+  width: 16px;
+  height: 16px;
+  background: var(--accent-gold-soft);
+  opacity: 0.85;
+  -webkit-mask: var(--svg) center / contain no-repeat;
+          mask: var(--svg) center / contain no-repeat;
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M0 2h4v1h-4zM6 2h4v1h-4zM12 2h4v1h-4zM1 3h2v1h-2zM7 3h2v1h-2zM13 3h2v1h-2zM1 4h1v1h-1zM7 4h1v1h-1zM13 4h1v1h-1zM1 5h1v1h-1zM7 5h1v1h-1zM13 5h1v1h-1zM1 6h1v1h-1zM7 6h1v1h-1zM13 6h1v1h-1zM1 7h1v1h-1zM7 7h1v1h-1zM13 7h1v1h-1zM1 8h1v1h-1zM7 8h1v1h-1zM13 8h1v1h-1zM1 9h1v1h-1zM7 9h1v1h-1zM13 9h1v1h-1zM1 10h1v1h-1zM7 10h1v1h-1zM13 10h1v1h-1zM1 11h1v1h-1zM7 11h1v1h-1zM13 11h1v1h-1zM1 12h2v1h-2zM7 12h2v1h-2zM13 12h2v1h-2zM0 13h4v1h-4zM6 13h4v1h-4zM12 13h4v1h-4z'/%3E%3Cpath fill='white' opacity='.5' d='M2 4h1v1h-1zM8 4h1v1h-1zM14 4h1v1h-1zM2 5h1v1h-1zM8 5h1v1h-1zM14 5h1v1h-1zM2 6h1v1h-1zM8 6h1v1h-1zM14 6h1v1h-1zM2 7h1v1h-1zM8 7h1v1h-1zM14 7h1v1h-1zM2 8h1v1h-1zM8 8h1v1h-1zM14 8h1v1h-1zM2 9h1v1h-1zM8 9h1v1h-1zM14 9h1v1h-1zM2 10h1v1h-1zM8 10h1v1h-1zM14 10h1v1h-1zM2 11h1v1h-1zM8 11h1v1h-1zM14 11h1v1h-1z'/%3E%3C/svg%3E");
+}
+
+/* ── §7. Battle simulation controls ──────────────────────────────── */
+
+#bcmd-pause.roman-battle-pause::before,
+#bcmd-speed.roman-battle-speed::before,
+#bcmd-retreat.roman-battle-retreat::before {
+  content: "";
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: 7px;
+  vertical-align: -2px;
+  background: currentColor;
+  opacity: 0.92;
+  -webkit-mask: var(--svg) center / contain no-repeat;
+          mask: var(--svg) center / contain no-repeat;
+}
+
+#bcmd-pause.roman-battle-pause {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M1 1h4v1h-4zM7 1h4v1h-4zM1 2h3v1h-3zM7 2h3v1h-3zM1 3h3v1h-3zM7 3h3v1h-3zM1 4h3v1h-3zM7 4h3v1h-3zM1 5h3v1h-3zM7 5h3v1h-3zM1 6h3v1h-3zM7 6h3v1h-3zM1 7h3v1h-3zM7 7h3v1h-3zM1 8h3v1h-3zM7 8h3v1h-3zM1 9h3v1h-3zM7 9h3v1h-3zM1 10h4v1h-4zM7 10h4v1h-4z'/%3E%3Cpath fill='white' opacity='.5' d='M4 2h1v1h-1zM10 2h1v1h-1zM4 3h1v1h-1zM10 3h1v1h-1zM4 4h1v1h-1zM10 4h1v1h-1zM4 5h1v1h-1zM10 5h1v1h-1zM4 6h1v1h-1zM10 6h1v1h-1zM4 7h1v1h-1zM10 7h1v1h-1zM4 8h1v1h-1zM10 8h1v1h-1zM4 9h1v1h-1zM10 9h1v1h-1z'/%3E%3C/svg%3E");
+}
+
+#bcmd-speed.roman-battle-speed {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M1 1h1v1h-1zM6 1h1v1h-1zM1 2h2v1h-2zM6 2h2v1h-2zM1 3h3v1h-3zM6 3h3v1h-3zM1 4h4v1h-4zM6 4h4v1h-4zM1 5h10v1h-10zM1 6h5v1h-5zM7 6h4v1h-4zM1 7h4v1h-4zM6 7h4v1h-4zM1 8h3v1h-3zM6 8h3v1h-3zM1 9h2v1h-2zM6 9h2v1h-2zM1 10h1v1h-1zM6 10h1v1h-1z'/%3E%3Cpath fill='white' opacity='.5' d='M6 6h1v1h-1zM5 7h1v1h-1zM10 7h1v1h-1zM4 8h1v1h-1zM9 8h1v1h-1zM3 9h1v1h-1zM8 9h1v1h-1zM2 10h1v1h-1zM7 10h1v1h-1z'/%3E%3C/svg%3E");
+}
+
+#bcmd-retreat.roman-battle-retreat {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M7 1h1v1h-1zM7 2h2v1h-2zM2 3h8v1h-8zM1 4h9v1h-9zM1 5h2v1h-2zM7 5h2v1h-2zM1 6h2v1h-2zM7 6h1v1h-1zM1 7h2v1h-2zM1 8h2v1h-2zM1 9h2v1h-2zM1 10h1v1h-1z'/%3E%3Cpath fill='white' opacity='.5' d='M10 4h1v1h-1zM9 5h1v1h-1zM8 6h1v1h-1zM2 10h1v1h-1z'/%3E%3C/svg%3E");
+}
+
+
+/* ── §8. End turn / continue — bronze forward chevrons ───────────── */
+
+.tbtn-end.roman-send-btn,
+#brc-continue.roman-send-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tbtn-end.roman-send-btn::after,
+#brc-continue.roman-send-btn::after {
+  content: "";
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  margin-left: 9px;
+  background: var(--accent-gold);
+  filter: drop-shadow(0 0 4px rgba(240, 192, 64, 0.4));
+  -webkit-mask: var(--svg) center / contain no-repeat;
+          mask: var(--svg) center / contain no-repeat;
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M2 2h1v1h-1zM8 2h1v1h-1zM2 3h2v1h-2zM8 3h2v1h-2zM2 4h3v1h-3zM8 4h3v1h-3zM2 5h4v1h-4zM8 5h4v1h-4zM2 6h5v1h-5zM8 6h5v1h-5zM2 7h6v1h-6zM9 7h5v1h-5zM2 8h6v1h-6zM9 8h5v1h-5zM2 9h5v1h-5zM9 9h4v1h-4zM2 10h4v1h-4zM9 10h3v1h-3zM2 11h3v1h-3zM9 11h2v1h-2zM2 12h2v1h-2zM9 12h1v1h-1zM2 13h1v1h-1z'/%3E%3Cpath fill='white' opacity='.5' d='M8 7h1v1h-1zM8 8h1v1h-1zM7 9h1v1h-1zM13 9h1v1h-1zM6 10h1v1h-1zM12 10h1v1h-1zM5 11h1v1h-1zM11 11h1v1h-1zM4 12h1v1h-1zM10 12h1v1h-1zM3 13h1v1h-1zM9 13h1v1h-1z'/%3E%3C/svg%3E");
+}
+
+
+/* ── §9. Battle roster icons (cohort / velites / equites / archers) — base .roman-ico */
+
+/* Galea — a legionary's helmet, front on, its crest across (heavy infantry, an army) */
+.roman-ico--cohors {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M5 1h1v1h-1zM7 1h1v1h-1zM9 1h1v1h-1zM11 1h1v1h-1zM4 2h9v1h-9zM4 4h9v1h-9zM3 5h11v1h-11zM2 6h11v1h-11zM2 7h11v1h-11zM13 8h3v1h-3zM0 9h6v1h-6zM7 9h4v1h-4zM0 10h4v1h-4zM7 10h4v1h-4zM0 11h2v1h-2zM7 11h4v1h-4zM7 12h4v1h-4zM8 13h2v1h-2z'/%3E%3Cpath fill='white' opacity='.5' d='M6 3h5v1h-5zM13 6h1v1h-1zM13 7h1v1h-1zM2 8h11v1h-11zM11 9h1v1h-1zM4 10h1v1h-1zM11 10h1v1h-1zM11 11h1v1h-1zM11 12h1v1h-1zM10 13h1v1h-1z'/%3E%3C/svg%3E");
+}
+
+/* Velites — two javelins crossed behind a small round shield (light infantry) */
+.roman-ico--velites {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M0 0h2v1h-2zM14 0h2v1h-2zM0 1h3v1h-3zM13 1h3v1h-3zM1 2h2v1h-2zM13 2h2v1h-2zM3 3h1v1h-1zM12 3h1v1h-1zM4 4h8v1h-8zM3 5h1v1h-1zM12 5h1v1h-1zM2 6h1v1h-1zM13 6h1v1h-1zM2 7h1v1h-1zM6 7h4v1h-4zM13 7h1v1h-1zM2 8h1v1h-1zM6 8h4v1h-4zM13 8h1v1h-1zM2 9h1v1h-1zM13 9h1v1h-1zM3 10h1v1h-1zM12 10h1v1h-1zM4 11h8v1h-8zM3 12h1v1h-1zM12 12h1v1h-1zM2 13h1v1h-1zM13 13h1v1h-1zM1 14h1v1h-1zM14 14h1v1h-1z'/%3E%3Cpath fill='white' opacity='.5' d='M4 5h8v1h-8zM3 6h10v1h-10zM3 7h3v1h-3zM10 7h3v1h-3zM3 8h3v1h-3zM10 8h3v1h-3zM3 9h10v1h-10zM4 10h8v1h-8z'/%3E%3C/svg%3E");
+}
+
+/* Equites — a horse's head (cavalry), as equus */
+.roman-ico--equites {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M6 1h1v1h-1zM9 1h1v1h-1zM5 2h2v1h-2zM8 2h2v1h-2zM5 3h6v1h-6zM4 4h7v1h-7zM3 5h4v1h-4zM8 5h3v1h-3zM12 5h1v1h-1zM2 6h8v1h-8zM12 6h2v1h-2zM1 7h9v1h-9zM13 7h2v1h-2zM1 8h4v1h-4zM7 8h4v1h-4zM14 8h1v1h-1zM1 9h3v1h-3zM8 9h4v1h-4zM14 9h1v1h-1zM2 10h1v1h-1zM9 10h4v1h-4zM14 10h1v1h-1zM10 11h4v1h-4zM10 12h4v1h-4zM9 13h5v1h-5zM9 14h5v1h-5z'/%3E%3Cpath fill='white' opacity='.5' d='M11 4h1v1h-1zM7 5h1v1h-1zM11 5h1v1h-1zM10 6h2v1h-2zM10 7h3v1h-3zM11 8h3v1h-3zM12 9h2v1h-2zM13 10h1v1h-1z'/%3E%3C/svg%3E");
+}
+
+/* Navis — a galley: mast, sail, hull, ram, oars (fleets) */
+.roman-ico--navis {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M8 0h1v1h-1zM5 1h7v1h-7zM5 2h1v1h-1zM11 2h1v1h-1zM5 3h1v1h-1zM11 3h1v1h-1zM5 4h1v1h-1zM11 4h1v1h-1zM5 5h7v1h-7zM8 6h1v1h-1zM14 6h1v1h-1zM8 7h1v1h-1zM13 7h2v1h-2zM0 8h15v1h-15zM1 9h1v1h-1zM14 9h1v1h-1zM2 10h12v1h-12zM2 11h1v1h-1zM4 11h1v1h-1zM6 11h1v1h-1zM8 11h1v1h-1zM10 11h1v1h-1zM12 11h1v1h-1zM1 12h1v1h-1zM3 12h1v1h-1zM5 12h1v1h-1zM7 12h1v1h-1zM9 12h1v1h-1zM11 12h1v1h-1z'/%3E%3Cpath fill='white' opacity='.5' d='M6 2h5v1h-5zM6 3h5v1h-5zM6 4h5v1h-5zM2 9h12v1h-12z'/%3E%3C/svg%3E");
+}
+
+/* Gladii — crossed swords (the battle HUD's enemies slain). Inline like the rest of
+   this section: a mask loaded from a file is refused under file://. */
+.roman-ico--gladii {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M1 1h1v1h-1zM14 1h1v1h-1zM1 2h2v1h-2zM13 2h2v1h-2zM2 3h2v1h-2zM12 3h2v1h-2zM3 4h2v1h-2zM11 4h2v1h-2zM4 5h2v1h-2zM10 5h2v1h-2zM5 6h2v1h-2zM9 6h2v1h-2zM6 7h4v1h-4zM6 8h4v1h-4zM5 9h2v1h-2zM9 9h2v1h-2zM2 10h1v1h-1zM4 10h2v1h-2zM10 10h2v1h-2zM13 10h1v1h-1zM3 11h2v1h-2zM11 11h2v1h-2zM2 12h2v1h-2zM5 12h1v1h-1zM10 12h1v1h-1zM12 12h2v1h-2zM1 13h2v1h-2zM13 13h2v1h-2zM1 14h1v1h-1zM14 14h1v1h-1z'/%3E%3Cpath fill='white' opacity='.5' d='M3 10h1v1h-1zM12 10h1v1h-1zM4 12h1v1h-1zM11 12h1v1h-1z'/%3E%3C/svg%3E");
+}
+
+/* Sagittarii — the bow and its arrow (archers), as arcus */
+.roman-ico--sagittarii {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M5 0h2v1h-2zM5 1h1v1h-1zM7 1h2v1h-2zM5 2h1v1h-1zM9 2h1v1h-1zM5 3h1v1h-1zM10 3h1v1h-1zM5 4h1v1h-1zM11 4h1v1h-1zM5 5h1v1h-1zM11 5h1v1h-1zM13 5h1v1h-1zM5 6h1v1h-1zM12 6h3v1h-3zM0 7h2v1h-2zM3 7h13v1h-13zM5 8h1v1h-1zM12 8h3v1h-3zM5 9h1v1h-1zM11 9h1v1h-1zM13 9h1v1h-1zM5 10h1v1h-1zM11 10h1v1h-1zM5 11h1v1h-1zM10 11h1v1h-1zM5 12h1v1h-1zM9 12h1v1h-1zM5 13h1v1h-1zM7 13h2v1h-2zM5 14h2v1h-2z'/%3E%3Cpath fill='white' opacity='.5' d='M2 7h1v1h-1z'/%3E%3C/svg%3E");
+}
+
+/* ── The city's buildings and actions (the city dock's cards, campaign UI slice 2) ── */
+/* Fort — a walled keep */
+.roman-ico--fort {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M5 1h1v1h-1zM7 1h2v1h-2zM10 1h1v1h-1zM5 2h5v1h-5zM5 3h2v1h-2zM8 3h2v1h-2zM5 4h2v1h-2zM8 4h2v1h-2zM0 5h1v1h-1zM2 5h2v1h-2zM5 5h5v1h-5zM12 5h2v1h-2zM15 5h1v1h-1zM0 6h3v1h-3zM5 6h5v1h-5zM12 6h3v1h-3zM0 7h3v1h-3zM5 7h5v1h-5zM12 7h3v1h-3zM0 9h3v1h-3zM5 9h2v1h-2zM8 9h1v1h-1zM12 9h3v1h-3zM0 10h3v1h-3zM5 10h1v1h-1zM9 10h1v1h-1zM12 10h3v1h-3zM0 11h3v1h-3zM5 11h1v1h-1zM9 11h1v1h-1zM12 11h3v1h-3zM0 12h3v1h-3zM5 12h1v1h-1zM9 12h1v1h-1zM12 12h3v1h-3zM0 13h3v1h-3zM5 13h1v1h-1zM9 13h1v1h-1zM12 13h3v1h-3zM0 14h16v1h-16z'/%3E%3Cpath fill='white' opacity='.5' d='M10 2h1v1h-1zM10 3h1v1h-1zM10 4h1v1h-1zM10 5h1v1h-1zM3 6h1v1h-1zM10 6h1v1h-1zM15 6h1v1h-1zM3 7h1v1h-1zM10 7h1v1h-1zM15 7h1v1h-1zM0 8h3v1h-3zM5 8h5v1h-5zM12 8h4v1h-4zM3 9h1v1h-1zM9 9h1v1h-1zM15 9h1v1h-1zM3 10h1v1h-1zM10 10h1v1h-1zM15 10h1v1h-1zM3 11h1v1h-1zM10 11h1v1h-1zM15 11h1v1h-1zM3 12h1v1h-1zM10 12h1v1h-1zM15 12h1v1h-1zM3 13h1v1h-1zM10 13h1v1h-1zM15 13h1v1h-1zM1 15h14v1h-14z'/%3E%3C/svg%3E");
+}
+/* Road — kerbs, paving stones, a milestone */
+.roman-ico--road {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M2 1h1v1h-1zM1 2h3v1h-3zM1 3h2v1h-2zM1 4h1v1h-1zM1 5h2v1h-2zM14 5h2v1h-2zM1 6h1v1h-1zM12 6h4v1h-4zM1 7h2v1h-2zM10 7h1v1h-1zM12 7h4v1h-4zM0 8h4v1h-4zM8 8h3v1h-3zM12 8h2v1h-2zM6 9h1v1h-1zM8 9h3v1h-3zM4 10h3v1h-3zM8 10h2v1h-2zM2 11h1v1h-1zM4 11h3v1h-3zM0 12h3v1h-3zM4 12h2v1h-2zM0 13h3v1h-3zM0 14h2v1h-2z'/%3E%3Cpath fill='white' opacity='.5' d='M3 3h1v1h-1zM3 4h1v1h-1zM14 4h2v1h-2zM3 5h1v1h-1zM12 5h2v1h-2zM3 6h1v1h-1zM10 6h2v1h-2zM3 7h1v1h-1zM8 7h2v1h-2zM4 8h1v1h-1zM6 8h2v1h-2zM14 8h2v1h-2zM4 9h2v1h-2zM12 9h2v1h-2zM2 10h2v1h-2zM10 10h2v1h-2zM0 11h2v1h-2zM8 11h2v1h-2zM6 12h2v1h-2zM4 13h2v1h-2zM2 14h2v1h-2zM0 15h2v1h-2z'/%3E%3C/svg%3E");
+}
+/* Colonia — a settler's house and its standard on ploughed land */
+.roman-ico--colonia {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M10 0h1v1h-1zM9 1h3v1h-3zM10 2h1v1h-1zM9 3h4v1h-4zM9 4h1v1h-1zM12 4h1v1h-1zM9 5h4v1h-4zM4 6h1v1h-1zM10 6h1v1h-1zM3 7h3v1h-3zM10 7h1v1h-1zM2 8h5v1h-5zM10 8h1v1h-1zM1 9h7v1h-7zM10 9h1v1h-1zM0 10h9v1h-9zM10 10h1v1h-1zM1 11h1v1h-1zM7 11h1v1h-1zM10 11h1v1h-1zM1 12h1v1h-1zM4 12h1v1h-1zM7 12h1v1h-1zM10 12h1v1h-1zM1 13h1v1h-1zM4 13h1v1h-1zM7 13h1v1h-1zM10 13h1v1h-1zM0 14h16v1h-16z'/%3E%3Cpath fill='white' opacity='.5' d='M10 4h2v1h-2zM2 11h5v1h-5zM2 12h2v1h-2zM5 12h2v1h-2zM2 13h2v1h-2zM5 13h2v1h-2zM0 15h1v1h-1zM2 15h1v1h-1zM4 15h1v1h-1zM6 15h1v1h-1zM8 15h1v1h-1zM10 15h1v1h-1zM12 15h1v1h-1zM14 15h1v1h-1z'/%3E%3C/svg%3E");
+}
+/* Public works — a triumphal arch */
+.roman-ico--opera {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M2 1h12v1h-12zM2 2h1v1h-1zM13 2h1v1h-1zM2 3h12v1h-12zM1 4h14v1h-14zM1 5h6v1h-6zM9 5h6v1h-6zM1 6h5v1h-5zM10 6h5v1h-5zM1 7h3v1h-3zM5 7h1v1h-1zM10 7h1v1h-1zM12 7h3v1h-3zM1 8h3v1h-3zM5 8h1v1h-1zM10 8h1v1h-1zM12 8h3v1h-3zM1 9h3v1h-3zM5 9h1v1h-1zM10 9h1v1h-1zM12 9h3v1h-3zM1 10h3v1h-3zM5 10h1v1h-1zM10 10h1v1h-1zM12 10h3v1h-3zM1 11h3v1h-3zM5 11h1v1h-1zM10 11h1v1h-1zM12 11h3v1h-3zM0 12h16v1h-16z'/%3E%3Cpath fill='white' opacity='.5' d='M3 2h10v1h-10zM4 7h1v1h-1zM11 7h1v1h-1zM4 8h1v1h-1zM11 8h1v1h-1zM4 9h1v1h-1zM11 9h1v1h-1zM4 10h1v1h-1zM11 10h1v1h-1zM4 11h1v1h-1zM11 11h1v1h-1zM1 13h14v1h-14z'/%3E%3C/svg%3E");
+}
+/* Barracks — a tent and its pennant */
+.roman-ico--barracks {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M10 0h1v1h-1zM10 1h3v1h-3zM10 2h2v1h-2zM7 3h1v1h-1zM10 3h1v1h-1zM6 4h3v1h-3zM10 4h1v1h-1zM5 5h2v1h-2zM8 5h2v1h-2zM4 6h2v1h-2zM9 6h2v1h-2zM3 7h2v1h-2zM10 7h2v1h-2zM2 8h2v1h-2zM6 8h1v1h-1zM8 8h1v1h-1zM11 8h2v1h-2zM1 9h2v1h-2zM6 9h1v1h-1zM8 9h1v1h-1zM12 9h2v1h-2zM0 10h2v1h-2zM6 10h1v1h-1zM8 10h1v1h-1zM13 10h2v1h-2zM0 11h1v1h-1zM6 11h1v1h-1zM8 11h1v1h-1zM14 11h1v1h-1zM0 12h15v1h-15z'/%3E%3Cpath fill='white' opacity='.5' d='M7 5h1v1h-1zM6 6h3v1h-3zM5 7h5v1h-5zM4 8h2v1h-2zM7 8h1v1h-1zM9 8h2v1h-2zM3 9h3v1h-3zM7 9h1v1h-1zM9 9h3v1h-3zM2 10h4v1h-4zM7 10h1v1h-1zM9 10h4v1h-4zM1 11h5v1h-5zM7 11h1v1h-1zM9 11h5v1h-5z'/%3E%3C/svg%3E");
+}
+/* Stable — a horseshoe */
+.roman-ico--stable {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M2 1h3v1h-3zM11 1h3v1h-3zM1 2h2v1h-2zM4 2h1v1h-1zM11 2h1v1h-1zM13 2h2v1h-2zM1 3h1v1h-1zM3 3h2v1h-2zM11 3h2v1h-2zM14 3h1v1h-1zM0 4h5v1h-5zM11 4h5v1h-5zM0 5h1v1h-1zM2 5h2v1h-2zM12 5h2v1h-2zM15 5h1v1h-1zM0 6h1v1h-1zM2 6h2v1h-2zM12 6h2v1h-2zM15 6h1v1h-1zM0 7h3v1h-3zM13 7h3v1h-3zM0 8h3v1h-3zM13 8h3v1h-3zM0 9h1v1h-1zM2 9h2v1h-2zM12 9h2v1h-2zM15 9h1v1h-1zM1 10h3v1h-3zM12 10h3v1h-3zM1 11h4v1h-4zM11 11h4v1h-4zM2 12h12v1h-12zM3 13h10v1h-10zM5 14h6v1h-6z'/%3E%3Cpath fill='white' opacity='.5' d='M3 2h1v1h-1zM12 2h1v1h-1zM1 5h1v1h-1zM14 5h1v1h-1zM3 7h1v1h-1zM12 7h1v1h-1zM3 8h1v1h-1zM12 8h1v1h-1zM4 10h1v1h-1zM11 10h1v1h-1zM5 11h2v1h-2zM9 11h2v1h-2z'/%3E%3C/svg%3E");
+}
+/* Archery Range — a target */
+.roman-ico--archery-range {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M5 1h6v1h-6zM3 2h2v1h-2zM11 2h2v1h-2zM2 3h1v1h-1zM5 3h6v1h-6zM13 3h1v1h-1zM1 4h1v1h-1zM4 4h2v1h-2zM10 4h2v1h-2zM14 4h1v1h-1zM1 5h1v1h-1zM3 5h2v1h-2zM6 5h4v1h-4zM11 5h2v1h-2zM14 5h1v1h-1zM0 6h1v1h-1zM3 6h1v1h-1zM5 6h2v1h-2zM9 6h2v1h-2zM12 6h1v1h-1zM15 6h1v1h-1zM0 7h1v1h-1zM2 7h2v1h-2zM5 7h1v1h-1zM7 7h2v1h-2zM10 7h1v1h-1zM12 7h2v1h-2zM15 7h1v1h-1zM0 8h1v1h-1zM2 8h2v1h-2zM5 8h1v1h-1zM7 8h2v1h-2zM10 8h1v1h-1zM12 8h2v1h-2zM15 8h1v1h-1zM0 9h1v1h-1zM3 9h1v1h-1zM5 9h2v1h-2zM9 9h2v1h-2zM12 9h1v1h-1zM15 9h1v1h-1zM1 10h1v1h-1zM3 10h2v1h-2zM6 10h4v1h-4zM11 10h2v1h-2zM14 10h1v1h-1zM1 11h1v1h-1zM4 11h2v1h-2zM10 11h2v1h-2zM14 11h1v1h-1zM2 12h1v1h-1zM5 12h6v1h-6zM13 12h1v1h-1zM3 13h2v1h-2zM11 13h2v1h-2zM5 14h6v1h-6z'/%3E%3Cpath fill='white' opacity='.5' d='M5 2h6v1h-6zM3 3h2v1h-2zM11 3h2v1h-2zM2 4h2v1h-2zM6 4h4v1h-4zM12 4h2v1h-2zM2 5h1v1h-1zM5 5h1v1h-1zM10 5h1v1h-1zM13 5h1v1h-1zM1 6h2v1h-2zM4 6h1v1h-1zM7 6h2v1h-2zM11 6h1v1h-1zM13 6h2v1h-2zM1 7h1v1h-1zM4 7h1v1h-1zM6 7h1v1h-1zM9 7h1v1h-1zM11 7h1v1h-1zM14 7h1v1h-1zM1 8h1v1h-1zM4 8h1v1h-1zM6 8h1v1h-1zM9 8h1v1h-1zM11 8h1v1h-1zM14 8h1v1h-1zM1 9h2v1h-2zM4 9h1v1h-1zM7 9h2v1h-2zM11 9h1v1h-1zM13 9h2v1h-2zM2 10h1v1h-1zM5 10h1v1h-1zM10 10h1v1h-1zM13 10h1v1h-1zM2 11h2v1h-2zM6 11h4v1h-4zM12 11h2v1h-2zM3 12h2v1h-2zM11 12h2v1h-2zM5 13h6v1h-6z'/%3E%3C/svg%3E");
+}
+/* Market — a stall under its awning */
+.roman-ico--market {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M1 1h14v1h-14zM1 2h1v1h-1zM3 2h1v1h-1zM5 2h1v1h-1zM7 2h1v1h-1zM9 2h1v1h-1zM11 2h1v1h-1zM13 2h1v1h-1zM1 3h14v1h-14zM2 4h1v1h-1zM13 4h1v1h-1zM2 5h1v1h-1zM6 5h4v1h-4zM13 5h1v1h-1zM2 6h1v1h-1zM5 6h1v1h-1zM10 6h1v1h-1zM13 6h1v1h-1zM2 7h1v1h-1zM5 7h6v1h-6zM13 7h1v1h-1zM2 8h1v1h-1zM5 8h1v1h-1zM10 8h1v1h-1zM13 8h1v1h-1zM2 9h1v1h-1zM5 9h6v1h-6zM13 9h1v1h-1zM1 10h14v1h-14zM1 11h1v1h-1zM14 11h1v1h-1zM1 12h1v1h-1zM14 12h1v1h-1zM1 13h14v1h-14z'/%3E%3Cpath fill='white' opacity='.5' d='M2 2h1v1h-1zM4 2h1v1h-1zM6 2h1v1h-1zM8 2h1v1h-1zM10 2h1v1h-1zM12 2h1v1h-1zM14 2h1v1h-1zM6 6h4v1h-4zM6 8h4v1h-4zM2 11h12v1h-12zM2 12h12v1h-12z'/%3E%3C/svg%3E");
+}
+/* Granary — a sack of grain */
+.roman-ico--granary {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M8 0h1v1h-1zM3 1h1v1h-1zM7 1h2v1h-2zM12 1h1v1h-1zM3 2h2v1h-2zM8 2h2v1h-2zM11 2h2v1h-2zM4 3h2v1h-2zM7 3h2v1h-2zM10 3h2v1h-2zM5 4h1v1h-1zM8 4h1v1h-1zM10 4h1v1h-1zM5 5h7v1h-7zM5 7h7v1h-7zM3 8h9v1h-9zM2 9h10v1h-10zM1 10h11v1h-11zM1 11h11v1h-11zM1 12h11v1h-11zM2 13h10v1h-10zM3 14h9v1h-9zM15 15h1v1h-1z'/%3E%3Cpath fill='white' opacity='.5' d='M6 6h5v1h-5zM12 8h1v1h-1zM12 9h2v1h-2zM12 10h3v1h-3zM12 11h3v1h-3zM12 12h3v1h-3zM12 13h2v1h-2zM12 14h1v1h-1zM2 15h12v1h-12z'/%3E%3C/svg%3E");
+}
+/* Mine — a shaft in the hill */
+.roman-ico--mine {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M3 6h6v1h-6zM3 7h1v1h-1zM8 7h1v1h-1zM3 8h1v1h-1zM8 8h1v1h-1zM3 9h1v1h-1zM8 9h1v1h-1zM10 9h1v1h-1zM14 9h1v1h-1zM3 10h1v1h-1zM8 10h1v1h-1zM10 10h6v1h-6zM3 11h1v1h-1zM8 11h1v1h-1zM10 11h1v1h-1zM14 11h1v1h-1zM3 12h1v1h-1zM8 12h1v1h-1zM10 12h5v1h-5zM3 13h1v1h-1zM8 13h1v1h-1zM10 14h1v1h-1zM13 14h1v1h-1z'/%3E%3Cpath fill='white' opacity='.5' d='M6 2h4v1h-4zM4 3h8v1h-8zM3 4h10v1h-10zM2 5h12v1h-12zM1 6h2v1h-2zM9 6h5v1h-5zM1 7h2v1h-2zM9 7h6v1h-6zM0 8h3v1h-3zM9 8h7v1h-7zM0 9h3v1h-3zM9 9h1v1h-1zM0 10h3v1h-3zM9 10h1v1h-1zM0 11h3v1h-3zM11 11h3v1h-3zM0 12h3v1h-3zM0 13h3v1h-3zM0 14h10v1h-10z'/%3E%3C/svg%3E");
+}
+/* Farm — rows of crops */
+.roman-ico--farm {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M8 0h1v1h-1zM7 1h2v1h-2zM8 2h2v1h-2zM3 3h1v1h-1zM7 3h2v1h-2zM13 3h1v1h-1zM2 4h2v1h-2zM8 4h2v1h-2zM12 4h2v1h-2zM3 5h2v1h-2zM7 5h2v1h-2zM13 5h2v1h-2zM2 6h2v1h-2zM8 6h2v1h-2zM12 6h2v1h-2zM3 7h2v1h-2zM8 7h1v1h-1zM13 7h2v1h-2zM3 8h1v1h-1zM8 8h1v1h-1zM13 8h1v1h-1zM3 9h1v1h-1zM8 9h1v1h-1zM13 9h1v1h-1zM3 10h1v1h-1zM8 10h1v1h-1zM13 10h1v1h-1zM3 11h1v1h-1zM8 11h1v1h-1zM13 11h1v1h-1zM3 12h1v1h-1zM8 12h1v1h-1zM13 12h1v1h-1z'/%3E%3Cpath fill='white' opacity='.5' d='M9 8h2v1h-2zM14 9h1v1h-1zM1 10h2v1h-2zM0 13h16v1h-16zM0 15h3v1h-3zM4 15h3v1h-3zM8 15h3v1h-3zM12 15h3v1h-3z'/%3E%3C/svg%3E");
+}
+/* Temple — a round shrine under its dome */
+.roman-ico--temple {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M6 1h4v1h-4zM4 2h8v1h-8zM3 3h4v1h-4zM9 3h4v1h-4zM2 4h12v1h-12zM3 6h2v1h-2zM6 6h2v1h-2zM9 6h2v1h-2zM12 6h2v1h-2zM3 7h2v1h-2zM6 7h2v1h-2zM9 7h2v1h-2zM12 7h2v1h-2zM3 8h1v1h-1zM6 8h1v1h-1zM9 8h1v1h-1zM12 8h1v1h-1zM3 9h2v1h-2zM6 9h2v1h-2zM9 9h2v1h-2zM12 9h2v1h-2zM3 10h1v1h-1zM6 10h1v1h-1zM9 10h1v1h-1zM12 10h1v1h-1zM3 11h2v1h-2zM6 11h2v1h-2zM9 11h2v1h-2zM12 11h2v1h-2zM2 12h12v1h-12zM1 13h14v1h-14z'/%3E%3Cpath fill='white' opacity='.5' d='M7 3h2v1h-2zM2 5h12v1h-12zM4 8h1v1h-1zM7 8h1v1h-1zM10 8h1v1h-1zM13 8h1v1h-1zM4 10h1v1h-1zM7 10h1v1h-1zM10 10h1v1h-1zM13 10h1v1h-1zM1 14h14v1h-14z'/%3E%3C/svg%3E");
+}
+/* Aqueduct — its arches */
+.roman-ico--aqueduct {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M0 3h16v1h-16zM0 5h16v1h-16zM1 6h3v1h-3zM6 6h4v1h-4zM12 6h3v1h-3zM1 7h2v1h-2zM7 7h2v1h-2zM13 7h2v1h-2zM1 8h2v1h-2zM7 8h2v1h-2zM13 8h2v1h-2zM1 9h1v1h-1zM7 9h1v1h-1zM13 9h1v1h-1zM1 10h2v1h-2zM7 10h2v1h-2zM13 10h2v1h-2zM1 11h1v1h-1zM7 11h1v1h-1zM13 11h1v1h-1zM1 12h2v1h-2zM7 12h2v1h-2zM13 12h2v1h-2zM0 13h16v1h-16z'/%3E%3Cpath fill='white' opacity='.5' d='M0 4h16v1h-16zM2 9h1v1h-1zM8 9h1v1h-1zM14 9h1v1h-1zM2 11h1v1h-1zM8 11h1v1h-1zM14 11h1v1h-1z'/%3E%3C/svg%3E");
+}
+/* Basilica — a hall and its arched windows */
+.roman-ico--basilica {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M7 1h2v1h-2zM5 2h6v1h-6zM3 3h10v1h-10zM2 4h12v1h-12zM3 5h1v1h-1zM5 5h1v1h-1zM7 5h2v1h-2zM10 5h1v1h-1zM12 5h1v1h-1zM3 6h1v1h-1zM5 6h1v1h-1zM7 6h2v1h-2zM10 6h1v1h-1zM12 6h1v1h-1zM1 7h13v1h-13zM0 8h15v1h-15zM1 9h13v1h-13zM1 10h1v1h-1zM3 10h2v1h-2zM6 10h1v1h-1zM9 10h1v1h-1zM11 10h2v1h-2zM14 10h1v1h-1zM1 11h1v1h-1zM3 11h2v1h-2zM6 11h1v1h-1zM9 11h1v1h-1zM11 11h2v1h-2zM14 11h1v1h-1zM1 12h1v1h-1zM3 12h2v1h-2zM6 12h1v1h-1zM9 12h1v1h-1zM11 12h2v1h-2zM1 13h4v1h-4zM6 13h1v1h-1zM9 13h1v1h-1zM11 13h4v1h-4zM0 14h16v1h-16z'/%3E%3Cpath fill='white' opacity='.5' d='M14 7h1v1h-1zM15 8h1v1h-1zM14 9h1v1h-1zM14 12h1v1h-1zM1 15h14v1h-14z'/%3E%3C/svg%3E");
+}
+/* Forum — a colonnade and its statue */
+.roman-ico--forum {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M7 2h2v1h-2zM6 3h4v1h-4zM7 4h2v1h-2zM1 5h14v1h-14zM1 7h1v1h-1zM3 7h1v1h-1zM5 7h1v1h-1zM7 7h2v1h-2zM10 7h1v1h-1zM12 7h1v1h-1zM14 7h1v1h-1zM1 8h1v1h-1zM3 8h1v1h-1zM5 8h1v1h-1zM7 8h2v1h-2zM10 8h1v1h-1zM12 8h1v1h-1zM14 8h1v1h-1zM1 9h1v1h-1zM3 9h1v1h-1zM5 9h1v1h-1zM7 9h2v1h-2zM10 9h1v1h-1zM12 9h1v1h-1zM14 9h1v1h-1zM1 10h1v1h-1zM3 10h1v1h-1zM5 10h1v1h-1zM7 10h2v1h-2zM10 10h1v1h-1zM12 10h1v1h-1zM14 10h1v1h-1zM1 11h1v1h-1zM3 11h1v1h-1zM5 11h1v1h-1zM7 11h2v1h-2zM10 11h1v1h-1zM12 11h1v1h-1zM14 11h1v1h-1zM0 12h16v1h-16zM0 13h1v1h-1zM15 13h1v1h-1z'/%3E%3Cpath fill='white' opacity='.5' d='M1 6h14v1h-14zM1 13h14v1h-14z'/%3E%3C/svg%3E");
+}
+/* Harbor — an anchor */
+.roman-ico--harbor {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M7 0h2v1h-2zM6 1h1v1h-1zM9 1h1v1h-1zM7 2h2v1h-2zM5 3h6v1h-6zM7 4h2v1h-2zM7 5h2v1h-2zM7 6h2v1h-2zM7 7h2v1h-2zM1 8h1v1h-1zM7 8h2v1h-2zM14 8h1v1h-1zM1 9h2v1h-2zM7 9h2v1h-2zM13 9h2v1h-2zM2 10h2v1h-2zM7 10h2v1h-2zM12 10h2v1h-2zM3 11h3v1h-3zM7 11h2v1h-2zM10 11h3v1h-3zM5 12h6v1h-6zM1 14h1v1h-1zM3 14h1v1h-1zM5 14h1v1h-1zM7 14h1v1h-1zM9 14h1v1h-1zM11 14h1v1h-1zM13 14h1v1h-1z'/%3E%3Cpath fill='white' opacity='.5' d='M2 14h1v1h-1zM4 14h1v1h-1zM6 14h1v1h-1zM8 14h1v1h-1zM10 14h1v1h-1zM12 14h1v1h-1zM14 14h1v1h-1z'/%3E%3C/svg%3E");
+}
+/* Trade Post — an amphora */
+.roman-ico--trade-post {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M6 0h4v1h-4zM5 1h1v1h-1zM7 1h2v1h-2zM10 1h1v1h-1zM5 2h1v1h-1zM7 2h2v1h-2zM10 2h1v1h-1zM6 3h4v1h-4zM5 4h6v1h-6zM4 5h3v1h-3zM9 5h3v1h-3zM4 6h2v1h-2zM10 6h2v1h-2zM4 7h2v1h-2zM10 7h2v1h-2zM4 8h2v1h-2zM10 8h2v1h-2zM4 9h3v1h-3zM9 9h3v1h-3zM5 10h6v1h-6zM6 11h4v1h-4zM7 12h2v1h-2zM7 13h1v1h-1z'/%3E%3Cpath fill='white' opacity='.5' d='M7 5h2v1h-2zM6 6h4v1h-4zM6 7h4v1h-4zM6 8h4v1h-4zM7 9h2v1h-2z'/%3E%3C/svg%3E");
+}
+/* An empty place: build here */
+.roman-ico--plus {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M7 4h2v1h-2zM7 5h2v1h-2zM7 6h2v1h-2zM4 7h8v1h-8zM4 8h8v1h-8zM7 9h2v1h-2zM7 10h2v1h-2zM7 11h2v1h-2z'/%3E%3C/svg%3E");
+}
+
+
+/* ── §12. Idle-warn modal — bronze warning pyramid ───────────────── */
+
+.roman-modal-warn-title {
+  display: flex;
+  align-items: center;
+}
+
+.roman-modal-warn-title::before {
+  content: "";
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  margin-right: 10px;
+  background: #c87028;
+  filter: drop-shadow(0 0 5px rgba(224, 120, 40, 0.55));
+  -webkit-mask: var(--svg) center / contain no-repeat;
+          mask: var(--svg) center / contain no-repeat;
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M7 0h2v1h-2zM6 1h4v1h-4zM6 2h4v1h-4zM5 3h2v1h-2zM9 3h2v1h-2zM5 4h2v1h-2zM9 4h2v1h-2zM4 5h3v1h-3zM9 5h3v1h-3zM4 6h3v1h-3zM9 6h3v1h-3zM3 7h4v1h-4zM9 7h4v1h-4zM3 8h4v1h-4zM9 8h4v1h-4zM2 9h6v1h-6zM10 9h4v1h-4zM2 10h12v1h-12zM1 11h6v1h-6zM9 11h6v1h-6zM1 12h6v1h-6zM9 12h6v1h-6zM0 13h16v1h-16z'/%3E%3Cpath fill='white' opacity='.5' d='M1 14h14v1h-14z'/%3E%3C/svg%3E");
+}
+
+
+/* Warning — the same triangle as a glyph (the top bar's treasury-strain banner) */
+.roman-ico--warn {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M7 0h2v1h-2zM6 1h4v1h-4zM6 2h4v1h-4zM5 3h2v1h-2zM9 3h2v1h-2zM5 4h2v1h-2zM9 4h2v1h-2zM4 5h3v1h-3zM9 5h3v1h-3zM4 6h3v1h-3zM9 6h3v1h-3zM3 7h4v1h-4zM9 7h4v1h-4zM3 8h4v1h-4zM9 8h4v1h-4zM2 9h6v1h-6zM10 9h4v1h-4zM2 10h12v1h-12zM1 11h6v1h-6zM9 11h6v1h-6zM1 12h6v1h-6zM9 12h6v1h-6zM0 13h16v1h-16z'/%3E%3Cpath fill='white' opacity='.5' d='M1 14h14v1h-14z'/%3E%3C/svg%3E");
+}
+
+
+/* ── §14. Province-view close (X) ────────────────────────────────── */
+
+
+/* ── §15. Omens (Auguries) — 16×16 pixel masks, drawn in scripts/glyphs/glyphs-omens-px.js ─────── */
+/* Every omen is pixel art (the glyphs art pass, 2026-12-03: the line icons the wheel and the sea kept are gone),
+   shown at whole sizes only: 16 (the HUD badge), 32 (the camp's sign tablets), 48 (the wheel, which keeps its
+   icons upright as it turns, omens.css; the result card), 80 (the sky's result, omens.css). */
+
+.omen-ico {
+  display: inline-block;
+  background: currentColor;
+  -webkit-mask: var(--svg) center / contain no-repeat;
+          mask: var(--svg) center / contain no-repeat;
+}
+.omen-ico--16 { width: 16px; height: 16px; }
+.omen-ico--32 { width: 32px; height: 32px; }
+.omen-ico--48 { width: 48px; height: 48px; }
+
+.omen-ico--eagles-east {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M0 1h1v1h-1zM7 1h2v1h-2zM15 1h1v1h-1zM0 2h2v1h-2zM7 2h4v1h-4zM14 2h2v1h-2zM0 3h3v1h-3zM7 3h2v1h-2zM10 3h1v1h-1zM13 3h3v1h-3zM1 4h3v1h-3zM6 4h4v1h-4zM12 4h3v1h-3zM0 5h1v1h-1zM2 5h3v1h-3zM6 5h4v1h-4zM11 5h3v1h-3zM0 6h2v1h-2zM3 6h2v1h-2zM6 6h4v1h-4zM11 6h2v1h-2zM1 7h2v1h-2zM4 7h2v1h-2zM7 7h2v1h-2zM10 7h2v1h-2zM2 8h2v1h-2zM5 8h6v1h-6zM3 9h2v1h-2zM6 9h4v1h-4zM6 10h3v1h-3zM5 11h1v1h-1zM7 11h2v1h-2zM5 12h6v1h-6zM4 13h2v1h-2zM7 13h2v1h-2zM4 14h1v1h-1zM7 14h2v1h-2z'/%3E%3Cpath fill='white' opacity='.5' d='M15 5h1v1h-1zM14 6h2v1h-2zM13 7h2v1h-2zM12 8h2v1h-2zM11 9h2v1h-2zM9 10h1v1h-1zM10 11h1v1h-1zM10 13h2v1h-2zM11 14h1v1h-1z'/%3E%3C/svg%3E");
+}
+
+.omen-ico--clear-liver {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M5 2h5v1h-5zM2 3h6v1h-6zM9 3h5v1h-5zM1 4h7v1h-7zM9 4h7v1h-7zM1 5h7v1h-7zM9 5h5v1h-5zM0 6h7v1h-7zM8 6h4v1h-4zM0 7h6v1h-6zM8 7h2v1h-2zM0 8h5v1h-5zM1 9h4v1h-4zM1 10h3v1h-3zM2 11h1v1h-1z'/%3E%3Cpath fill='white' opacity='.5' d='M14 5h1v1h-1zM12 6h2v1h-2zM6 7h1v1h-1zM10 7h3v1h-3zM5 8h2v1h-2zM8 8h3v1h-3zM5 9h4v1h-4zM4 10h3v1h-3zM3 11h3v1h-3zM3 12h1v1h-1zM1 13h1v1h-1zM14 13h1v1h-1zM2 14h12v1h-12z'/%3E%3C/svg%3E");
+}
+
+.omen-ico--morning-thunder {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M6 1h3v1h-3zM2 2h3v1h-3zM6 2h5v1h-5zM1 3h5v1h-5zM7 3h5v1h-5zM13 3h2v1h-2zM0 4h14v1h-14zM15 4h1v1h-1zM0 5h1v1h-1zM8 7h2v1h-2zM7 8h2v1h-2zM6 9h5v1h-5zM3 10h1v1h-1zM9 10h2v1h-2zM12 10h1v1h-1zM2 11h2v1h-2zM8 11h2v1h-2zM11 11h2v1h-2zM1 12h2v1h-2zM7 12h1v1h-1zM10 12h2v1h-2zM0 13h3v1h-3zM9 13h3v1h-3z'/%3E%3Cpath fill='white' opacity='.5' d='M14 4h1v1h-1zM1 5h15v1h-15zM1 6h14v1h-14zM4 11h1v1h-1zM13 11h1v1h-1zM4 12h2v1h-2zM13 12h2v1h-2zM4 13h3v1h-3zM13 13h3v1h-3zM0 14h16v1h-16z'/%3E%3C/svg%3E");
+}
+
+.omen-ico--sacred-fire-steady {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M7 0h1v1h-1zM7 1h2v1h-2zM6 2h3v1h-3zM6 3h4v1h-4zM5 4h6v1h-6zM5 5h2v1h-2zM9 5h2v1h-2zM4 6h2v1h-2zM10 6h2v1h-2zM4 7h2v1h-2zM10 7h2v1h-2zM5 8h2v1h-2zM9 8h2v1h-2zM2 9h12v1h-12zM3 10h1v1h-1zM12 10h1v1h-1zM4 11h8v1h-8zM4 12h1v1h-1zM7 12h2v1h-2zM11 12h1v1h-1zM3 13h1v1h-1zM7 13h2v1h-2zM12 13h1v1h-1zM2 14h1v1h-1zM7 14h2v1h-2zM13 14h1v1h-1zM1 15h2v1h-2zM6 15h4v1h-4zM13 15h2v1h-2z'/%3E%3Cpath fill='white' opacity='.5' d='M7 5h2v1h-2zM6 6h4v1h-4zM6 7h4v1h-4zM7 8h2v1h-2zM4 10h8v1h-8z'/%3E%3C/svg%3E");
+}
+
+.omen-ico--swift-omen {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M2 1h1v1h-1zM3 2h2v1h-2zM4 3h3v1h-3zM5 4h4v1h-4zM6 5h4v1h-4zM13 5h2v1h-2zM7 6h4v1h-4zM12 6h4v1h-4zM8 7h7v1h-7zM4 8h10v1h-10zM3 9h2v1h-2zM2 10h2v1h-2zM1 11h1v1h-1z'/%3E%3Cpath fill='white' opacity='.5' d='M0 7h4v1h-4zM0 9h2v1h-2zM7 9h5v1h-5zM6 10h3v1h-3zM5 11h2v1h-2zM4 12h2v1h-2zM3 13h1v1h-1z'/%3E%3C/svg%3E");
+}
+
+.omen-ico--snake-at-altar {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M5 1h4v1h-4zM4 2h2v1h-2zM7 2h4v1h-4zM4 3h2v1h-2zM11 3h1v1h-1zM5 4h2v1h-2zM6 5h2v1h-2zM7 6h2v1h-2zM8 7h2v1h-2zM3 8h7v1h-7zM2 9h2v1h-2zM9 9h3v1h-3zM1 10h14v1h-14zM13 11h1v1h-1zM3 12h1v1h-1zM12 12h1v1h-1zM3 13h1v1h-1zM12 13h1v1h-1zM2 14h12v1h-12z'/%3E%3Cpath fill='white' opacity='.5' d='M12 2h1v1h-1zM14 2h1v1h-1zM13 3h1v1h-1zM10 8h1v1h-1zM4 9h5v1h-5zM2 11h11v1h-11zM4 12h8v1h-8zM4 13h8v1h-8zM1 15h14v1h-14z'/%3E%3C/svg%3E");
+}
+
+.omen-ico--dark-liver {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M5 2h3v1h-3zM9 2h1v1h-1zM2 3h2v1h-2zM1 4h1v1h-1zM1 5h1v1h-1zM0 6h1v1h-1zM0 7h1v1h-1zM0 8h1v1h-1z'/%3E%3Cpath fill='white' opacity='.5' d='M4 3h3v1h-3zM8 3h5v1h-5zM2 4h2v1h-2zM6 4h4v1h-4zM12 4h2v1h-2zM2 5h2v1h-2zM6 5h7v1h-7zM14 5h1v1h-1zM1 6h8v1h-8zM10 6h4v1h-4zM1 7h7v1h-7zM10 7h3v1h-3zM1 8h2v1h-2zM5 8h6v1h-6zM1 9h2v1h-2zM5 9h3v1h-3zM1 10h5v1h-5zM7 10h1v1h-1zM2 11h3v1h-3zM3 12h1v1h-1zM1 13h1v1h-1zM14 13h1v1h-1zM2 14h12v1h-12z'/%3E%3C/svg%3E");
+}
+
+.omen-ico--raven-west {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M10 2h1v1h-1zM9 3h2v1h-2zM14 3h1v1h-1zM8 4h3v1h-3zM13 4h2v1h-2zM8 5h3v1h-3zM12 5h3v1h-3zM7 6h4v1h-4zM12 6h2v1h-2zM15 6h1v1h-1zM7 7h8v1h-8zM2 8h3v1h-3zM6 8h7v1h-7zM1 9h4v1h-4zM6 9h6v1h-6zM0 10h3v1h-3zM5 10h2v1h-2zM13 10h1v1h-1zM2 11h13v1h-13zM3 12h13v1h-13zM12 13h2v1h-2zM6 14h1v1h-1zM9 14h1v1h-1z'/%3E%3Cpath fill='white' opacity='.5' d='M7 10h6v1h-6zM5 13h7v1h-7z'/%3E%3C/svg%3E");
+}
+
+.omen-ico--dropped-eagle {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M2 1h1v1h-1zM0 2h5v1h-5zM2 3h1v1h-1zM2 4h1v1h-1zM2 5h1v1h-1zM2 6h1v1h-1zM2 7h1v1h-1zM2 8h1v1h-1zM5 8h1v1h-1zM10 8h2v1h-2zM15 8h1v1h-1zM2 9h1v1h-1zM5 9h2v1h-2zM10 9h1v1h-1zM14 9h2v1h-2zM2 10h1v1h-1zM6 10h2v1h-2zM9 10h3v1h-3zM13 10h2v1h-2zM2 11h1v1h-1zM5 11h1v1h-1zM7 11h2v1h-2zM10 11h1v1h-1zM12 11h2v1h-2zM2 12h1v1h-1zM5 12h2v1h-2zM8 12h5v1h-5zM2 13h1v1h-1zM6 13h2v1h-2zM9 13h3v1h-3zM2 14h1v1h-1zM9 14h3v1h-3z'/%3E%3Cpath fill='white' opacity='.5' d='M0 3h1v1h-1zM4 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM3 5h1v1h-1zM3 6h1v1h-1zM3 7h1v1h-1zM3 8h1v1h-1zM3 9h1v1h-1zM3 10h1v1h-1zM15 10h1v1h-1zM3 11h1v1h-1zM15 11h1v1h-1zM3 12h1v1h-1zM14 12h2v1h-2zM3 13h1v1h-1zM13 13h2v1h-2zM3 14h1v1h-1zM5 14h3v1h-3zM13 14h3v1h-3zM0 15h16v1h-16z'/%3E%3C/svg%3E");
+}
+
+.omen-ico--cold-altar {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M2 9h12v1h-12zM3 10h1v1h-1zM12 10h1v1h-1zM4 11h8v1h-8zM4 12h1v1h-1zM7 12h2v1h-2zM11 12h1v1h-1zM3 13h1v1h-1zM7 13h2v1h-2zM12 13h1v1h-1zM2 14h1v1h-1zM7 14h2v1h-2zM13 14h1v1h-1zM1 15h2v1h-2zM6 15h4v1h-4zM13 15h2v1h-2z'/%3E%3Cpath fill='white' opacity='.5' d='M9 1h1v1h-1zM8 2h1v1h-1zM8 3h1v1h-1zM9 4h1v1h-1zM9 6h1v1h-1zM5 7h1v1h-1zM7 7h3v1h-3zM11 7h1v1h-1zM4 8h9v1h-9zM4 10h8v1h-8z'/%3E%3C/svg%3E");
+}
+
+.omen-ico--lightning-clear {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M10 2h4v1h-4zM9 3h4v1h-4zM2 4h1v1h-1zM8 4h4v1h-4zM7 5h4v1h-4zM6 6h4v1h-4zM5 7h8v1h-8zM9 8h3v1h-3zM8 9h3v1h-3zM7 10h3v1h-3zM6 11h2v1h-2zM5 12h2v1h-2zM4 13h2v1h-2zM3 14h1v1h-1z'/%3E%3Cpath fill='white' opacity='.5' d='M2 1h1v1h-1zM0 2h1v1h-1zM2 2h1v1h-1zM4 2h1v1h-1zM1 3h3v1h-3zM0 4h2v1h-2zM3 4h2v1h-2zM1 5h3v1h-3zM0 6h1v1h-1zM2 6h1v1h-1zM4 6h1v1h-1zM2 7h1v1h-1z'/%3E%3C/svg%3E");
+}
+
+.omen-ico--divided-omen {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M7 0h1v1h-1zM7 1h1v1h-1zM1 2h1v1h-1zM7 2h1v1h-1zM9 2h4v1h-4zM2 3h1v1h-1zM5 3h3v1h-3zM4 4h4v1h-4zM3 5h5v1h-5zM3 6h5v1h-5zM0 7h2v1h-2zM3 7h5v1h-5zM3 8h5v1h-5zM3 9h5v1h-5zM4 10h4v1h-4zM2 11h1v1h-1zM5 11h3v1h-3zM1 12h1v1h-1zM7 12h1v1h-1zM9 12h4v1h-4zM7 13h1v1h-1zM7 14h1v1h-1z'/%3E%3Cpath fill='white' opacity='.5' d='M10 3h4v1h-4zM11 4h4v1h-4zM12 5h3v1h-3zM12 6h3v1h-3zM12 7h3v1h-3zM12 8h3v1h-3zM12 9h3v1h-3zM11 10h4v1h-4zM10 11h4v1h-4z'/%3E%3C/svg%3E");
+}
+
+/* ── Naval omen icons (naval-combat — sea auguries wheel) ─────────────────── */
+.omen-ico--sea-wind {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M7 0h1v1h-1zM7 1h4v1h-4zM7 2h1v1h-1zM11 2h2v1h-2zM7 3h1v1h-1zM12 3h1v1h-1zM7 4h1v1h-1zM13 4h1v1h-1zM7 5h1v1h-1zM13 5h1v1h-1zM7 6h1v1h-1zM13 6h1v1h-1zM7 7h1v1h-1zM12 7h1v1h-1zM7 8h1v1h-1zM11 8h2v1h-2zM7 9h4v1h-4zM1 10h1v1h-1zM7 10h1v1h-1zM1 11h14v1h-14zM2 12h1v1h-1zM13 12h1v1h-1zM3 13h10v1h-10z'/%3E%3Cpath fill='white' opacity='.5' d='M8 2h3v1h-3zM1 3h3v1h-3zM8 3h4v1h-4zM8 4h5v1h-5zM2 5h3v1h-3zM8 5h5v1h-5zM8 6h5v1h-5zM1 7h3v1h-3zM8 7h4v1h-4zM8 8h3v1h-3zM3 12h10v1h-10zM1 14h2v1h-2zM7 14h2v1h-2zM13 14h2v1h-2zM0 15h1v1h-1zM3 15h4v1h-4zM9 15h4v1h-4zM15 15h1v1h-1z'/%3E%3C/svg%3E");
+}
+.omen-ico--sea-calm {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M6 2h4v1h-4zM5 3h6v1h-6zM5 4h5v1h-5zM5 5h4v1h-4zM5 6h3v1h-3zM7 11h2v1h-2zM7 13h2v1h-2zM7 15h2v1h-2z'/%3E%3Cpath fill='white' opacity='.5' d='M7 0h2v1h-2zM3 1h1v1h-1zM12 1h1v1h-1zM1 4h2v1h-2zM10 4h1v1h-1zM13 4h2v1h-2zM1 5h2v1h-2zM9 5h2v1h-2zM13 5h2v1h-2zM8 6h3v1h-3zM6 7h4v1h-4zM3 8h1v1h-1zM12 8h1v1h-1zM7 9h2v1h-2zM1 11h6v1h-6zM9 11h6v1h-6zM3 13h4v1h-4zM9 13h4v1h-4zM5 15h2v1h-2zM9 15h2v1h-2z'/%3E%3C/svg%3E");
+}
+.omen-ico--sea-dolphin {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M6 3h1v1h-1zM6 4h2v1h-2zM7 5h3v1h-3zM3 6h9v1h-9zM2 7h3v1h-3zM12 7h2v1h-2zM1 8h2v1h-2zM13 8h2v1h-2zM0 9h2v1h-2zM13 9h3v1h-3zM0 10h1v1h-1zM11 10h1v1h-1z'/%3E%3Cpath fill='white' opacity='.5' d='M5 7h7v1h-7zM3 8h10v1h-10zM3 9h3v1h-3zM10 9h3v1h-3zM2 12h1v1h-1zM13 12h1v1h-1zM1 13h1v1h-1zM3 13h1v1h-1zM12 13h1v1h-1zM14 13h1v1h-1zM1 14h2v1h-2zM7 14h2v1h-2zM13 14h2v1h-2zM0 15h1v1h-1zM3 15h4v1h-4zM9 15h4v1h-4zM15 15h1v1h-1z'/%3E%3C/svg%3E");
+}
+.omen-ico--sea-trident {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M7 0h2v1h-2zM2 1h1v1h-1zM6 1h4v1h-4zM13 1h1v1h-1zM1 2h2v1h-2zM5 2h1v1h-1zM7 2h2v1h-2zM10 2h1v1h-1zM13 2h2v1h-2zM0 3h1v1h-1zM2 3h1v1h-1zM7 3h1v1h-1zM13 3h1v1h-1zM15 3h1v1h-1zM2 4h1v1h-1zM7 4h1v1h-1zM13 4h1v1h-1zM2 5h1v1h-1zM7 5h1v1h-1zM13 5h1v1h-1zM2 6h1v1h-1zM7 6h1v1h-1zM13 6h1v1h-1zM2 7h2v1h-2zM7 7h1v1h-1zM12 7h2v1h-2zM3 8h10v1h-10zM6 9h4v1h-4zM7 10h1v1h-1zM7 11h1v1h-1zM7 12h1v1h-1zM7 13h1v1h-1zM7 14h1v1h-1zM7 15h1v1h-1z'/%3E%3Cpath fill='white' opacity='.5' d='M8 3h1v1h-1zM8 4h1v1h-1zM8 5h1v1h-1zM3 6h1v1h-1zM8 6h1v1h-1zM12 6h1v1h-1zM8 7h1v1h-1zM4 9h2v1h-2zM10 9h2v1h-2zM8 10h1v1h-1zM8 11h1v1h-1zM8 12h1v1h-1zM8 13h1v1h-1zM1 14h2v1h-2zM8 14h1v1h-1zM13 14h2v1h-2zM0 15h1v1h-1zM3 15h4v1h-4zM8 15h5v1h-5zM15 15h1v1h-1z'/%3E%3C/svg%3E");
+}
+.omen-ico--sea-halcyon {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M7 2h3v1h-3zM6 3h5v1h-5zM5 4h2v1h-2zM8 4h4v1h-4zM5 5h10v1h-10zM5 6h5v1h-5zM4 7h4v1h-4zM3 8h4v1h-4zM2 9h4v1h-4zM1 10h4v1h-4zM0 11h2v1h-2z'/%3E%3Cpath fill='white' opacity='.5' d='M10 6h1v1h-1zM8 7h3v1h-3zM7 8h4v1h-4zM6 9h4v1h-4zM5 10h5v1h-5zM4 11h4v1h-4zM1 13h14v1h-14zM4 15h8v1h-8z'/%3E%3C/svg%3E");
+}
+.omen-ico--sea-albatross {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M7 1h2v1h-2zM6 2h4v1h-4zM1 3h14v1h-14zM0 4h2v1h-2zM6 4h4v1h-4zM14 4h2v1h-2zM0 5h1v1h-1zM7 5h2v1h-2zM15 5h1v1h-1zM6 6h1v1h-1zM9 6h1v1h-1z'/%3E%3Cpath fill='white' opacity='.5' d='M2 4h4v1h-4zM10 4h4v1h-4zM7 8h1v1h-1zM7 9h3v1h-3zM7 10h4v1h-4zM7 11h1v1h-1zM3 12h10v1h-10zM4 13h8v1h-8zM1 14h2v1h-2zM7 14h2v1h-2zM13 14h2v1h-2zM0 15h1v1h-1zM3 15h4v1h-4zM9 15h4v1h-4zM15 15h1v1h-1z'/%3E%3C/svg%3E");
+}
+.omen-ico--sea-redsky {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M7 3h8v1h-8zM1 5h10v1h-10zM6 8h4v1h-4zM4 9h8v1h-8zM3 10h10v1h-10zM2 12h12v1h-12zM0 13h16v1h-16z'/%3E%3Cpath fill='white' opacity='.5' d='M2 1h10v1h-10zM1 14h2v1h-2zM7 14h2v1h-2zM13 14h2v1h-2zM0 15h1v1h-1zM3 15h4v1h-4zM9 15h4v1h-4zM15 15h1v1h-1z'/%3E%3C/svg%3E");
+}
+.omen-ico--sea-gulls {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M11 1h2v1h-2zM14 1h2v1h-2zM13 2h1v1h-1zM5 3h2v1h-2zM10 3h2v1h-2zM7 4h1v1h-1zM9 4h1v1h-1zM8 5h1v1h-1zM1 6h3v1h-3zM9 6h3v1h-3zM3 7h2v1h-2zM8 7h2v1h-2zM5 8h1v1h-1zM7 8h1v1h-1zM6 9h1v1h-1z'/%3E%3Cpath fill='white' opacity='.5' d='M2 7h1v1h-1zM10 7h1v1h-1zM0 11h2v1h-2zM0 12h3v1h-3zM0 13h4v1h-4zM0 14h5v1h-5zM7 14h2v1h-2zM13 14h2v1h-2zM0 15h8v1h-8zM9 15h4v1h-4zM15 15h1v1h-1z'/%3E%3C/svg%3E");
+}
+.omen-ico--sea-rigging {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M7 0h1v1h-1zM9 0h2v1h-2zM7 1h2v1h-2zM11 1h1v1h-1zM1 2h2v1h-2zM7 2h1v1h-1zM12 2h1v1h-1zM14 2h1v1h-1zM3 3h2v1h-2zM7 3h1v1h-1zM13 3h1v1h-1zM15 3h1v1h-1zM5 4h3v1h-3zM7 5h2v1h-2zM7 6h1v1h-1zM9 6h2v1h-2zM7 7h1v1h-1zM11 7h2v1h-2zM7 8h1v1h-1zM13 8h2v1h-2zM7 9h1v1h-1zM1 10h1v1h-1zM7 10h1v1h-1zM1 11h14v1h-14zM2 12h1v1h-1zM13 12h1v1h-1zM3 13h10v1h-10z'/%3E%3Cpath fill='white' opacity='.5' d='M2 3h1v1h-1zM2 4h3v1h-3zM2 5h5v1h-5zM3 6h1v1h-1zM5 6h2v1h-2zM8 6h1v1h-1zM3 7h1v1h-1zM5 7h1v1h-1zM8 7h3v1h-3zM5 8h1v1h-1zM8 8h4v1h-4zM8 9h1v1h-1zM10 9h1v1h-1zM12 9h1v1h-1zM3 12h10v1h-10zM1 14h2v1h-2zM7 14h2v1h-2zM13 14h2v1h-2zM0 15h1v1h-1zM3 15h4v1h-4zM9 15h4v1h-4zM15 15h1v1h-1z'/%3E%3C/svg%3E");
+}
+.omen-ico--sea-swell {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M10 0h1v1h-1zM8 1h1v1h-1zM12 1h1v1h-1zM3 2h3v1h-3zM11 2h1v1h-1zM1 3h2v1h-2zM6 3h1v1h-1zM0 4h1v1h-1zM7 4h1v1h-1zM12 4h3v1h-3zM0 5h1v1h-1zM3 5h1v1h-1zM7 5h1v1h-1zM11 5h1v1h-1zM15 5h1v1h-1zM0 6h1v1h-1zM3 6h1v1h-1zM7 6h1v1h-1zM10 6h1v1h-1zM0 7h1v1h-1zM4 7h1v1h-1zM10 7h1v1h-1zM13 7h1v1h-1zM0 8h1v1h-1zM5 8h1v1h-1zM13 8h1v1h-1zM0 9h1v1h-1zM6 9h1v1h-1zM12 9h1v1h-1zM1 10h1v1h-1zM7 10h1v1h-1zM10 10h2v1h-2zM15 10h1v1h-1zM2 11h2v1h-2zM14 11h1v1h-1zM4 12h8v1h-8z'/%3E%3Cpath fill='white' opacity='.5' d='M3 3h3v1h-3zM1 4h6v1h-6zM1 5h2v1h-2zM6 5h1v1h-1zM12 5h3v1h-3zM1 6h2v1h-2zM11 6h1v1h-1zM13 6h3v1h-3zM1 7h3v1h-3zM14 7h2v1h-2zM1 8h4v1h-4zM14 8h2v1h-2zM1 9h5v1h-5zM13 9h3v1h-3zM2 10h5v1h-5zM12 10h3v1h-3zM4 11h10v1h-10zM1 14h2v1h-2zM7 14h2v1h-2zM13 14h2v1h-2zM0 15h1v1h-1zM3 15h4v1h-4zM9 15h4v1h-4zM15 15h1v1h-1z'/%3E%3C/svg%3E");
+}
+.omen-ico--sea-elmo {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M7 0h1v1h-1zM7 1h2v1h-2zM6 2h1v1h-1zM8 2h2v1h-2zM6 3h1v1h-1zM9 3h1v1h-1zM6 4h1v1h-1zM9 4h1v1h-1zM7 5h2v1h-2zM7 6h1v1h-1zM3 7h10v1h-10zM7 9h1v1h-1zM1 10h1v1h-1zM7 10h1v1h-1zM1 11h14v1h-14zM2 12h1v1h-1zM13 12h1v1h-1zM3 13h10v1h-10z'/%3E%3Cpath fill='white' opacity='.5' d='M1 1h1v1h-1zM14 1h1v1h-1zM0 2h3v1h-3zM7 2h1v1h-1zM13 2h3v1h-3zM1 3h1v1h-1zM7 3h2v1h-2zM14 3h1v1h-1zM7 4h2v1h-2zM8 6h1v1h-1zM4 8h8v1h-8zM8 9h1v1h-1zM8 10h1v1h-1zM3 12h10v1h-10zM1 14h2v1h-2zM7 14h2v1h-2zM13 14h2v1h-2zM0 15h1v1h-1zM3 15h4v1h-4zM9 15h4v1h-4zM15 15h1v1h-1z'/%3E%3C/svg%3E");
+}
+.omen-ico--sea-fog {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M0 2h10v1h-10zM6 5h10v1h-10zM0 8h11v1h-11zM4 11h12v1h-12z'/%3E%3Cpath fill='white' opacity='.5' d='M7 0h1v1h-1zM7 1h1v1h-1zM4 3h7v1h-7zM4 4h7v1h-7zM4 6h7v1h-7zM7 7h1v1h-1zM2 9h11v1h-11zM3 10h9v1h-9zM1 14h2v1h-2zM7 14h2v1h-2zM13 14h2v1h-2zM0 15h1v1h-1zM3 15h4v1h-4zM9 15h4v1h-4zM15 15h1v1h-1z'/%3E%3C/svg%3E");
+}
+
+/* A people's own omen icons where the shared one does not fit its sign (F6, omen-visuals.md
+   §4, set per people in data-flavour.js omens.iconClass): 16×16 pixel art, the same mask for
+   the wheel (--svg) and upright (--px). Macedon: */
+/* Carthage: */
+.omen-ico--tanit-crescent {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M5 0h6v1h-6zM3 1h10v1h-10zM2 2h2v1h-2zM12 2h2v1h-2zM1 3h2v1h-2zM13 3h2v1h-2zM1 4h1v1h-1zM7 4h2v1h-2zM14 4h1v1h-1zM1 5h1v1h-1zM6 5h4v1h-4zM14 5h1v1h-1zM6 6h3v1h-3zM2 7h1v1h-1zM7 7h1v1h-1zM13 7h1v1h-1zM2 8h12v1h-12zM6 9h1v1h-1zM9 9h1v1h-1zM5 10h1v1h-1zM10 10h1v1h-1zM4 11h1v1h-1zM11 11h1v1h-1zM3 12h1v1h-1zM12 12h1v1h-1zM2 13h1v1h-1zM13 13h1v1h-1zM1 14h14v1h-14z'/%3E%3Cpath fill='white' opacity='.5' d='M4 2h2v1h-2zM10 2h2v1h-2zM3 3h1v1h-1zM12 3h1v1h-1zM2 4h1v1h-1zM13 4h1v1h-1zM9 6h1v1h-1zM8 7h1v1h-1zM7 9h2v1h-2zM6 10h4v1h-4zM5 11h6v1h-6zM4 12h8v1h-8zM3 13h10v1h-10z'/%3E%3C/svg%3E");
+}
+.omen-ico--dead-dove {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M8 5h1v1h-1zM10 5h1v1h-1zM9 6h1v1h-1zM5 7h5v1h-5zM14 7h1v1h-1zM4 8h2v1h-2zM10 8h2v1h-2zM13 8h3v1h-3zM3 9h2v1h-2zM11 9h5v1h-5zM1 10h2v1h-2zM4 10h1v1h-1zM12 10h2v1h-2zM15 10h1v1h-1zM0 11h1v1h-1zM2 11h2v1h-2zM5 11h6v1h-6zM1 12h2v1h-2zM4 12h12v1h-12zM0 13h1v1h-1zM4 15h12v1h-12z'/%3E%3Cpath fill='white' opacity='.5' d='M6 8h4v1h-4zM5 9h6v1h-6zM5 10h7v1h-7zM14 10h1v1h-1zM1 11h1v1h-1zM5 13h10v1h-10zM5 14h10v1h-10z'/%3E%3C/svg%3E");
+}
+.omen-ico--wet-slings {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M0 0h2v1h-2zM0 1h2v1h-2zM1 2h1v1h-1zM2 3h1v1h-1zM2 4h1v1h-1zM3 5h1v1h-1zM4 6h1v1h-1zM5 7h1v1h-1zM6 8h1v1h-1zM9 8h2v1h-2zM7 9h5v1h-5zM13 9h1v1h-1zM7 10h1v1h-1zM9 10h2v1h-2zM12 10h1v1h-1zM14 10h1v1h-1zM8 11h1v1h-1zM11 11h1v1h-1zM15 11h1v1h-1zM9 12h2v1h-2zM15 12h1v1h-1zM7 13h1v1h-1zM15 13h1v1h-1zM5 14h1v1h-1z'/%3E%3Cpath fill='white' opacity='.5' d='M6 0h1v1h-1zM11 0h1v1h-1zM5 1h1v1h-1zM10 1h1v1h-1zM15 1h1v1h-1zM4 2h1v1h-1zM9 2h1v1h-1zM14 2h1v1h-1zM8 10h1v1h-1zM11 10h1v1h-1zM9 11h2v1h-2zM7 12h1v1h-1zM6 13h1v1h-1zM1 15h5v1h-5z'/%3E%3C/svg%3E");
+}
+/* The Arverni: */
+.omen-ico--gaul-ravens {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M3 2h2v1h-2zM11 2h2v1h-2zM2 3h1v1h-1zM4 3h3v1h-3zM9 3h3v1h-3zM13 3h1v1h-1zM2 4h5v1h-5zM9 4h5v1h-5zM2 5h3v1h-3zM11 5h3v1h-3zM1 6h4v1h-4zM11 6h4v1h-4zM0 7h1v1h-1zM4 7h1v1h-1zM11 7h1v1h-1zM15 7h1v1h-1zM0 8h1v1h-1zM3 8h2v1h-2zM11 8h2v1h-2zM15 8h1v1h-1zM1 9h1v1h-1zM3 9h1v1h-1zM12 9h1v1h-1zM14 9h1v1h-1zM2 10h1v1h-1zM4 10h1v1h-1zM11 10h1v1h-1zM13 10h1v1h-1zM2 11h12v1h-12zM1 12h1v1h-1zM14 12h1v1h-1zM0 13h1v1h-1zM15 13h1v1h-1zM0 14h16v1h-16z'/%3E%3Cpath fill='white' opacity='.5' d='M1 7h3v1h-3zM12 7h3v1h-3zM1 8h2v1h-2zM13 8h2v1h-2zM2 9h1v1h-1zM13 9h1v1h-1zM2 12h12v1h-12zM1 13h14v1h-14z'/%3E%3C/svg%3E");
+}
+.omen-ico--gaul-mistletoe {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M1 1h2v1h-2zM5 1h1v1h-1zM10 1h1v1h-1zM13 1h2v1h-2zM1 2h3v1h-3zM5 2h2v1h-2zM9 2h2v1h-2zM12 2h3v1h-3zM3 3h2v1h-2zM6 3h1v1h-1zM9 3h1v1h-1zM11 3h2v1h-2zM4 4h2v1h-2zM7 4h2v1h-2zM10 4h2v1h-2zM5 5h1v1h-1zM7 5h2v1h-2zM10 5h1v1h-1zM6 6h4v1h-4zM7 7h2v1h-2zM2 8h2v1h-2zM11 8h2v1h-2zM1 9h3v1h-3zM6 9h1v1h-1zM8 9h1v1h-1zM11 9h3v1h-3zM3 10h2v1h-2zM6 10h1v1h-1zM8 10h1v1h-1zM10 10h2v1h-2zM4 11h2v1h-2zM7 11h2v1h-2zM10 11h1v1h-1zM7 12h2v1h-2zM7 13h2v1h-2z'/%3E%3Cpath fill='white' opacity='.5' d='M2 3h1v1h-1zM5 3h1v1h-1zM10 3h1v1h-1zM13 3h1v1h-1zM4 9h1v1h-1zM10 9h1v1h-1zM2 10h1v1h-1zM12 10h1v1h-1zM1 13h5v1h-5zM10 13h5v1h-5zM0 14h16v1h-16z'/%3E%3C/svg%3E");
+}
+.omen-ico--gaul-grove {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M6 1h4v1h-4zM4 2h3v1h-3zM8 2h4v1h-4zM3 3h10v1h-10zM2 4h4v1h-4zM7 4h7v1h-7zM2 5h11v1h-11zM3 6h1v1h-1zM5 6h7v1h-7zM13 6h1v1h-1zM4 7h3v1h-3zM11 7h2v1h-2zM5 8h1v1h-1zM12 8h1v1h-1zM6 9h2v1h-2zM10 9h1v1h-1zM7 10h1v1h-1zM7 11h1v1h-1zM7 12h1v1h-1zM7 13h1v1h-1zM6 14h2v1h-2z'/%3E%3Cpath fill='white' opacity='.5' d='M1 5h1v1h-1zM13 5h2v1h-2zM0 6h3v1h-3zM12 6h1v1h-1zM14 6h2v1h-2zM0 7h4v1h-4zM7 7h4v1h-4zM13 7h3v1h-3zM0 8h5v1h-5zM6 8h6v1h-6zM13 8h3v1h-3zM1 9h3v1h-3zM8 9h2v1h-2zM13 9h2v1h-2zM2 10h1v1h-1zM8 10h1v1h-1zM13 10h1v1h-1zM2 11h1v1h-1zM8 11h1v1h-1zM13 11h1v1h-1zM2 12h1v1h-1zM8 12h1v1h-1zM13 12h1v1h-1zM8 13h1v1h-1zM8 14h2v1h-2zM0 15h16v1h-16z'/%3E%3C/svg%3E");
+}
+.omen-ico--gaul-hare-sun {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M3 0h1v1h-1zM1 1h1v1h-1zM5 1h1v1h-1zM2 2h3v1h-3zM0 3h1v1h-1zM2 3h3v1h-3zM6 3h1v1h-1zM2 4h3v1h-3zM1 5h1v1h-1zM5 5h1v1h-1zM11 5h1v1h-1zM13 5h1v1h-1zM3 6h1v1h-1zM11 6h1v1h-1zM13 6h1v1h-1zM10 7h2v1h-2zM13 7h1v1h-1zM10 8h5v1h-5zM4 9h3v1h-3zM9 9h3v1h-3zM13 9h3v1h-3zM3 10h6v1h-6zM10 10h6v1h-6zM2 11h7v1h-7zM10 11h6v1h-6zM3 12h1v1h-1zM8 12h4v1h-4zM13 12h1v1h-1zM4 13h2v1h-2zM7 13h1v1h-1zM10 13h2v1h-2zM3 14h2v1h-2zM10 14h1v1h-1z'/%3E%3Cpath fill='white' opacity='.5' d='M9 11h1v1h-1zM4 12h4v1h-4zM12 12h1v1h-1zM6 13h1v1h-1zM12 13h1v1h-1zM0 15h16v1h-16z'/%3E%3C/svg%3E");
+}
+.omen-ico--gaul-battle-crow {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M9 0h2v1h-2zM8 1h1v1h-1zM10 1h3v1h-3zM7 2h4v1h-4zM6 3h5v1h-5zM5 4h5v1h-5zM7 5h1v1h-1zM9 5h1v1h-1zM5 6h1v1h-1zM7 6h1v1h-1zM9 6h1v1h-1zM3 7h9v1h-9zM1 8h10v1h-10zM12 8h1v1h-1zM2 9h3v1h-3zM9 9h4v1h-4zM2 10h2v1h-2zM7 10h3v1h-3zM11 10h3v1h-3zM2 11h1v1h-1zM4 11h1v1h-1zM7 11h1v1h-1zM11 11h1v1h-1zM7 12h1v1h-1zM7 13h1v1h-1zM7 14h1v1h-1z'/%3E%3Cpath fill='white' opacity='.5' d='M5 3h1v1h-1zM3 4h2v1h-2zM6 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM5 9h4v1h-4zM4 10h3v1h-3zM8 12h1v1h-1zM8 13h1v1h-1zM8 14h1v1h-1zM4 15h8v1h-8z'/%3E%3C/svg%3E");
+}
+.omen-ico--gaul-spring-blood {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M7 0h1v1h-1zM7 1h1v1h-1zM6 2h3v1h-3zM5 3h5v1h-5zM4 4h2v1h-2zM7 4h4v1h-4zM4 5h1v1h-1zM6 5h5v1h-5zM4 6h6v1h-6zM5 7h4v1h-4zM2 10h2v1h-2zM6 10h2v1h-2zM10 10h2v1h-2zM14 10h2v1h-2zM1 11h1v1h-1zM4 11h2v1h-2zM8 11h2v1h-2zM12 11h2v1h-2z'/%3E%3Cpath fill='white' opacity='.5' d='M10 6h1v1h-1zM9 7h1v1h-1zM6 8h3v1h-3zM2 13h2v1h-2zM6 13h2v1h-2zM10 13h2v1h-2zM14 13h2v1h-2zM1 14h1v1h-1zM4 14h2v1h-2zM8 14h2v1h-2zM12 14h2v1h-2z'/%3E%3C/svg%3E");
+}
+.omen-ico--gaul-hare-widder {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M1 0h3v1h-3zM0 1h1v1h-1zM4 1h1v1h-1zM0 2h1v1h-1zM4 2h1v1h-1zM0 3h1v1h-1zM4 3h1v1h-1zM1 4h3v1h-3zM2 6h1v1h-1zM4 6h1v1h-1zM2 7h1v1h-1zM4 7h1v1h-1zM2 8h1v1h-1zM4 8h2v1h-2zM1 9h5v1h-5zM0 10h3v1h-3zM4 10h3v1h-3zM9 10h3v1h-3zM0 11h6v1h-6zM7 11h6v1h-6zM0 12h6v1h-6zM7 12h7v1h-7zM2 13h1v1h-1zM4 13h4v1h-4zM12 13h1v1h-1zM4 14h2v1h-2zM8 14h1v1h-1zM10 14h2v1h-2z'/%3E%3Cpath fill='white' opacity='.5' d='M1 1h3v1h-3zM1 2h3v1h-3zM1 3h3v1h-3zM6 12h1v1h-1zM3 13h1v1h-1zM8 13h4v1h-4zM3 14h1v1h-1zM9 14h1v1h-1zM0 15h16v1h-16z'/%3E%3C/svg%3E");
+}
+.omen-ico--gaul-boar-falls {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M0 0h1v1h-1zM2 0h1v1h-1zM0 1h3v1h-3zM1 2h1v1h-1zM1 3h1v1h-1zM1 4h1v1h-1zM1 5h1v1h-1zM1 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM1 7h1v1h-1zM6 7h9v1h-9zM1 8h1v1h-1zM4 8h10v1h-10zM15 8h1v1h-1zM1 9h1v1h-1zM5 9h4v1h-4zM13 9h3v1h-3zM1 10h1v1h-1zM5 10h2v1h-2zM10 10h3v1h-3zM14 10h2v1h-2zM1 11h1v1h-1zM5 11h1v1h-1zM7 11h1v1h-1zM10 11h1v1h-1zM14 11h1v1h-1zM1 12h1v1h-1zM1 13h1v1h-1zM0 14h3v1h-3z'/%3E%3Cpath fill='white' opacity='.5' d='M2 2h1v1h-1zM7 2h1v1h-1zM11 2h1v1h-1zM2 3h1v1h-1zM7 3h1v1h-1zM11 3h1v1h-1zM14 3h1v1h-1zM2 4h1v1h-1zM14 4h1v1h-1zM2 5h1v1h-1zM2 6h1v1h-1zM9 6h1v1h-1zM11 6h1v1h-1zM13 6h1v1h-1zM2 7h1v1h-1zM2 8h1v1h-1zM2 9h1v1h-1zM9 9h4v1h-4zM2 10h1v1h-1zM7 10h3v1h-3zM2 11h1v1h-1zM2 12h1v1h-1zM2 13h1v1h-1zM0 15h16v1h-16z'/%3E%3C/svg%3E");
+}
+.omen-ico--gaul-two-faces {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M5 0h3v1h-3zM4 1h4v1h-4zM3 2h5v1h-5zM3 3h5v1h-5zM2 4h1v1h-1zM5 4h3v1h-3zM2 5h6v1h-6zM1 6h7v1h-7zM0 7h8v1h-8zM2 8h6v1h-6zM3 9h1v1h-1zM6 9h2v1h-2zM2 10h6v1h-6zM3 11h5v1h-5zM5 12h3v1h-3zM6 13h2v1h-2zM4 14h8v1h-8zM3 15h10v1h-10z'/%3E%3Cpath fill='white' opacity='.5' d='M8 0h3v1h-3zM8 1h4v1h-4zM8 2h5v1h-5zM8 3h5v1h-5zM8 4h2v1h-2zM12 4h1v1h-1zM8 5h6v1h-6zM8 6h7v1h-7zM8 7h8v1h-8zM8 8h6v1h-6zM8 9h2v1h-2zM12 9h1v1h-1zM8 10h6v1h-6zM8 11h5v1h-5zM8 12h3v1h-3zM8 13h2v1h-2z'/%3E%3C/svg%3E");
+}
+/* Egypt: */
+.omen-ico--egypt-falcon {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M10 1h3v1h-3zM9 2h5v1h-5zM9 3h1v1h-1zM11 3h4v1h-4zM8 4h2v1h-2zM11 4h2v1h-2zM14 4h1v1h-1zM7 5h3v1h-3zM11 5h2v1h-2zM6 6h2v1h-2zM9 6h5v1h-5zM5 7h2v1h-2zM9 7h5v1h-5zM4 8h2v1h-2zM8 8h6v1h-6zM4 9h1v1h-1zM7 9h1v1h-1zM9 9h5v1h-5zM3 10h1v1h-1zM6 10h1v1h-1zM8 10h5v1h-5zM2 11h1v1h-1zM5 11h1v1h-1zM7 11h4v1h-4zM2 12h1v1h-1zM4 12h1v1h-1zM6 12h2v1h-2zM9 12h1v1h-1zM1 13h1v1h-1zM3 13h1v1h-1zM5 13h1v1h-1zM9 13h1v1h-1zM11 13h1v1h-1zM1 14h3v1h-3zM8 14h2v1h-2zM11 14h2v1h-2z'/%3E%3Cpath fill='white' opacity='.5' d='M1 1h3v1h-3zM0 2h5v1h-5zM0 3h5v1h-5zM0 4h5v1h-5zM10 4h1v1h-1zM1 5h3v1h-3zM10 5h1v1h-1zM8 6h1v1h-1zM7 7h2v1h-2zM14 7h1v1h-1zM6 8h2v1h-2zM14 8h1v1h-1zM5 9h2v1h-2zM8 9h1v1h-1zM14 9h1v1h-1zM4 10h2v1h-2zM7 10h1v1h-1zM13 10h1v1h-1zM3 11h2v1h-2zM6 11h1v1h-1zM11 11h2v1h-2zM3 12h1v1h-1zM5 12h1v1h-1zM10 12h1v1h-1zM2 13h1v1h-1zM4 13h1v1h-1zM0 15h16v1h-16z'/%3E%3C/svg%3E");
+}
+.omen-ico--egypt-flood {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M7 0h1v1h-1zM2 1h1v1h-1zM6 1h3v1h-3zM12 1h1v1h-1zM1 2h3v1h-3zM6 2h1v1h-1zM8 2h1v1h-1zM11 2h3v1h-3zM1 3h1v1h-1zM3 3h1v1h-1zM6 3h3v1h-3zM11 3h1v1h-1zM13 3h1v1h-1zM1 4h3v1h-3zM6 4h1v1h-1zM8 4h1v1h-1zM11 4h3v1h-3zM1 5h1v1h-1zM3 5h1v1h-1zM6 5h3v1h-3zM11 5h1v1h-1zM13 5h1v1h-1zM2 6h2v1h-2zM6 6h1v1h-1zM8 6h1v1h-1zM11 6h2v1h-2zM3 7h1v1h-1zM6 7h3v1h-3zM11 7h1v1h-1zM4 8h1v1h-1zM7 8h1v1h-1zM10 8h1v1h-1zM5 9h1v1h-1zM7 9h1v1h-1zM9 9h1v1h-1zM6 10h3v1h-3zM1 11h3v1h-3zM7 11h1v1h-1zM11 11h3v1h-3zM0 12h1v1h-1zM4 12h3v1h-3zM8 12h3v1h-3zM14 12h2v1h-2z'/%3E%3Cpath fill='white' opacity='.5' d='M7 2h1v1h-1zM2 3h1v1h-1zM12 3h1v1h-1zM7 4h1v1h-1zM2 5h1v1h-1zM12 5h1v1h-1zM7 6h1v1h-1zM1 14h3v1h-3zM7 14h3v1h-3zM13 14h3v1h-3zM0 15h1v1h-1zM4 15h3v1h-3zM10 15h3v1h-3z'/%3E%3C/svg%3E");
+}
+.omen-ico--egypt-set-wind {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M1 0h14v1h-14zM2 2h12v1h-12zM4 4h9v1h-9zM5 6h7v1h-7zM7 8h5v1h-5zM8 10h4v1h-4zM8 12h3v1h-3zM7 13h2v1h-2zM6 14h2v1h-2z'/%3E%3Cpath fill='white' opacity='.5' d='M2 1h12v1h-12zM3 3h10v1h-10zM0 4h1v1h-1zM5 5h7v1h-7zM14 5h1v1h-1zM2 7h1v1h-1zM6 7h5v1h-5zM14 8h1v1h-1zM8 9h3v1h-3zM3 10h1v1h-1zM9 11h2v1h-2zM14 11h1v1h-1zM1 14h1v1h-1zM4 14h1v1h-1zM8 14h1v1h-1zM11 14h1v1h-1zM14 14h1v1h-1zM0 15h16v1h-16z'/%3E%3C/svg%3E");
+}
+.omen-ico--egypt-ibis {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M8 0h3v1h-3zM7 1h5v1h-5zM7 2h1v1h-1zM9 2h4v1h-4zM8 3h1v1h-1zM13 3h1v1h-1zM7 4h2v1h-2zM13 4h1v1h-1zM7 5h1v1h-1zM14 5h1v1h-1zM5 6h5v1h-5zM14 6h1v1h-1zM3 7h8v1h-8zM2 8h10v1h-10zM2 9h3v1h-3zM10 9h2v1h-2zM3 10h7v1h-7zM6 11h1v1h-1zM8 11h1v1h-1zM6 12h1v1h-1zM8 12h1v1h-1zM6 13h1v1h-1zM8 13h1v1h-1zM6 14h1v1h-1zM8 14h1v1h-1z'/%3E%3Cpath fill='white' opacity='.5' d='M1 8h1v1h-1zM0 9h2v1h-2zM5 9h5v1h-5zM0 10h2v1h-2zM0 11h1v1h-1zM0 15h1v1h-1zM2 15h2v1h-2zM5 15h2v1h-2zM8 15h2v1h-2zM11 15h2v1h-2zM14 15h2v1h-2z'/%3E%3C/svg%3E");
+}
+.omen-ico--egypt-locusts {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M5 4h1v1h-1zM4 5h1v1h-1zM6 5h1v1h-1zM3 6h1v1h-1zM6 6h2v1h-2zM15 6h1v1h-1zM2 7h1v1h-1zM7 7h2v1h-2zM14 7h1v1h-1zM1 8h1v1h-1zM8 8h2v1h-2zM13 8h1v1h-1zM1 9h1v1h-1zM9 9h2v1h-2zM13 9h2v1h-2zM2 10h9v1h-9zM12 10h4v1h-4zM1 11h1v1h-1zM11 11h2v1h-2zM14 11h2v1h-2zM1 12h10v1h-10zM12 12h4v1h-4zM3 13h9v1h-9zM13 13h2v1h-2zM9 14h1v1h-1zM14 14h1v1h-1zM8 15h1v1h-1zM15 15h1v1h-1z'/%3E%3Cpath fill='white' opacity='.5' d='M2 0h1v1h-1zM1 1h3v1h-3zM12 1h1v1h-1zM11 2h3v1h-3zM5 5h1v1h-1zM5 6h1v1h-1zM6 7h1v1h-1zM7 8h1v1h-1zM8 9h1v1h-1zM11 10h1v1h-1zM2 11h9v1h-9zM11 12h1v1h-1z'/%3E%3C/svg%3E");
+}
+.omen-ico--egypt-apis {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M0 3h1v1h-1zM6 3h1v1h-1zM0 4h1v1h-1zM6 4h1v1h-1zM1 5h1v1h-1zM5 5h1v1h-1zM1 6h5v1h-5zM7 6h8v1h-8zM0 7h2v1h-2zM3 7h3v1h-3zM13 7h2v1h-2zM0 8h7v1h-7zM8 8h1v1h-1zM10 8h1v1h-1zM12 8h4v1h-4zM1 9h5v1h-5zM12 9h4v1h-4zM2 10h14v1h-14zM4 11h9v1h-9zM14 11h2v1h-2zM4 12h2v1h-2zM7 12h1v1h-1zM11 12h2v1h-2zM15 12h1v1h-1zM4 13h1v1h-1zM7 13h1v1h-1zM11 13h1v1h-1zM14 13h1v1h-1zM4 14h1v1h-1zM7 14h1v1h-1zM11 14h1v1h-1z'/%3E%3Cpath fill='white' opacity='.5' d='M2 0h3v1h-3zM1 1h5v1h-5zM1 2h5v1h-5zM2 3h3v1h-3zM6 7h7v1h-7zM7 8h1v1h-1zM9 8h1v1h-1zM11 8h1v1h-1zM6 9h6v1h-6zM13 11h1v1h-1zM13 12h1v1h-1zM0 15h16v1h-16z'/%3E%3C/svg%3E");
+}
+.omen-ico--egypt-jackal {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M4 0h1v1h-1zM6 0h1v1h-1zM4 1h1v1h-1zM6 1h1v1h-1zM3 2h4v1h-4zM1 3h3v1h-3zM5 3h2v1h-2zM2 4h5v1h-5zM4 5h3v1h-3zM4 6h4v1h-4zM4 7h10v1h-10zM3 8h1v1h-1zM6 8h9v1h-9zM1 9h5v1h-5zM10 9h4v1h-4zM15 9h1v1h-1zM15 10h1v1h-1zM0 11h14v1h-14zM15 11h1v1h-1zM1 13h1v1h-1zM12 13h1v1h-1zM1 14h1v1h-1zM12 14h1v1h-1zM0 15h14v1h-14z'/%3E%3Cpath fill='white' opacity='.5' d='M4 8h2v1h-2zM6 9h4v1h-4zM1 12h12v1h-12zM2 13h1v1h-1zM5 13h1v1h-1zM8 13h1v1h-1zM11 13h1v1h-1z'/%3E%3C/svg%3E");
+}
+.omen-ico--egypt-sand-bow {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M2 0h2v1h-2zM2 1h1v1h-1zM4 1h2v1h-2zM2 2h1v1h-1zM5 2h2v1h-2zM6 3h2v1h-2zM2 4h1v1h-1zM7 4h1v1h-1zM7 5h2v1h-2zM2 6h1v1h-1zM8 6h1v1h-1zM8 7h2v1h-2zM2 8h1v1h-1zM8 8h2v1h-2zM8 9h2v1h-2zM2 10h1v1h-1zM8 10h1v1h-1zM7 11h2v1h-2zM2 12h1v1h-1zM7 12h1v1h-1zM2 13h1v1h-1zM4 13h3v1h-3zM2 14h3v1h-3z'/%3E%3Cpath fill='white' opacity='.5' d='M11 2h1v1h-1zM2 3h1v1h-1zM13 3h2v1h-2zM6 4h1v1h-1zM10 4h2v1h-2zM2 5h1v1h-1zM4 5h1v1h-1zM13 5h2v1h-2zM7 6h1v1h-1zM10 6h2v1h-2zM2 7h1v1h-1zM13 7h2v1h-2zM5 8h1v1h-1zM11 8h2v1h-2zM2 9h1v1h-1zM7 10h1v1h-1zM12 10h2v1h-2zM2 11h1v1h-1zM10 11h2v1h-2zM6 12h1v1h-1z'/%3E%3C/svg%3E");
+}
+.omen-ico--egypt-rain {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M4 0h4v1h-4zM2 1h8v1h-8zM11 1h3v1h-3zM1 2h14v1h-14zM0 3h16v1h-16zM2 5h1v1h-1zM6 5h1v1h-1zM10 5h1v1h-1zM14 5h1v1h-1zM1 6h1v1h-1zM5 6h1v1h-1zM9 6h1v1h-1zM13 6h1v1h-1zM3 8h1v1h-1zM7 8h1v1h-1zM11 8h1v1h-1zM1 9h5v1h-5zM7 9h1v1h-1zM10 9h5v1h-5zM2 10h3v1h-3zM10 10h3v1h-3zM2 11h3v1h-3zM6 11h4v1h-4zM11 11h2v1h-2zM2 12h3v1h-3zM6 12h1v1h-1zM9 12h1v1h-1zM11 12h2v1h-2zM1 13h4v1h-4zM6 13h1v1h-1zM9 13h1v1h-1zM11 13h3v1h-3zM1 14h4v1h-4zM6 14h1v1h-1zM9 14h1v1h-1zM11 14h3v1h-3z'/%3E%3Cpath fill='white' opacity='.5' d='M1 4h14v1h-14zM5 10h1v1h-1zM13 10h1v1h-1zM5 11h1v1h-1zM10 11h1v1h-1zM13 11h1v1h-1zM5 12h1v1h-1zM10 12h1v1h-1zM13 12h1v1h-1zM5 13h1v1h-1zM10 13h1v1h-1zM14 13h1v1h-1zM5 14h1v1h-1zM10 14h1v1h-1zM14 14h1v1h-1zM0 15h16v1h-16z'/%3E%3C/svg%3E");
+}
+/* Parthia: */
+.omen-ico--parthia-haoma {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M3 0h2v1h-2zM7 0h1v1h-1zM10 0h2v1h-2zM2 1h1v1h-1zM5 1h1v1h-1zM7 1h1v1h-1zM9 1h1v1h-1zM12 1h1v1h-1zM3 2h2v1h-2zM6 2h3v1h-3zM10 2h2v1h-2zM7 3h1v1h-1zM2 9h12v1h-12zM2 10h1v1h-1zM13 10h1v1h-1zM3 11h9v1h-9zM5 12h6v1h-6zM7 13h1v1h-1zM6 14h3v1h-3zM4 15h7v1h-7z'/%3E%3Cpath fill='white' opacity='.5' d='M3 1h2v1h-2zM10 1h2v1h-2zM7 5h1v1h-1zM7 7h1v1h-1zM3 10h10v1h-10zM12 11h1v1h-1zM11 12h1v1h-1zM8 13h1v1h-1zM9 14h1v1h-1zM11 15h1v1h-1z'/%3E%3C/svg%3E");
+}
+.omen-ico--parthia-wind {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M9 1h3v1h-3zM8 2h1v1h-1zM12 2h1v1h-1zM1 3h8v1h-8zM10 3h1v1h-1zM13 3h1v1h-1zM9 4h1v1h-1zM13 4h1v1h-1zM10 5h3v1h-3zM1 9h9v1h-9zM10 10h2v1h-2zM12 11h1v1h-1zM5 12h4v1h-4zM12 12h1v1h-1zM9 13h1v1h-1zM12 13h1v1h-1zM10 14h2v1h-2z'/%3E%3Cpath fill='white' opacity='.5' d='M3 7h10v1h-10zM13 8h1v1h-1zM14 9h1v1h-1zM14 10h1v1h-1zM14 11h1v1h-1zM13 12h1v1h-1z'/%3E%3C/svg%3E");
+}
+.omen-ico--parthia-smoke {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M7 8h1v1h-1zM6 9h3v1h-3zM2 10h12v1h-12zM6 12h3v1h-3zM5 13h5v1h-5zM4 14h7v1h-7zM3 15h10v1h-10z'/%3E%3Cpath fill='white' opacity='.5' d='M5 0h4v1h-4zM4 1h2v1h-2zM8 1h2v1h-2zM12 1h3v1h-3zM3 2h2v1h-2zM10 2h3v1h-3zM14 2h2v1h-2zM2 3h2v1h-2zM6 3h3v1h-3zM2 4h1v1h-1zM5 4h2v1h-2zM8 4h2v1h-2zM2 5h2v1h-2zM5 5h1v1h-1zM9 5h2v1h-2zM3 6h3v1h-3zM8 6h2v1h-2zM7 7h2v1h-2zM6 8h1v1h-1zM8 8h1v1h-1zM3 11h10v1h-10zM9 12h1v1h-1zM10 13h1v1h-1zM11 14h1v1h-1z'/%3E%3C/svg%3E");
+}
+.omen-ico--parthia-slack-bow {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M3 0h2v1h-2zM5 1h2v1h-2zM7 2h2v1h-2zM8 3h2v1h-2zM9 4h2v1h-2zM10 5h1v1h-1zM9 6h2v1h-2zM8 7h3v1h-3zM8 8h3v1h-3zM10 9h1v1h-1zM10 10h2v1h-2zM9 11h2v1h-2zM8 12h2v1h-2zM7 13h2v1h-2zM5 14h2v1h-2zM3 15h2v1h-2z'/%3E%3Cpath fill='white' opacity='.5' d='M4 1h1v1h-1zM3 2h1v1h-1zM2 3h1v1h-1zM2 4h1v1h-1zM3 5h1v1h-1zM4 6h1v1h-1zM5 7h1v1h-1zM5 8h1v1h-1zM4 9h1v1h-1zM3 10h1v1h-1zM2 11h1v1h-1zM2 12h1v1h-1zM3 13h1v1h-1zM4 14h1v1h-1z'/%3E%3C/svg%3E");
+}
+.omen-ico--parthia-twin-fires {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M2 0h1v1h-1zM2 1h2v1h-2zM1 2h3v1h-3zM1 3h4v1h-4zM1 4h2v1h-2zM4 4h2v1h-2zM0 5h2v1h-2zM4 5h2v1h-2zM0 6h1v1h-1zM4 6h3v1h-3zM0 7h1v1h-1zM5 7h2v1h-2zM1 8h1v1h-1zM4 8h2v1h-2zM2 9h3v1h-3zM2 10h12v1h-12zM6 12h3v1h-3zM5 13h5v1h-5zM4 14h7v1h-7zM3 15h10v1h-10z'/%3E%3Cpath fill='white' opacity='.5' d='M13 0h1v1h-1zM12 1h2v1h-2zM12 2h3v1h-3zM11 3h4v1h-4zM3 4h1v1h-1zM10 4h2v1h-2zM13 4h2v1h-2zM2 5h2v1h-2zM10 5h2v1h-2zM14 5h2v1h-2zM1 6h3v1h-3zM9 6h3v1h-3zM15 6h1v1h-1zM1 7h4v1h-4zM9 7h2v1h-2zM15 7h1v1h-1zM2 8h2v1h-2zM10 8h2v1h-2zM14 8h1v1h-1zM11 9h3v1h-3zM3 11h10v1h-10zM9 12h1v1h-1zM10 13h1v1h-1zM11 14h1v1h-1z'/%3E%3C/svg%3E");
+}
+/* Pontus: */
+.omen-ico--pontic-comet {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M11 1h3v1h-3zM10 2h5v1h-5zM10 3h4v1h-4zM9 4h5v1h-5zM8 5h5v1h-5zM7 6h4v1h-4zM6 7h4v1h-4zM5 8h4v1h-4zM4 9h3v1h-3zM3 10h3v1h-3zM2 11h2v1h-2zM1 12h2v1h-2zM1 13h1v1h-1z'/%3E%3Cpath fill='white' opacity='.5' d='M14 3h1v1h-1zM8 4h1v1h-1zM14 4h1v1h-1zM6 5h2v1h-2zM13 5h1v1h-1zM5 6h1v1h-1zM11 6h2v1h-2zM3 7h2v1h-2zM10 7h1v1h-1zM12 7h1v1h-1zM2 8h1v1h-1zM9 8h1v1h-1zM11 8h1v1h-1zM1 9h1v1h-1zM7 9h2v1h-2zM10 9h1v1h-1zM0 10h1v1h-1zM6 10h1v1h-1zM9 10h1v1h-1zM4 11h2v1h-2zM8 11h1v1h-1zM3 12h1v1h-1zM6 12h2v1h-2zM2 13h1v1h-1zM5 13h1v1h-1zM0 14h2v1h-2z'/%3E%3C/svg%3E");
+}
+.omen-ico--pontic-moon {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M6 2h4v1h-4zM4 3h8v1h-8zM3 4h10v1h-10zM3 5h2v1h-2zM7 5h1v1h-1zM10 5h3v1h-3zM2 6h2v1h-2zM7 6h2v1h-2zM11 6h3v1h-3zM2 7h2v1h-2zM6 7h3v1h-3zM11 7h2v1h-2zM2 8h2v1h-2zM5 8h7v1h-7zM2 9h5v1h-5zM9 9h4v1h-4zM3 10h2v1h-2zM7 10h4v1h-4zM3 11h8v1h-8zM4 12h6v1h-6zM6 13h2v1h-2z'/%3E%3Cpath fill='white' opacity='.5' d='M1 0h1v1h-1zM0 1h3v1h-3zM1 2h1v1h-1zM5 5h2v1h-2zM8 5h2v1h-2zM4 6h3v1h-3zM9 6h2v1h-2zM4 7h2v1h-2zM9 7h2v1h-2zM13 7h1v1h-1zM4 8h1v1h-1zM12 8h1v1h-1zM7 9h2v1h-2zM13 9h1v1h-1zM5 10h2v1h-2zM11 10h2v1h-2zM11 11h2v1h-2zM10 12h2v1h-2zM8 13h2v1h-2zM14 13h1v1h-1zM13 14h3v1h-3zM14 15h1v1h-1z'/%3E%3C/svg%3E");
+}
+.omen-ico--pontic-clouded-moon {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M9 0h4v1h-4zM8 1h5v1h-5zM7 2h3v1h-3zM12 2h2v1h-2zM8 3h2v1h-2zM11 3h3v1h-3zM3 4h4v1h-4zM9 4h5v1h-5zM2 5h1v1h-1zM7 5h1v1h-1zM1 6h1v1h-1zM8 6h1v1h-1zM11 6h3v1h-3zM0 7h1v1h-1zM10 7h1v1h-1zM14 7h1v1h-1zM0 8h1v1h-1zM9 8h1v1h-1zM15 8h1v1h-1zM0 9h1v1h-1zM9 9h1v1h-1zM0 10h1v1h-1zM1 11h14v1h-14z'/%3E%3Cpath fill='white' opacity='.5' d='M2 0h1v1h-1zM1 1h3v1h-3zM13 1h1v1h-1zM2 2h1v1h-1zM10 2h2v1h-2zM14 2h1v1h-1zM10 3h1v1h-1zM14 3h1v1h-1zM14 4h1v1h-1zM3 5h4v1h-4zM2 6h6v1h-6zM1 7h8v1h-8zM11 7h3v1h-3zM1 8h8v1h-8zM10 8h5v1h-5zM1 9h8v1h-8zM10 9h6v1h-6zM1 10h15v1h-15z'/%3E%3C/svg%3E");
+}
+.omen-ico--pontic-mist {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M4 0h1v1h-1zM4 1h1v1h-1zM3 2h3v1h-3zM1 3h2v1h-2zM4 3h1v1h-1zM6 3h2v1h-2zM1 5h11v1h-11zM4 8h11v1h-11zM0 11h10v1h-10z'/%3E%3Cpath fill='white' opacity='.5' d='M11 1h1v1h-1zM10 2h3v1h-3zM3 3h1v1h-1zM5 3h1v1h-1zM11 3h1v1h-1zM3 4h3v1h-3zM2 6h11v1h-11zM5 9h11v1h-11zM1 12h10v1h-10zM1 14h2v1h-2zM6 14h2v1h-2zM11 14h2v1h-2zM0 15h1v1h-1zM3 15h1v1h-1zM5 15h1v1h-1zM8 15h1v1h-1zM10 15h1v1h-1zM13 15h1v1h-1zM15 15h1v1h-1z'/%3E%3C/svg%3E");
+}
+.omen-ico--pontic-falling-stars {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M6 3h1v1h-1zM5 4h1v1h-1zM12 4h1v1h-1zM4 5h3v1h-3zM11 5h1v1h-1zM5 6h1v1h-1zM10 6h3v1h-3zM11 7h1v1h-1zM2 10h1v1h-1zM1 11h3v1h-3zM13 11h1v1h-1zM2 12h1v1h-1zM7 12h1v1h-1zM12 12h1v1h-1zM14 12h1v1h-1zM6 13h1v1h-1zM8 13h1v1h-1zM11 13h1v1h-1zM15 13h1v1h-1zM5 14h1v1h-1zM9 14h1v1h-1z'/%3E%3Cpath fill='white' opacity='.5' d='M7 0h1v1h-1zM7 1h1v1h-1zM13 1h1v1h-1zM6 2h1v1h-1zM13 2h1v1h-1zM12 3h1v1h-1zM3 7h1v1h-1zM3 8h1v1h-1zM2 9h1v1h-1zM13 12h1v1h-1zM7 13h1v1h-1zM12 13h3v1h-3zM6 14h3v1h-3zM0 15h16v1h-16z'/%3E%3C/svg%3E");
+}
+.omen-ico--pontic-morning-star {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M7 0h1v1h-1zM7 1h1v1h-1zM6 2h2v1h-2zM6 3h2v1h-2zM5 4h3v1h-3zM3 5h5v1h-5zM0 6h15v1h-15zM3 7h5v1h-5zM5 8h3v1h-3zM6 9h2v1h-2zM6 10h2v1h-2zM7 11h1v1h-1zM7 12h1v1h-1z'/%3E%3Cpath fill='white' opacity='.5' d='M8 2h1v1h-1zM8 3h1v1h-1zM8 4h2v1h-2zM8 5h4v1h-4zM8 7h4v1h-4zM8 8h2v1h-2zM8 9h1v1h-1zM8 10h1v1h-1zM0 14h16v1h-16z'/%3E%3C/svg%3E");
+}
+.omen-ico--pontic-pleiades {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M12 2h1v1h-1zM10 4h1v1h-1zM6 5h1v1h-1zM2 6h1v1h-1zM6 6h1v1h-1zM4 7h3v1h-3zM12 7h1v1h-1zM2 8h1v1h-1zM6 8h1v1h-1zM11 8h3v1h-3zM1 9h3v1h-3zM8 10h1v1h-1z'/%3E%3Cpath fill='white' opacity='.5' d='M7 7h2v1h-2zM6 9h1v1h-1zM12 9h1v1h-1zM2 10h1v1h-1zM1 12h2v1h-2zM6 12h2v1h-2zM11 12h2v1h-2zM0 13h1v1h-1zM3 13h1v1h-1zM5 13h1v1h-1zM8 13h1v1h-1zM10 13h1v1h-1zM13 13h1v1h-1zM15 13h1v1h-1zM3 15h2v1h-2zM8 15h2v1h-2zM13 15h2v1h-2z'/%3E%3C/svg%3E");
+}
+.omen-ico--pontic-star-falls {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M3 3h1v1h-1zM4 4h1v1h-1zM5 5h1v1h-1zM6 6h1v1h-1zM10 6h1v1h-1zM7 7h1v1h-1zM10 7h1v1h-1zM13 7h1v1h-1zM8 8h1v1h-1zM12 8h1v1h-1zM10 9h1v1h-1zM5 10h2v1h-2zM8 10h5v1h-5zM14 10h1v1h-1zM10 11h1v1h-1zM8 12h1v1h-1zM12 12h1v1h-1zM0 14h16v1h-16z'/%3E%3Cpath fill='white' opacity='.5' d='M1 1h1v1h-1zM2 2h1v1h-1zM4 3h1v1h-1zM5 4h1v1h-1zM6 5h1v1h-1zM10 5h1v1h-1zM7 6h1v1h-1zM14 6h1v1h-1zM9 9h1v1h-1zM11 9h1v1h-1zM15 10h1v1h-1zM9 11h1v1h-1zM11 11h1v1h-1zM7 13h1v1h-1zM13 13h1v1h-1zM0 15h16v1h-16z'/%3E%3C/svg%3E");
+}
+.omen-ico--pontic-red-star {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M5 5h1v1h-1zM2 6h1v1h-1zM5 6h1v1h-1zM8 6h1v1h-1zM3 7h1v1h-1zM5 7h1v1h-1zM7 7h1v1h-1zM4 8h3v1h-3zM1 9h4v1h-4zM6 9h4v1h-4zM4 10h3v1h-3zM3 11h1v1h-1zM5 11h1v1h-1zM7 11h1v1h-1zM13 11h1v1h-1zM2 12h1v1h-1zM5 12h1v1h-1zM8 12h1v1h-1zM11 12h2v1h-2zM14 12h1v1h-1zM9 13h2v1h-2zM15 13h1v1h-1zM0 14h16v1h-16z'/%3E%3Cpath fill='white' opacity='.5' d='M13 0h1v1h-1zM10 1h1v1h-1zM15 2h1v1h-1zM5 4h1v1h-1zM0 9h1v1h-1zM5 9h1v1h-1zM10 9h1v1h-1zM13 12h1v1h-1zM5 13h1v1h-1zM11 13h4v1h-4zM0 15h16v1h-16z'/%3E%3C/svg%3E");
+}
+.omen-ico--pontic-no-moon {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M6 1h1v1h-1zM8 1h1v1h-1zM4 2h1v1h-1zM10 2h1v1h-1zM12 3h1v1h-1zM3 4h1v1h-1zM12 5h1v1h-1zM3 6h1v1h-1zM12 7h1v1h-1zM3 8h1v1h-1zM11 9h1v1h-1zM5 10h1v1h-1zM9 10h1v1h-1zM7 11h1v1h-1zM3 12h3v1h-3zM12 12h2v1h-2zM2 13h1v1h-1zM6 13h1v1h-1zM10 13h2v1h-2zM14 13h1v1h-1zM0 14h2v1h-2zM7 14h3v1h-3zM15 14h1v1h-1z'/%3E%3Cpath fill='white' opacity='.5' d='M3 13h3v1h-3zM12 13h2v1h-2zM2 14h5v1h-5zM10 14h5v1h-5zM0 15h16v1h-16z'/%3E%3C/svg%3E");
+}
+.omen-ico--pontic-star-stays {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M11 0h1v1h-1zM11 1h1v1h-1zM10 2h2v1h-2zM8 3h4v1h-4zM10 4h1v1h-1zM6 9h3v1h-3zM4 10h7v1h-7zM3 11h9v1h-9zM3 12h9v1h-9zM0 14h16v1h-16z'/%3E%3Cpath fill='white' opacity='.5' d='M2 1h1v1h-1zM12 2h1v1h-1zM12 3h3v1h-3zM11 4h2v1h-2zM11 5h1v1h-1zM7 6h1v1h-1zM7 7h1v1h-1zM2 8h1v1h-1zM7 8h1v1h-1zM12 8h1v1h-1zM1 9h1v1h-1zM13 9h1v1h-1zM0 11h2v1h-2zM13 11h2v1h-2zM2 13h11v1h-11zM0 15h16v1h-16z'/%3E%3C/svg%3E");
+}
+.omen-ico--pontic-two-tails {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M11 1h3v1h-3zM10 2h5v1h-5zM10 3h4v1h-4zM9 4h5v1h-5zM7 5h6v1h-6zM5 6h2v1h-2zM10 6h2v1h-2zM2 7h2v1h-2zM9 7h2v1h-2zM1 8h1v1h-1zM9 8h1v1h-1zM9 9h1v1h-1zM8 10h1v1h-1zM7 11h1v1h-1zM7 12h1v1h-1zM6 13h1v1h-1z'/%3E%3Cpath fill='white' opacity='.5' d='M6 2h2v1h-2zM4 3h2v1h-2zM9 3h1v1h-1zM14 3h1v1h-1zM2 4h2v1h-2zM7 4h2v1h-2zM14 4h1v1h-1zM0 5h2v1h-2zM5 5h2v1h-2zM13 5h1v1h-1zM3 6h2v1h-2zM7 6h1v1h-1zM12 6h1v1h-1zM1 7h1v1h-1zM4 7h1v1h-1zM11 7h1v1h-1zM0 8h1v1h-1zM2 8h1v1h-1zM10 8h1v1h-1zM12 8h1v1h-1zM0 9h1v1h-1zM8 9h1v1h-1zM10 9h1v1h-1zM12 9h1v1h-1zM7 10h1v1h-1zM9 10h1v1h-1zM11 10h1v1h-1zM8 11h1v1h-1zM11 11h1v1h-1zM6 12h1v1h-1zM8 12h1v1h-1zM10 12h1v1h-1zM7 13h1v1h-1zM10 13h1v1h-1zM5 14h2v1h-2zM9 14h1v1h-1z'/%3E%3C/svg%3E");
+}
+/* Macedon: */
+.omen-ico--mac-victim-bolts {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M10 2h2v1h-2zM9 3h1v1h-1zM12 3h1v1h-1zM8 4h1v1h-1zM13 4h1v1h-1zM2 5h1v1h-1zM4 5h1v1h-1zM6 5h1v1h-1zM8 5h1v1h-1zM11 5h1v1h-1zM13 5h1v1h-1zM1 6h1v1h-1zM3 6h1v1h-1zM5 6h1v1h-1zM7 6h1v1h-1zM9 6h1v1h-1zM11 6h1v1h-1zM13 6h3v1h-3zM0 7h1v1h-1zM8 7h1v1h-1zM11 7h5v1h-5zM0 8h1v1h-1zM5 8h1v1h-1zM9 8h1v1h-1zM11 8h3v1h-3zM15 8h1v1h-1zM1 9h1v1h-1zM11 9h1v1h-1zM2 10h1v1h-1zM4 10h1v1h-1zM6 10h1v1h-1zM8 10h1v1h-1zM10 10h1v1h-1zM3 11h2v1h-2zM9 11h2v1h-2zM2 12h2v1h-2zM10 12h2v1h-2zM1 13h2v1h-2zM11 13h2v1h-2z'/%3E%3Cpath fill='white' opacity='.5' d='M10 3h2v1h-2zM9 4h1v1h-1zM12 4h1v1h-1zM9 5h1v1h-1zM12 5h1v1h-1zM2 6h1v1h-1zM4 6h1v1h-1zM6 6h1v1h-1zM10 6h1v1h-1zM1 7h7v1h-7zM1 8h4v1h-4zM6 8h3v1h-3zM2 9h9v1h-9zM3 10h1v1h-1zM5 10h1v1h-1zM7 10h1v1h-1zM9 10h1v1h-1zM0 15h16v1h-16z'/%3E%3C/svg%3E");
+}
+.omen-ico--wet-strings {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M14 0h1v1h-1zM7 1h5v1h-5zM13 1h1v1h-1zM5 2h2v1h-2zM11 2h2v1h-2zM4 3h1v1h-1zM11 3h1v1h-1zM3 4h1v1h-1zM10 4h1v1h-1zM2 5h1v1h-1zM9 5h1v1h-1zM2 6h1v1h-1zM8 6h1v1h-1zM1 7h1v1h-1zM7 7h1v1h-1zM1 8h1v1h-1zM6 8h1v1h-1zM1 9h1v1h-1zM5 9h1v1h-1zM9 9h1v1h-1zM1 10h1v1h-1zM4 10h1v1h-1zM9 10h1v1h-1zM2 11h2v1h-2zM8 11h3v1h-3zM1 12h1v1h-1zM8 12h3v1h-3zM14 12h1v1h-1zM0 13h1v1h-1zM8 13h1v1h-1zM14 13h1v1h-1zM13 14h3v1h-3zM14 15h1v1h-1z'/%3E%3Cpath fill='white' opacity='.5' d='M7 2h4v1h-4zM5 3h2v1h-2zM4 4h1v1h-1zM3 5h1v1h-1zM3 6h1v1h-1zM2 7h1v1h-1zM2 8h1v1h-1zM2 9h1v1h-1zM2 10h1v1h-1zM7 12h1v1h-1z'/%3E%3C/svg%3E");
+}
+
+/* Omen effect icons (F6, omen-visuals.md §7f): 12×12 pixel masks, one per kind of effect —
+   sword (damage dealt), shield (damage taken), standard (morale), hourglass (morale over
+   time), arrow (archery). Masked like .omen-ico; colour = currentColor. */
+.omen-fx-ico {
+  display: inline-block;
+  width: 24px;
+  height: 24px;
+  flex: none;
+  background: currentColor;
+  -webkit-mask: var(--svg) center / contain no-repeat;
+          mask: var(--svg) center / contain no-repeat;
+}
+.omen-fx-ico--sword { --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M10 0h2v1h-2zM9 1h3v1h-3zM8 2h3v1h-3zM7 3h3v1h-3zM2 4h1v1h-1zM6 4h3v1h-3zM2 5h2v1h-2zM5 5h3v1h-3zM3 6h4v1h-4zM4 7h2v1h-2zM3 8h4v1h-4zM2 9h2v1h-2zM6 9h2v1h-2zM1 10h2v1h-2zM0 11h2v1h-2z'/%3E%3C/svg%3E"); }
+.omen-fx-ico--shield { --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M0 0h12v1h-12zM0 1h6v1h-6zM10 1h2v1h-2zM0 2h6v1h-6zM10 2h2v1h-2zM0 3h6v1h-6zM10 3h2v1h-2zM0 4h6v1h-6zM10 4h2v1h-2zM0 5h6v1h-6zM10 5h2v1h-2zM1 6h5v1h-5zM9 6h2v1h-2zM1 7h5v1h-5zM9 7h2v1h-2zM2 8h4v1h-4zM8 8h2v1h-2zM3 9h3v1h-3zM7 9h2v1h-2zM4 10h4v1h-4zM5 11h2v1h-2z'/%3E%3C/svg%3E"); }
+.omen-fx-ico--standard { --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M1 0h2v1h-2zM1 1h9v1h-9zM1 2h2v1h-2zM8 2h2v1h-2zM1 3h2v1h-2zM4 3h3v1h-3zM8 3h2v1h-2zM1 4h2v1h-2zM8 4h2v1h-2zM1 5h9v1h-9zM1 6h2v1h-2zM5 6h1v1h-1zM7 6h1v1h-1zM9 6h1v1h-1zM1 7h2v1h-2zM1 8h2v1h-2zM1 9h2v1h-2zM1 10h2v1h-2zM0 11h4v1h-4z'/%3E%3C/svg%3E"); }
+.omen-fx-ico--hourglass { --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M0 0h12v1h-12zM1 1h10v1h-10zM2 2h1v1h-1zM4 2h4v1h-4zM9 2h1v1h-1zM3 3h1v1h-1zM5 3h2v1h-2zM8 3h1v1h-1zM4 4h4v1h-4zM5 5h2v1h-2zM5 6h2v1h-2zM4 7h1v1h-1zM7 7h1v1h-1zM3 8h1v1h-1zM5 8h2v1h-2zM8 8h1v1h-1zM2 9h8v1h-8zM1 10h10v1h-10zM0 11h12v1h-12z'/%3E%3C/svg%3E"); }
+.omen-fx-ico--arrow { --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M7 0h5v1h-5zM8 1h4v1h-4zM7 2h5v1h-5zM6 3h3v1h-3zM10 3h2v1h-2zM5 4h3v1h-3zM11 4h1v1h-1zM4 5h3v1h-3zM3 6h3v1h-3zM0 7h1v1h-1zM2 7h3v1h-3zM0 8h4v1h-4zM1 9h2v1h-2zM0 10h3v1h-3zM0 11h1v1h-1zM2 11h1v1h-1z'/%3E%3C/svg%3E"); }
+
+/* ── §  The general's skills and paths (the general's profile; drawn in scripts/glyphs/glyphs-skills-px.js,
+   printed by its --css) ──────────────────────────────────────────────────────── */
+
+/* Warrior — a sword across a round shield */
+.roman-ico--miles {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M15 0h1v1h-1zM14 1h2v1h-2zM5 2h6v1h-6zM13 2h2v1h-2zM4 3h2v1h-2zM10 3h4v1h-4zM3 4h1v1h-1zM10 4h3v1h-3zM2 5h1v1h-1zM9 5h3v1h-3zM13 5h1v1h-1zM2 6h2v1h-2zM8 6h3v1h-3zM13 6h1v1h-1zM1 7h4v1h-4zM7 7h3v1h-3zM13 7h2v1h-2zM1 8h8v1h-8zM13 8h2v1h-2zM1 9h2v1h-2zM4 9h4v1h-4zM13 9h2v1h-2zM2 10h1v1h-1zM4 10h4v1h-4zM13 10h1v1h-1zM2 11h7v1h-7zM13 11h1v1h-1zM2 12h3v1h-3zM7 12h1v1h-1zM12 12h1v1h-1zM1 13h5v1h-5zM10 13h2v1h-2zM0 14h3v1h-3zM5 14h6v1h-6zM1 15h1v1h-1z'/%3E%3Cpath fill='white' opacity='.5' d='M6 3h4v1h-4zM4 4h6v1h-6zM3 5h6v1h-6zM12 5h1v1h-1zM4 6h4v1h-4zM11 6h2v1h-2zM5 7h2v1h-2zM10 7h3v1h-3zM9 8h4v1h-4zM3 9h1v1h-1zM8 9h5v1h-5zM3 10h1v1h-1zM8 10h5v1h-5zM9 11h4v1h-4zM5 12h2v1h-2zM8 12h4v1h-4zM6 13h4v1h-4z'/%3E%3C/svg%3E");
+}
+
+/* Commander — the eagle on its standard */
+.roman-ico--aquila {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M7 0h2v1h-2zM6 1h3v1h-3zM0 2h1v1h-1zM7 2h2v1h-2zM15 2h1v1h-1zM0 3h2v1h-2zM6 3h4v1h-4zM14 3h2v1h-2zM0 4h3v1h-3zM5 4h6v1h-6zM13 4h3v1h-3zM1 5h1v1h-1zM5 5h6v1h-6zM14 5h1v1h-1zM2 6h1v1h-1zM5 6h6v1h-6zM13 6h1v1h-1zM3 7h10v1h-10zM5 8h6v1h-6zM6 9h4v1h-4zM5 10h1v1h-1zM7 10h2v1h-2zM10 10h1v1h-1zM4 11h8v1h-8zM7 12h2v1h-2zM7 13h2v1h-2zM7 14h2v1h-2zM6 15h4v1h-4z'/%3E%3Cpath fill='white' opacity='.5' d='M2 5h3v1h-3zM11 5h3v1h-3zM3 6h2v1h-2zM11 6h2v1h-2z'/%3E%3C/svg%3E");
+}
+
+/* Tactician — the dividers, drawing their arc */
+.roman-ico--circinus {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M7 0h2v1h-2zM6 1h1v1h-1zM9 1h1v1h-1zM6 2h4v1h-4zM5 3h2v1h-2zM9 3h2v1h-2zM5 4h2v1h-2zM9 4h2v1h-2zM4 5h2v1h-2zM10 5h2v1h-2zM4 6h2v1h-2zM10 6h2v1h-2zM3 7h2v1h-2zM11 7h2v1h-2zM3 8h2v1h-2zM11 8h2v1h-2zM2 9h2v1h-2zM12 9h2v1h-2zM2 10h2v1h-2zM12 10h2v1h-2zM1 11h2v1h-2zM13 11h2v1h-2zM1 12h1v1h-1zM14 12h1v1h-1z'/%3E%3Cpath fill='white' opacity='.5' d='M1 13h1v1h-1zM14 13h1v1h-1zM2 14h2v1h-2zM12 14h2v1h-2zM4 15h8v1h-8z'/%3E%3C/svg%3E");
+}
+
+/* Statesman — the curule chair */
+.roman-ico--sella {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M1 2h14v1h-14zM1 3h1v1h-1zM14 3h1v1h-1zM1 4h14v1h-14zM2 5h2v1h-2zM12 5h2v1h-2zM3 6h2v1h-2zM11 6h2v1h-2zM4 7h2v1h-2zM10 7h2v1h-2zM5 8h2v1h-2zM9 8h2v1h-2zM6 9h4v1h-4zM5 10h2v1h-2zM9 10h2v1h-2zM4 11h2v1h-2zM10 11h2v1h-2zM3 12h2v1h-2zM11 12h2v1h-2zM2 13h2v1h-2zM12 13h2v1h-2zM1 14h4v1h-4zM11 14h4v1h-4z'/%3E%3Cpath fill='white' opacity='.5' d='M2 3h12v1h-12z'/%3E%3C/svg%3E");
+}
+
+/* Fierce Commander — the gladius, thrust */
+.roman-ico--ictus {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M4 3h1v1h-1zM4 4h2v1h-2zM4 5h2v1h-2zM0 6h1v1h-1zM2 6h1v1h-1zM4 6h11v1h-11zM0 7h4v1h-4zM5 7h10v1h-10zM0 8h1v1h-1zM2 8h1v1h-1zM4 8h3v1h-3zM14 8h1v1h-1zM4 9h2v1h-2zM4 10h2v1h-2zM4 11h1v1h-1z'/%3E%3Cpath fill='white' opacity='.5' d='M0 3h2v1h-2zM1 5h2v1h-2zM4 7h1v1h-1zM15 7h1v1h-1zM7 8h7v1h-7zM1 9h2v1h-2zM0 11h2v1h-2z'/%3E%3C/svg%3E");
+}
+
+/* Cavalry Master — the horse, bridled */
+.roman-ico--eques {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M6 1h2v1h-2zM6 2h2v1h-2zM13 2h1v1h-1zM5 3h4v1h-4zM12 3h2v1h-2zM5 4h3v1h-3zM11 4h4v1h-4zM6 5h2v1h-2zM10 5h4v1h-4zM15 5h1v1h-1zM3 6h10v1h-10zM2 7h11v1h-11zM1 8h4v1h-4zM6 8h7v1h-7zM2 9h10v1h-10zM3 10h3v1h-3zM10 10h3v1h-3zM3 11h1v1h-1zM5 11h1v1h-1zM10 11h1v1h-1zM12 11h1v1h-1zM2 12h1v1h-1zM5 12h1v1h-1zM10 12h1v1h-1zM13 12h1v1h-1zM2 13h1v1h-1zM6 13h1v1h-1zM9 13h1v1h-1zM14 13h1v1h-1z'/%3E%3Cpath fill='white' opacity='.5' d='M8 4h1v1h-1zM14 5h1v1h-1zM13 6h1v1h-1zM13 7h1v1h-1zM0 9h1v1h-1zM12 9h1v1h-1z'/%3E%3C/svg%3E");
+}
+
+/* Shock Assault — Jupiter's thunderbolt, as on the legion's shields */
+.roman-ico--fulmen {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M9 0h6v1h-6zM8 1h2v1h-2zM13 1h1v1h-1zM7 2h2v1h-2zM12 2h1v1h-1zM6 3h3v1h-3zM11 3h1v1h-1zM6 4h2v1h-2zM10 4h1v1h-1zM5 5h2v1h-2zM10 5h4v1h-4zM4 6h2v1h-2zM11 6h2v1h-2zM3 7h3v1h-3zM10 7h2v1h-2zM6 8h2v1h-2zM9 8h2v1h-2zM6 9h1v1h-1zM8 9h2v1h-2zM6 10h3v1h-3zM5 11h3v1h-3zM5 12h2v1h-2zM4 13h2v1h-2zM4 14h1v1h-1zM3 15h1v1h-1z'/%3E%3Cpath fill='white' opacity='.5' d='M10 1h3v1h-3zM9 2h3v1h-3zM9 3h2v1h-2zM8 4h2v1h-2zM7 5h3v1h-3zM6 6h5v1h-5zM6 7h4v1h-4zM8 8h1v1h-1zM7 9h1v1h-1z'/%3E%3C/svg%3E");
+}
+
+/* Iron Discipline — the split shield that still stands */
+.roman-ico--fractum {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M3 1h6v1h-6zM10 1h3v1h-3zM2 2h1v1h-1zM13 2h1v1h-1zM2 3h1v1h-1zM13 3h1v1h-1zM2 4h1v1h-1zM13 4h1v1h-1zM2 5h1v1h-1zM13 5h1v1h-1zM2 6h1v1h-1zM13 6h1v1h-1zM2 7h1v1h-1zM13 7h1v1h-1zM2 8h1v1h-1zM13 8h1v1h-1zM2 9h1v1h-1zM13 9h1v1h-1zM2 10h1v1h-1zM13 10h1v1h-1zM2 11h1v1h-1zM13 11h1v1h-1zM2 12h1v1h-1zM13 12h1v1h-1zM2 13h1v1h-1zM13 13h1v1h-1zM3 14h3v1h-3zM7 14h6v1h-6z'/%3E%3Cpath fill='white' opacity='.5' d='M3 2h6v1h-6zM10 2h3v1h-3zM3 3h5v1h-5zM9 3h4v1h-4zM3 4h5v1h-5zM9 4h4v1h-4zM3 5h4v1h-4zM8 5h5v1h-5zM3 6h5v1h-5zM9 6h4v1h-4zM3 7h6v1h-6zM10 7h3v1h-3zM3 8h6v1h-6zM10 8h3v1h-3zM3 9h5v1h-5zM9 9h4v1h-4zM3 10h4v1h-4zM8 10h5v1h-5zM3 11h4v1h-4zM8 11h5v1h-5zM3 12h3v1h-3zM7 12h6v1h-6zM3 13h3v1h-3zM7 13h6v1h-6z'/%3E%3C/svg%3E");
+}
+
+/* Grand Cavalry — the lances crossed, pennons flying */
+.roman-ico--conti {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M5 1h2v1h-2zM5 2h2v1h-2zM4 3h4v1h-4zM4 4h2v1h-2zM7 4h9v1h-9zM4 5h4v1h-4zM11 5h1v1h-1zM3 6h6v1h-6zM10 6h3v1h-3zM2 7h11v1h-11zM1 8h11v1h-11zM14 8h1v1h-1zM0 9h1v1h-1zM2 9h9v1h-9zM2 10h9v1h-9zM2 11h2v1h-2zM9 11h2v1h-2zM1 12h2v1h-2zM10 12h2v1h-2zM0 13h2v1h-2zM11 13h2v1h-2zM0 14h1v1h-1zM12 14h1v1h-1z'/%3E%3Cpath fill='white' opacity='.5' d='M6 4h1v1h-1zM13 7h2v1h-2z'/%3E%3C/svg%3E");
+}
+
+/* Dread Warlord — the Corinthian helm */
+.roman-ico--larva {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M7 0h2v1h-2zM6 1h4v1h-4zM4 2h8v1h-8zM3 3h10v1h-10zM2 4h12v1h-12zM2 5h2v1h-2zM5 5h5v1h-5zM11 5h3v1h-3zM2 6h3v1h-3zM7 6h2v1h-2zM11 6h3v1h-3zM2 7h2v1h-2zM7 7h2v1h-2zM12 7h2v1h-2zM2 8h3v1h-3zM7 8h2v1h-2zM11 8h3v1h-3zM2 9h5v1h-5zM9 9h5v1h-5zM2 10h5v1h-5zM9 10h5v1h-5zM3 11h4v1h-4zM9 11h4v1h-4zM4 12h3v1h-3zM9 12h3v1h-3zM5 13h2v1h-2zM9 13h2v1h-2z'/%3E%3Cpath fill='white' opacity='.5' d='M4 5h1v1h-1zM10 5h1v1h-1z'/%3E%3C/svg%3E");
+}
+
+/* Fury of Battle — the flame */
+.roman-ico--furor {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M8 0h1v1h-1zM8 1h2v1h-2zM8 2h2v1h-2zM12 2h1v1h-1zM3 3h1v1h-1zM7 3h4v1h-4zM13 3h1v1h-1zM7 4h5v1h-5zM4 5h1v1h-1zM6 5h6v1h-6zM3 6h2v1h-2zM6 6h7v1h-7zM3 7h5v1h-5zM9 7h5v1h-5zM3 8h5v1h-5zM10 8h4v1h-4zM2 9h5v1h-5zM10 9h4v1h-4zM2 10h5v1h-5zM11 10h3v1h-3zM3 11h3v1h-3zM10 11h3v1h-3zM3 12h3v1h-3zM10 12h3v1h-3zM4 13h3v1h-3zM9 13h3v1h-3zM4 14h7v1h-7z'/%3E%3Cpath fill='white' opacity='.5' d='M8 7h1v1h-1zM8 8h2v1h-2zM7 9h3v1h-3zM7 10h4v1h-4zM6 11h4v1h-4zM6 12h4v1h-4zM7 13h2v1h-2z'/%3E%3C/svg%3E");
+}
+
+/* Iron Wall — the tortoise of shields */
+.roman-ico--testudo {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M4 3h3v1h-3zM8 3h4v1h-4zM2 4h3v1h-3zM6 4h4v1h-4zM11 4h3v1h-3zM1 5h3v1h-3zM5 5h3v1h-3zM9 5h3v1h-3zM13 5h2v1h-2zM1 7h2v1h-2zM4 7h3v1h-3zM8 7h3v1h-3zM12 7h3v1h-3zM1 9h4v1h-4zM6 9h4v1h-4zM11 9h4v1h-4zM2 10h2v1h-2zM7 10h2v1h-2zM12 10h2v1h-2zM2 11h2v1h-2zM7 11h2v1h-2zM12 11h2v1h-2z'/%3E%3Cpath fill='white' opacity='.5' d='M7 3h1v1h-1zM5 4h1v1h-1zM10 4h1v1h-1zM4 5h1v1h-1zM8 5h1v1h-1zM12 5h1v1h-1zM1 6h14v1h-14zM3 7h1v1h-1zM7 7h1v1h-1zM11 7h1v1h-1zM1 8h14v1h-14zM5 9h1v1h-1zM10 9h1v1h-1z'/%3E%3C/svg%3E");
+}
+
+/* Inspiring Presence — the general addresses his men */
+.roman-ico--adlocutio {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M11 0h2v1h-2zM10 1h2v1h-2zM4 2h3v1h-3zM9 2h2v1h-2zM4 3h3v1h-3zM8 3h2v1h-2zM5 4h1v1h-1zM7 4h2v1h-2zM3 5h7v1h-7zM2 6h8v1h-8zM2 7h1v1h-1zM4 7h6v1h-6zM2 8h1v1h-1zM5 8h5v1h-5zM5 9h5v1h-5zM4 10h6v1h-6zM4 11h2v1h-2zM8 11h2v1h-2zM4 12h2v1h-2zM8 12h2v1h-2zM0 13h16v1h-16zM0 14h1v1h-1zM15 14h1v1h-1zM0 15h16v1h-16z'/%3E%3Cpath fill='white' opacity='.5' d='M3 7h1v1h-1zM3 8h2v1h-2zM3 9h2v1h-2zM1 14h14v1h-14z'/%3E%3C/svg%3E");
+}
+
+/* Veteran Resolve — the column */
+.roman-ico--columna {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M2 1h12v1h-12zM3 2h10v1h-10zM4 3h8v1h-8zM4 4h2v1h-2zM7 4h2v1h-2zM10 4h2v1h-2zM4 5h2v1h-2zM7 5h2v1h-2zM10 5h2v1h-2zM4 6h2v1h-2zM7 6h2v1h-2zM10 6h2v1h-2zM4 7h2v1h-2zM7 7h2v1h-2zM10 7h2v1h-2zM4 8h2v1h-2zM7 8h2v1h-2zM10 8h2v1h-2zM4 9h2v1h-2zM7 9h2v1h-2zM10 9h2v1h-2zM4 10h2v1h-2zM7 10h2v1h-2zM10 10h2v1h-2zM4 11h2v1h-2zM7 11h2v1h-2zM10 11h2v1h-2zM3 12h10v1h-10zM2 13h12v1h-12z'/%3E%3Cpath fill='white' opacity='.5' d='M6 4h1v1h-1zM9 4h1v1h-1zM6 5h1v1h-1zM9 5h1v1h-1zM6 6h1v1h-1zM9 6h1v1h-1zM6 7h1v1h-1zM9 7h1v1h-1zM6 8h1v1h-1zM9 8h1v1h-1zM6 9h1v1h-1zM9 9h1v1h-1zM6 10h1v1h-1zM9 10h1v1h-1zM6 11h1v1h-1zM9 11h1v1h-1z'/%3E%3C/svg%3E");
+}
+
+/* Disciplinarian — the centurion's vine staff */
+.roman-ico--vitis {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M6 0h3v1h-3zM5 1h5v1h-5zM5 2h4v1h-4zM12 2h2v1h-2zM6 3h2v1h-2zM11 3h1v1h-1zM14 3h1v1h-1zM6 4h1v1h-1zM11 4h1v1h-1zM7 5h2v1h-2zM10 5h1v1h-1zM7 6h1v1h-1zM9 6h1v1h-1zM6 7h2v1h-2zM6 8h1v1h-1zM7 9h2v1h-2zM7 10h1v1h-1zM6 11h2v1h-2zM6 12h1v1h-1zM7 13h2v1h-2zM7 14h1v1h-1z'/%3E%3Cpath fill='white' opacity='.5' d='M9 2h1v1h-1zM8 3h1v1h-1zM7 4h1v1h-1zM8 6h1v1h-1zM8 7h1v1h-1zM7 8h1v1h-1zM8 10h1v1h-1zM8 11h1v1h-1zM7 12h1v1h-1zM8 14h1v1h-1zM7 15h2v1h-2z'/%3E%3C/svg%3E");
+}
+
+/* Living Legend — the triumphal arch */
+.roman-ico--fornix {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M2 1h12v1h-12zM2 2h1v1h-1zM13 2h1v1h-1zM1 3h14v1h-14zM1 4h2v1h-2zM4 4h8v1h-8zM13 4h2v1h-2zM1 5h2v1h-2zM4 5h3v1h-3zM9 5h3v1h-3zM13 5h2v1h-2zM1 6h2v1h-2zM4 6h2v1h-2zM10 6h2v1h-2zM13 6h2v1h-2zM1 7h2v1h-2zM4 7h1v1h-1zM11 7h1v1h-1zM13 7h2v1h-2zM1 8h2v1h-2zM4 8h1v1h-1zM11 8h1v1h-1zM13 8h2v1h-2zM1 9h2v1h-2zM4 9h1v1h-1zM11 9h1v1h-1zM13 9h2v1h-2zM1 10h2v1h-2zM4 10h1v1h-1zM11 10h1v1h-1zM13 10h2v1h-2zM1 11h2v1h-2zM4 11h1v1h-1zM11 11h1v1h-1zM13 11h2v1h-2zM1 12h2v1h-2zM4 12h1v1h-1zM11 12h1v1h-1zM13 12h2v1h-2zM0 13h16v1h-16z'/%3E%3Cpath fill='white' opacity='.5' d='M3 2h10v1h-10zM3 4h1v1h-1zM12 4h1v1h-1zM3 5h1v1h-1zM12 5h1v1h-1zM3 6h1v1h-1zM12 6h1v1h-1zM3 7h1v1h-1zM12 7h1v1h-1zM3 8h1v1h-1zM12 8h1v1h-1zM3 9h1v1h-1zM12 9h1v1h-1zM3 10h1v1h-1zM12 10h1v1h-1zM3 11h1v1h-1zM12 11h1v1h-1zM3 12h1v1h-1zM12 12h1v1h-1z'/%3E%3C/svg%3E");
+}
+
+/* Unbreakable — the anvil */
+.roman-ico--incus {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M0 5h14v1h-14zM2 6h12v1h-12zM5 7h9v1h-9zM7 8h6v1h-6zM7 9h5v1h-5zM6 10h7v1h-7zM4 11h10v1h-10zM4 12h10v1h-10z'/%3E%3Cpath fill='white' opacity='.5' d='M5 4h9v1h-9z'/%3E%3C/svg%3E");
+}
+
+/* Battle-Hardened — the glass running */
+.roman-ico--hora {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M2 1h12v1h-12zM3 2h1v1h-1zM12 2h1v1h-1zM3 3h1v1h-1zM12 3h1v1h-1zM4 4h1v1h-1zM11 4h1v1h-1zM5 5h1v1h-1zM10 5h1v1h-1zM6 6h1v1h-1zM9 6h1v1h-1zM7 7h2v1h-2zM6 8h1v1h-1zM9 8h1v1h-1zM5 9h1v1h-1zM10 9h1v1h-1zM4 10h1v1h-1zM11 10h1v1h-1zM3 11h1v1h-1zM12 11h1v1h-1zM3 12h1v1h-1zM12 12h1v1h-1zM2 13h12v1h-12z'/%3E%3Cpath fill='white' opacity='.5' d='M5 4h6v1h-6zM6 5h4v1h-4zM7 6h2v1h-2zM7 8h1v1h-1zM7 9h1v1h-1zM7 10h1v1h-1zM6 11h4v1h-4zM4 12h8v1h-8z'/%3E%3C/svg%3E");
+}
+
+/* Quick March — the road, and onward along it */
+.roman-ico--via {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M7 0h2v1h-2zM6 1h4v1h-4zM5 2h2v1h-2zM9 2h2v1h-2zM4 3h2v1h-2zM10 3h2v1h-2zM7 4h2v1h-2zM6 5h4v1h-4zM5 6h2v1h-2zM9 6h2v1h-2zM4 7h2v1h-2zM10 7h2v1h-2zM6 9h1v1h-1zM9 9h1v1h-1zM5 10h1v1h-1zM7 10h2v1h-2zM10 10h1v1h-1zM4 11h1v1h-1zM11 11h1v1h-1zM3 12h1v1h-1zM7 12h2v1h-2zM12 12h1v1h-1zM2 13h1v1h-1zM7 13h2v1h-2zM13 13h1v1h-1zM1 14h1v1h-1zM14 14h1v1h-1zM0 15h1v1h-1zM7 15h2v1h-2zM15 15h1v1h-1z'/%3E%3Cpath fill='white' opacity='.5' d='M7 9h2v1h-2zM6 10h1v1h-1zM9 10h1v1h-1zM5 11h6v1h-6zM4 12h3v1h-3zM9 12h3v1h-3zM3 13h4v1h-4zM9 13h4v1h-4zM2 14h12v1h-12zM1 15h6v1h-6zM9 15h6v1h-6z'/%3E%3C/svg%3E");
+}
+
+/* Flanking Expert — round their line and in at its side */
+.roman-ico--latus {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M10 1h4v1h-4zM9 2h1v1h-1zM14 2h1v1h-1zM14 3h1v1h-1zM14 4h1v1h-1zM10 5h1v1h-1zM14 5h1v1h-1zM9 6h2v1h-2zM14 6h1v1h-1zM8 7h4v1h-4zM14 7h1v1h-1zM9 8h2v1h-2zM14 8h1v1h-1zM10 9h1v1h-1zM14 9h1v1h-1zM14 10h1v1h-1zM14 11h1v1h-1zM14 12h1v1h-1zM13 13h3v1h-3zM14 14h1v1h-1z'/%3E%3Cpath fill='white' opacity='.5' d='M0 4h2v1h-2zM3 4h2v1h-2zM6 4h2v1h-2zM0 5h2v1h-2zM3 5h2v1h-2zM6 5h2v1h-2zM0 6h2v1h-2zM3 6h2v1h-2zM6 6h2v1h-2zM0 7h2v1h-2zM3 7h2v1h-2zM6 7h2v1h-2zM0 8h2v1h-2zM3 8h2v1h-2zM6 8h2v1h-2zM0 9h2v1h-2zM3 9h2v1h-2zM6 9h2v1h-2z'/%3E%3C/svg%3E");
+}
+
+/* Ambush Tactics — eyes in the thicket */
+.roman-ico--insidiae {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M5 0h1v1h-1zM10 0h1v1h-1zM4 1h3v1h-3zM9 1h3v1h-3zM4 2h3v1h-3zM9 2h3v1h-3zM5 3h1v1h-1zM10 3h1v1h-1zM5 4h1v1h-1zM10 4h1v1h-1zM5 5h1v1h-1zM10 5h1v1h-1zM2 6h2v1h-2zM5 6h1v1h-1zM7 6h2v1h-2zM10 6h1v1h-1zM12 6h2v1h-2zM2 7h2v1h-2zM5 7h1v1h-1zM7 7h2v1h-2zM10 7h1v1h-1zM12 7h2v1h-2zM2 8h2v1h-2zM5 8h1v1h-1zM7 8h1v1h-1zM10 8h1v1h-1zM12 8h2v1h-2zM1 9h2v1h-2zM4 9h1v1h-1zM6 9h2v1h-2zM9 9h1v1h-1zM11 9h2v1h-2zM14 9h1v1h-1zM1 10h2v1h-2zM4 10h1v1h-1zM6 10h2v1h-2zM9 10h1v1h-1zM11 10h2v1h-2zM14 10h1v1h-1zM1 11h2v1h-2zM6 11h2v1h-2zM11 11h2v1h-2zM0 12h3v1h-3zM5 12h3v1h-3zM10 12h3v1h-3zM15 12h1v1h-1zM0 13h3v1h-3zM5 13h3v1h-3zM10 13h3v1h-3zM15 13h1v1h-1z'/%3E%3Cpath fill='white' opacity='.5' d='M8 8h1v1h-1zM3 9h1v1h-1zM8 9h1v1h-1zM13 9h1v1h-1zM3 10h1v1h-1zM8 10h1v1h-1zM13 10h1v1h-1zM3 11h2v1h-2zM8 11h2v1h-2zM13 11h2v1h-2zM3 12h2v1h-2zM8 12h2v1h-2zM13 12h2v1h-2zM3 13h2v1h-2zM8 13h2v1h-2zM13 13h2v1h-2zM0 15h16v1h-16z'/%3E%3C/svg%3E");
+}
+
+/* Terrain Expert — the hills and the road through them */
+.roman-ico--montes {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M5 2h1v1h-1zM4 3h2v1h-2zM4 4h2v1h-2zM3 5h3v1h-3zM11 5h1v1h-1zM3 6h3v1h-3zM11 6h1v1h-1zM2 7h4v1h-4zM10 7h2v1h-2zM2 8h4v1h-4zM9 8h3v1h-3zM1 9h5v1h-5zM10 9h2v1h-2zM1 10h5v1h-5zM10 10h3v1h-3zM0 11h7v1h-7zM10 11h3v1h-3zM0 12h6v1h-6zM11 12h2v1h-2zM0 13h6v1h-6zM11 13h2v1h-2z'/%3E%3Cpath fill='white' opacity='.5' d='M6 4h1v1h-1zM6 5h1v1h-1zM6 6h2v1h-2zM6 7h2v1h-2zM12 7h1v1h-1zM6 8h3v1h-3zM12 8h2v1h-2zM6 9h3v1h-3zM12 9h2v1h-2zM6 10h2v1h-2zM13 10h2v1h-2zM9 11h1v1h-1zM13 11h2v1h-2zM8 12h3v1h-3zM13 12h3v1h-3zM8 13h3v1h-3zM13 13h3v1h-3z'/%3E%3C/svg%3E");
+}
+
+/* Master of Flanks — the horns close round them */
+.roman-ico--cornua {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M1 1h1v1h-1zM14 1h1v1h-1zM1 2h3v1h-3zM12 2h3v1h-3zM1 3h1v1h-1zM3 3h2v1h-2zM11 3h2v1h-2zM14 3h1v1h-1zM1 4h1v1h-1zM4 4h1v1h-1zM11 4h1v1h-1zM14 4h1v1h-1zM1 5h1v1h-1zM14 5h1v1h-1zM1 6h1v1h-1zM14 6h1v1h-1zM1 7h1v1h-1zM14 7h1v1h-1zM1 8h1v1h-1zM14 8h1v1h-1zM1 9h2v1h-2zM13 9h2v1h-2zM2 10h2v1h-2zM12 10h2v1h-2zM3 11h2v1h-2zM11 11h2v1h-2zM4 12h3v1h-3zM9 12h3v1h-3zM5 13h6v1h-6z'/%3E%3Cpath fill='white' opacity='.5' d='M7 5h2v1h-2zM6 6h4v1h-4zM6 7h4v1h-4zM7 8h2v1h-2zM2 11h1v1h-1zM13 11h1v1h-1zM3 12h1v1h-1zM12 12h1v1h-1zM6 14h4v1h-4z'/%3E%3C/svg%3E");
+}
+
+/* Phantom Army — the dread helm, fading as you look at it */
+.roman-ico--umbra {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M5 6h2v1h-2zM9 6h2v1h-2zM5 7h1v1h-1zM10 7h1v1h-1z'/%3E%3Cpath fill='white' opacity='.5' d='M7 0h2v1h-2zM6 1h4v1h-4zM4 2h8v1h-8zM3 3h10v1h-10zM2 4h12v1h-12zM2 5h12v1h-12zM2 6h3v1h-3zM7 6h2v1h-2zM11 6h3v1h-3zM2 7h2v1h-2zM7 7h2v1h-2zM12 7h2v1h-2zM2 8h3v1h-3zM7 8h2v1h-2zM11 8h3v1h-3zM2 9h5v1h-5zM9 9h5v1h-5zM2 10h1v1h-1zM4 10h1v1h-1zM6 10h1v1h-1zM10 10h1v1h-1zM12 10h1v1h-1zM3 11h1v1h-1zM5 11h1v1h-1zM9 11h1v1h-1zM11 11h1v1h-1zM4 12h1v1h-1zM6 12h1v1h-1zM10 12h1v1h-1zM5 13h1v1h-1zM9 13h1v1h-1z'/%3E%3C/svg%3E");
+}
+
+/* Mountain Lord — the summit, his standard on it */
+.roman-ico--arx {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M8 0h5v1h-5zM8 1h6v1h-6zM8 2h5v1h-5zM8 3h1v1h-1zM8 4h1v1h-1zM7 5h2v1h-2zM7 6h1v1h-1zM6 7h2v1h-2zM5 8h3v1h-3zM4 9h5v1h-5zM4 10h5v1h-5zM3 11h6v1h-6zM2 12h7v1h-7zM1 13h8v1h-8zM1 14h8v1h-8z'/%3E%3Cpath fill='white' opacity='.5' d='M8 6h1v1h-1zM8 7h2v1h-2zM8 8h3v1h-3zM9 9h3v1h-3zM9 10h3v1h-3zM9 11h4v1h-4zM9 12h5v1h-5zM9 13h6v1h-6zM9 14h6v1h-6z'/%3E%3C/svg%3E");
+}
+
+/* Tax Collector — the purse */
+.roman-ico--sacculus {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M5 1h2v1h-2zM9 1h2v1h-2zM6 2h4v1h-4zM7 3h2v1h-2zM5 4h6v1h-6zM4 5h8v1h-8zM3 6h10v1h-10zM2 7h12v1h-12zM2 8h5v1h-5zM9 8h5v1h-5zM2 9h4v1h-4zM7 9h2v1h-2zM10 9h4v1h-4zM2 10h4v1h-4zM7 10h2v1h-2zM10 10h4v1h-4zM2 11h5v1h-5zM9 11h5v1h-5zM3 12h10v1h-10zM4 13h8v1h-8z'/%3E%3Cpath fill='white' opacity='.5' d='M7 8h2v1h-2zM6 9h1v1h-1zM9 9h1v1h-1zM6 10h1v1h-1zM9 10h1v1h-1zM7 11h2v1h-2z'/%3E%3C/svg%3E");
+}
+
+/* Supply Lines — the wagon and its load */
+.roman-ico--plaustrum {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M3 2h2v1h-2zM7 2h2v1h-2zM11 2h2v1h-2zM1 4h14v1h-14zM1 5h1v1h-1zM15 5h1v1h-1zM1 6h14v1h-14zM6 7h5v1h-5zM14 7h2v1h-2zM5 8h1v1h-1zM8 8h1v1h-1zM11 8h1v1h-1zM4 9h1v1h-1zM8 9h1v1h-1zM12 9h1v1h-1zM4 10h11v1h-11zM4 11h1v1h-1zM8 11h1v1h-1zM12 11h1v1h-1zM5 12h1v1h-1zM8 12h1v1h-1zM11 12h1v1h-1zM6 13h5v1h-5z'/%3E%3Cpath fill='white' opacity='.5' d='M3 1h2v1h-2zM7 1h2v1h-2zM11 1h2v1h-2zM2 2h1v1h-1zM5 2h2v1h-2zM9 2h2v1h-2zM13 2h1v1h-1zM2 3h12v1h-12zM2 5h13v1h-13zM6 8h1v1h-1zM10 8h1v1h-1zM7 9h1v1h-1zM9 9h1v1h-1zM7 11h1v1h-1zM9 11h1v1h-1zM6 12h1v1h-1zM10 12h1v1h-1z'/%3E%3C/svg%3E");
+}
+
+/* Quartermaster — the grain measure, heaped */
+.roman-ico--modius {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M2 4h12v1h-12zM3 5h10v1h-10zM3 6h1v1h-1zM5 6h1v1h-1zM7 6h2v1h-2zM10 6h1v1h-1zM12 6h1v1h-1zM3 7h1v1h-1zM5 7h1v1h-1zM7 7h2v1h-2zM10 7h1v1h-1zM12 7h1v1h-1zM3 8h10v1h-10zM4 9h1v1h-1zM6 9h1v1h-1zM9 9h1v1h-1zM11 9h1v1h-1zM4 10h1v1h-1zM6 10h1v1h-1zM9 10h1v1h-1zM11 10h1v1h-1zM4 11h8v1h-8zM4 12h1v1h-1zM6 12h1v1h-1zM9 12h1v1h-1zM11 12h1v1h-1z'/%3E%3Cpath fill='white' opacity='.5' d='M5 2h6v1h-6zM3 3h10v1h-10zM4 6h1v1h-1zM6 6h1v1h-1zM9 6h1v1h-1zM11 6h1v1h-1zM4 7h1v1h-1zM6 7h1v1h-1zM9 7h1v1h-1zM11 7h1v1h-1zM5 9h1v1h-1zM7 9h2v1h-2zM10 9h1v1h-1zM5 10h1v1h-1zM7 10h2v1h-2zM10 10h1v1h-1z'/%3E%3C/svg%3E");
+}
+
+/* Popular Rule — the people */
+.roman-ico--plebs {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M6 4h4v1h-4zM5 5h6v1h-6zM5 6h6v1h-6zM6 7h4v1h-4zM7 8h2v1h-2zM4 9h8v1h-8zM3 10h10v1h-10zM3 11h10v1h-10zM3 12h10v1h-10z'/%3E%3Cpath fill='white' opacity='.5' d='M2 2h2v1h-2zM12 2h2v1h-2zM1 3h4v1h-4zM11 3h4v1h-4zM1 4h4v1h-4zM11 4h4v1h-4zM2 5h2v1h-2zM12 5h2v1h-2zM0 7h4v1h-4zM12 7h4v1h-4zM0 8h5v1h-5zM11 8h5v1h-5zM0 9h3v1h-3zM13 9h3v1h-3zM0 10h2v1h-2zM14 10h2v1h-2zM0 11h2v1h-2zM14 11h2v1h-2z'/%3E%3C/svg%3E");
+}
+
+/* Fortress Commander — the key to the city */
+.roman-ico--clavis {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M5 0h6v1h-6zM4 1h2v1h-2zM10 1h2v1h-2zM4 2h1v1h-1zM11 2h1v1h-1zM4 3h1v1h-1zM11 3h1v1h-1zM4 4h2v1h-2zM10 4h2v1h-2zM5 5h6v1h-6zM7 6h2v1h-2zM7 7h2v1h-2zM7 8h2v1h-2zM7 9h2v1h-2zM7 10h5v1h-5zM7 11h2v1h-2zM10 11h2v1h-2zM7 12h5v1h-5zM7 13h2v1h-2zM7 14h4v1h-4z'/%3E%3C/svg%3E");
+}
+
+/* Lord Provisioner — the horn of plenty, spilling */
+.roman-ico--cornucopia {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M13 1h2v1h-2zM13 2h2v1h-2zM11 3h3v1h-3zM11 4h3v1h-3zM11 5h3v1h-3zM7 6h2v1h-2zM6 7h3v1h-3zM5 8h4v1h-4zM13 8h1v1h-1zM5 9h3v1h-3zM9 9h1v1h-1zM12 9h2v1h-2zM4 10h9v1h-9zM1 11h1v1h-1zM3 11h3v1h-3zM7 11h5v1h-5zM2 12h2v1h-2zM5 12h5v1h-5zM1 13h1v1h-1zM3 13h5v1h-5zM2 14h4v1h-4z'/%3E%3Cpath fill='white' opacity='.5' d='M10 1h2v1h-2zM10 2h2v1h-2zM8 3h3v1h-3zM8 4h3v1h-3zM8 5h3v1h-3zM9 6h7v1h-7zM9 7h6v1h-6zM9 8h4v1h-4zM8 9h1v1h-1zM10 9h2v1h-2zM6 11h1v1h-1zM4 12h1v1h-1z'/%3E%3C/svg%3E");
+}
+
+/* People's Champion — the sheaf: bread for the people */
+.roman-ico--spica {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M2 0h1v1h-1zM7 0h1v1h-1zM12 0h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM6 1h1v1h-1zM8 1h1v1h-1zM11 1h1v1h-1zM13 1h1v1h-1zM2 2h1v1h-1zM7 2h1v1h-1zM12 2h1v1h-1zM1 3h1v1h-1zM3 3h1v1h-1zM6 3h1v1h-1zM8 3h1v1h-1zM11 3h1v1h-1zM13 3h1v1h-1zM3 4h1v1h-1zM7 4h1v1h-1zM11 4h1v1h-1zM3 5h1v1h-1zM7 5h1v1h-1zM11 5h1v1h-1zM4 6h1v1h-1zM7 6h1v1h-1zM10 6h1v1h-1zM5 7h1v1h-1zM7 7h1v1h-1zM9 7h1v1h-1zM4 8h7v1h-7zM5 9h1v1h-1zM7 9h1v1h-1zM9 9h1v1h-1zM4 10h1v1h-1zM7 10h1v1h-1zM10 10h1v1h-1zM3 11h1v1h-1zM7 11h1v1h-1zM11 11h1v1h-1zM2 12h1v1h-1zM7 12h1v1h-1zM12 12h1v1h-1z'/%3E%3Cpath fill='white' opacity='.5' d='M2 1h1v1h-1zM7 1h1v1h-1zM12 1h1v1h-1zM1 2h1v1h-1zM3 2h1v1h-1zM6 2h1v1h-1zM8 2h1v1h-1zM11 2h1v1h-1zM13 2h1v1h-1zM2 3h1v1h-1zM7 3h1v1h-1zM12 3h1v1h-1zM2 4h1v1h-1zM6 4h1v1h-1zM8 4h1v1h-1zM12 4h1v1h-1z'/%3E%3C/svg%3E");
+}
+
+/* Navarch — the trident */
+.roman-ico--tridens {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M2 0h1v1h-1zM7 0h2v1h-2zM13 0h1v1h-1zM1 1h3v1h-3zM6 1h4v1h-4zM12 1h3v1h-3zM2 2h1v1h-1zM7 2h2v1h-2zM13 2h1v1h-1zM2 3h1v1h-1zM7 3h2v1h-2zM13 3h1v1h-1zM2 4h1v1h-1zM7 4h2v1h-2zM13 4h1v1h-1zM2 5h2v1h-2zM7 5h2v1h-2zM12 5h2v1h-2zM3 6h10v1h-10zM4 7h8v1h-8zM7 8h2v1h-2zM7 9h2v1h-2zM7 10h2v1h-2zM7 11h2v1h-2zM7 12h2v1h-2zM7 13h2v1h-2zM7 14h2v1h-2zM6 15h4v1h-4z'/%3E%3C/svg%3E");
+}
+
+/* Helmsman — the steering oar */
+.roman-ico--gubernaculum {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M4 0h1v1h-1zM3 1h1v1h-1zM2 2h2v1h-2zM1 3h1v1h-1zM3 3h2v1h-2zM0 4h1v1h-1zM4 4h2v1h-2zM5 5h2v1h-2zM6 6h2v1h-2zM7 7h2v1h-2zM8 8h3v1h-3zM8 9h1v1h-1zM11 9h1v1h-1zM8 10h1v1h-1zM12 10h1v1h-1zM9 11h1v1h-1zM13 11h1v1h-1zM10 12h1v1h-1zM14 12h1v1h-1zM11 13h1v1h-1zM14 13h1v1h-1zM12 14h3v1h-3z'/%3E%3Cpath fill='white' opacity='.5' d='M9 9h2v1h-2zM9 10h3v1h-3zM10 11h3v1h-3zM11 12h3v1h-3zM12 13h2v1h-2z'/%3E%3C/svg%3E");
+}
+
+/* Pilot — the star he steers by, over the sea */
+.roman-ico--stella {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M7 0h1v1h-1zM3 1h1v1h-1zM7 1h1v1h-1zM11 1h1v1h-1zM4 2h1v1h-1zM7 2h1v1h-1zM10 2h1v1h-1zM5 3h5v1h-5zM5 4h5v1h-5zM1 5h6v1h-6zM8 5h6v1h-6zM5 6h5v1h-5zM5 7h5v1h-5zM4 8h1v1h-1zM7 8h1v1h-1zM10 8h1v1h-1zM3 9h1v1h-1zM7 9h1v1h-1zM11 9h1v1h-1zM7 10h1v1h-1zM7 11h1v1h-1zM1 13h2v1h-2zM6 13h2v1h-2zM11 13h2v1h-2zM0 14h1v1h-1zM3 14h1v1h-1zM5 14h1v1h-1zM8 14h1v1h-1zM10 14h1v1h-1zM13 14h1v1h-1zM15 14h1v1h-1zM4 15h1v1h-1zM9 15h1v1h-1zM14 15h1v1h-1z'/%3E%3Cpath fill='white' opacity='.5' d='M7 5h1v1h-1zM1 14h2v1h-2zM6 14h2v1h-2zM11 14h2v1h-2z'/%3E%3C/svg%3E");
+}
+
+/* Quartermaster — the amphora */
+.roman-ico--amphora {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M6 0h4v1h-4zM4 1h2v1h-2zM7 1h2v1h-2zM10 1h2v1h-2zM3 2h1v1h-1zM7 2h2v1h-2zM12 2h1v1h-1zM3 3h1v1h-1zM6 3h4v1h-4zM12 3h1v1h-1zM4 4h8v1h-8zM3 5h10v1h-10zM2 6h12v1h-12zM2 7h2v1h-2zM12 7h2v1h-2zM2 8h12v1h-12zM3 9h10v1h-10zM4 10h8v1h-8zM5 11h6v1h-6zM6 12h4v1h-4zM7 13h2v1h-2zM6 14h4v1h-4z'/%3E%3Cpath fill='white' opacity='.5' d='M4 7h8v1h-8z'/%3E%3C/svg%3E");
+}
+
+/* Ramming Speed — the ram, driven home */
+.roman-ico--rostrum {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M5 3h6v1h-6zM5 4h1v1h-1zM10 4h1v1h-1zM5 5h10v1h-10zM5 6h6v1h-6zM5 7h11v1h-11zM5 8h6v1h-6zM5 9h10v1h-10zM5 10h1v1h-1zM10 10h1v1h-1zM5 11h6v1h-6z'/%3E%3Cpath fill='white' opacity='.5' d='M6 4h4v1h-4zM1 5h2v1h-2zM0 7h3v1h-3zM1 9h2v1h-2zM6 10h4v1h-4z'/%3E%3C/svg%3E");
+}
+
+/* Boarding Master — the corvus: the bridge and its spike */
+.roman-ico--corvus {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M2 0h1v1h-1zM1 1h3v1h-3zM2 2h1v1h-1zM2 3h1v1h-1zM2 4h1v1h-1zM2 5h1v1h-1zM2 6h1v1h-1zM2 7h2v1h-2zM2 8h3v1h-3zM12 8h1v1h-1zM2 9h1v1h-1zM4 9h3v1h-3zM11 9h1v1h-1zM13 9h1v1h-1zM2 10h1v1h-1zM6 10h3v1h-3zM10 10h1v1h-1zM14 10h1v1h-1zM2 11h1v1h-1zM8 11h4v1h-4zM2 12h1v1h-1zM10 12h3v1h-3zM2 13h1v1h-1zM11 13h1v1h-1zM2 14h1v1h-1zM11 14h1v1h-1zM0 15h16v1h-16z'/%3E%3Cpath fill='white' opacity='.5' d='M3 2h1v1h-1zM4 3h2v1h-2zM6 4h2v1h-2zM8 5h2v1h-2zM10 6h2v1h-2zM12 7h1v1h-1z'/%3E%3C/svg%3E");
+}
+
+/* Prow Terror — the eye painted on the bow */
+.roman-ico--ophthalmos {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M0 1h2v1h-2zM1 2h2v1h-2zM2 3h2v1h-2zM2 4h14v1h-14zM2 5h1v1h-1zM15 5h1v1h-1zM2 6h1v1h-1zM6 6h6v1h-6zM14 6h1v1h-1zM2 7h1v1h-1zM5 7h2v1h-2zM11 7h2v1h-2zM14 7h1v1h-1zM2 8h1v1h-1zM4 8h2v1h-2zM8 8h2v1h-2zM12 8h1v1h-1zM14 8h1v1h-1zM2 9h1v1h-1zM5 9h2v1h-2zM11 9h2v1h-2zM14 9h1v1h-1zM2 10h1v1h-1zM6 10h6v1h-6zM13 10h1v1h-1zM3 11h1v1h-1zM12 11h1v1h-1zM4 12h9v1h-9z'/%3E%3Cpath fill='white' opacity='.5' d='M3 5h12v1h-12zM3 6h3v1h-3zM12 6h2v1h-2zM3 7h2v1h-2zM13 7h1v1h-1zM3 8h1v1h-1zM13 8h1v1h-1zM3 9h2v1h-2zM13 9h1v1h-1zM3 10h3v1h-3zM12 10h1v1h-1zM4 11h8v1h-8z'/%3E%3C/svg%3E");
+}
+
+/* Fight to the Waterline — still fighting as she goes down */
+.roman-ico--mergens {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M5 1h1v1h-1zM5 2h2v1h-2zM5 3h3v1h-3zM5 4h1v1h-1zM5 5h1v1h-1zM5 6h1v1h-1zM0 7h2v1h-2zM5 7h1v1h-1zM0 8h3v1h-3zM5 8h1v1h-1zM1 9h3v1h-3zM5 9h1v1h-1zM2 10h7v1h-7zM3 11h7v1h-7zM6 12h6v1h-6zM8 13h2v1h-2zM9 14h2v1h-2z'/%3E%3Cpath fill='white' opacity='.5' d='M0 12h6v1h-6zM12 12h4v1h-4zM1 13h2v1h-2zM4 13h2v1h-2zM7 13h1v1h-1zM11 13h2v1h-2zM14 13h2v1h-2zM0 14h1v1h-1zM2 14h2v1h-2zM5 14h2v1h-2zM8 14h1v1h-1zM12 14h2v1h-2zM15 14h1v1h-1z'/%3E%3C/svg%3E");
+}
+
+/* Sink on Impact — the hull broken in two */
+.roman-ico--naufragium {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M0 4h1v1h-1zM8 4h1v1h-1zM0 5h2v1h-2zM8 5h2v1h-2zM1 6h2v1h-2zM7 6h1v1h-1zM9 6h2v1h-2zM15 6h1v1h-1zM2 7h2v1h-2zM6 7h1v1h-1zM10 7h2v1h-2zM14 7h2v1h-2zM3 8h4v1h-4zM11 8h4v1h-4zM3 9h3v1h-3zM12 9h3v1h-3z'/%3E%3Cpath fill='white' opacity='.5' d='M5 0h1v1h-1zM8 0h1v1h-1zM3 1h1v1h-1zM6 1h2v1h-2zM10 1h1v1h-1zM5 2h1v1h-1zM8 2h1v1h-1zM1 11h4v1h-4zM7 11h4v1h-4zM13 11h2v1h-2zM0 12h1v1h-1zM5 12h2v1h-2zM11 12h2v1h-2zM15 12h1v1h-1z'/%3E%3C/svg%3E");
+}
+
+/* Dread Navarch — the sea-beast */
+.roman-ico--ketos {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M8 0h4v1h-4zM7 1h2v1h-2zM10 1h3v1h-3zM7 2h6v1h-6zM6 3h2v1h-2zM6 4h2v1h-2zM5 5h2v1h-2zM4 6h2v1h-2zM4 7h2v1h-2zM11 7h1v1h-1zM5 8h2v1h-2zM10 8h3v1h-3zM6 9h5v1h-5zM12 9h2v1h-2zM14 10h1v1h-1z'/%3E%3Cpath fill='white' opacity='.5' d='M13 2h2v1h-2zM1 12h2v1h-2zM5 12h2v1h-2zM9 12h2v1h-2zM13 12h2v1h-2zM0 13h1v1h-1zM3 13h2v1h-2zM7 13h2v1h-2zM11 13h2v1h-2zM15 13h1v1h-1z'/%3E%3C/svg%3E");
+}
+
+/* No Surrender — the colours nailed to the mast */
+.roman-ico--signum {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M4 0h1v1h-1zM4 1h9v1h-9zM4 2h1v1h-1zM13 2h1v1h-1zM4 3h1v1h-1zM6 3h2v1h-2zM9 3h2v1h-2zM13 3h1v1h-1zM4 4h1v1h-1zM13 4h1v1h-1zM4 5h9v1h-9zM4 6h1v1h-1zM4 7h1v1h-1zM4 8h1v1h-1zM4 9h1v1h-1zM4 10h1v1h-1zM1 11h14v1h-14zM2 12h12v1h-12zM3 13h10v1h-10z'/%3E%3Cpath fill='white' opacity='.5' d='M5 2h8v1h-8zM5 3h1v1h-1zM8 3h1v1h-1zM11 3h2v1h-2zM5 4h8v1h-8z'/%3E%3C/svg%3E");
+}
+
+/* Reinforced Hull — the hull, banded */
+.roman-ico--carina {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M0 4h16v1h-16zM0 5h1v1h-1zM4 5h1v1h-1zM8 5h1v1h-1zM12 5h1v1h-1zM15 5h1v1h-1zM1 6h1v1h-1zM4 6h1v1h-1zM8 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM1 7h14v1h-14zM2 8h1v1h-1zM4 8h1v1h-1zM8 8h1v1h-1zM12 8h1v1h-1zM2 9h1v1h-1zM4 9h1v1h-1zM8 9h1v1h-1zM12 9h2v1h-2zM3 10h10v1h-10zM4 11h8v1h-8z'/%3E%3Cpath fill='white' opacity='.5' d='M1 5h3v1h-3zM5 5h3v1h-3zM9 5h3v1h-3zM13 5h2v1h-2zM2 6h2v1h-2zM5 6h3v1h-3zM9 6h3v1h-3zM13 6h1v1h-1zM3 8h1v1h-1zM5 8h3v1h-3zM9 8h3v1h-3zM13 8h1v1h-1zM3 9h1v1h-1zM5 9h3v1h-3zM9 9h3v1h-3z'/%3E%3C/svg%3E");
+}
+
+/* Steady Crews — three oars, one stroke */
+.roman-ico--remi {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M1 1h1v1h-1zM5 1h1v1h-1zM9 1h1v1h-1zM2 2h1v1h-1zM6 2h1v1h-1zM10 2h1v1h-1zM2 3h1v1h-1zM6 3h1v1h-1zM10 3h1v1h-1zM3 4h1v1h-1zM7 4h1v1h-1zM11 4h1v1h-1zM3 5h1v1h-1zM7 5h1v1h-1zM11 5h1v1h-1zM4 6h1v1h-1zM8 6h1v1h-1zM12 6h1v1h-1zM4 7h1v1h-1zM8 7h1v1h-1zM12 7h1v1h-1zM5 8h1v1h-1zM9 8h1v1h-1zM13 8h1v1h-1zM5 9h1v1h-1zM9 9h1v1h-1zM13 9h1v1h-1zM6 10h1v1h-1zM10 10h1v1h-1zM14 10h1v1h-1zM6 11h2v1h-2zM10 11h2v1h-2zM14 11h2v1h-2zM5 12h3v1h-3zM9 12h3v1h-3zM13 12h3v1h-3zM6 13h2v1h-2zM10 13h2v1h-2zM14 13h2v1h-2zM6 14h2v1h-2zM10 14h2v1h-2zM14 14h2v1h-2z'/%3E%3Cpath fill='white' opacity='.5' d='M8 13h1v1h-1zM12 13h1v1h-1z'/%3E%3C/svg%3E");
+}
+
+/* Veteran Oarsmen — the oar and its long service */
+.roman-ico--remex {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M7 0h1v1h-1zM12 0h1v1h-1zM8 1h1v1h-1zM11 1h1v1h-1zM9 2h2v1h-2zM7 3h1v1h-1zM12 3h1v1h-1zM8 4h1v1h-1zM11 4h1v1h-1zM9 5h2v1h-2zM4 6h2v1h-2zM5 7h2v1h-2zM6 8h2v1h-2zM7 9h2v1h-2zM8 10h2v1h-2zM9 11h4v1h-4zM10 12h4v1h-4zM10 13h5v1h-5zM11 14h4v1h-4zM13 15h1v1h-1z'/%3E%3C/svg%3E");
+}
+
+/* Damage Control — the bailing bucket */
+.roman-ico--situla {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M6 1h2v1h-2zM5 2h1v1h-1zM10 2h1v1h-1zM4 3h1v1h-1zM11 3h1v1h-1zM3 4h1v1h-1zM12 4h1v1h-1zM2 5h12v1h-12zM2 6h1v1h-1zM13 6h1v1h-1zM3 7h10v1h-10zM3 8h1v1h-1zM12 8h1v1h-1zM3 9h10v1h-10zM4 10h1v1h-1zM11 10h1v1h-1zM4 11h8v1h-8z'/%3E%3Cpath fill='white' opacity='.5' d='M2 0h1v1h-1zM10 0h1v1h-1zM3 1h1v1h-1zM8 1h1v1h-1zM11 1h1v1h-1zM3 6h10v1h-10zM4 8h8v1h-8zM5 10h6v1h-6z'/%3E%3C/svg%3E");
+}
+
+/* Iron Discipline — the drum that keeps the stroke */
+.roman-ico--tympanum {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M13 0h1v1h-1zM12 1h1v1h-1zM11 2h1v1h-1zM3 3h6v1h-6zM10 3h1v1h-1zM1 4h2v1h-2zM9 4h2v1h-2zM0 5h1v1h-1zM11 5h1v1h-1zM1 6h2v1h-2zM9 6h2v1h-2zM0 7h1v1h-1zM2 7h8v1h-8zM11 7h1v1h-1zM0 8h1v1h-1zM2 8h1v1h-1zM4 8h1v1h-1zM6 8h1v1h-1zM8 8h1v1h-1zM10 8h2v1h-2zM0 9h1v1h-1zM3 9h1v1h-1zM5 9h1v1h-1zM7 9h1v1h-1zM9 9h1v1h-1zM11 9h1v1h-1zM0 10h1v1h-1zM2 10h1v1h-1zM4 10h1v1h-1zM6 10h1v1h-1zM8 10h1v1h-1zM10 10h2v1h-2zM0 11h1v1h-1zM3 11h8v1h-8zM1 12h2v1h-2zM11 12h1v1h-1zM3 13h8v1h-8z'/%3E%3Cpath fill='white' opacity='.5' d='M3 4h6v1h-6zM1 5h10v1h-10zM3 6h6v1h-6z'/%3E%3C/svg%3E");
+}
+
+/* Unsinkable Will — the anchor */
+.roman-ico--ancora {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M6 0h4v1h-4zM6 1h1v1h-1zM9 1h1v1h-1zM6 2h4v1h-4zM4 3h8v1h-8zM7 4h2v1h-2zM7 5h2v1h-2zM7 6h2v1h-2zM7 7h2v1h-2zM7 8h2v1h-2zM1 9h1v1h-1zM7 9h2v1h-2zM14 9h1v1h-1zM1 10h2v1h-2zM7 10h2v1h-2zM13 10h2v1h-2zM2 11h2v1h-2zM7 11h2v1h-2zM12 11h2v1h-2zM3 12h10v1h-10zM5 13h6v1h-6z'/%3E%3C/svg%3E");
+}
+
+/* Sea-Hardened — the great wave */
+.roman-ico--fluctus {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M6 1h6v1h-6zM4 2h3v1h-3zM11 2h3v1h-3zM3 3h2v1h-2zM12 3h2v1h-2zM2 4h2v1h-2zM8 4h2v1h-2zM13 4h1v1h-1zM2 5h1v1h-1zM7 5h1v1h-1zM10 5h1v1h-1zM13 5h1v1h-1zM1 6h2v1h-2zM7 6h1v1h-1zM13 6h1v1h-1zM1 7h1v1h-1zM8 7h1v1h-1zM1 8h1v1h-1zM0 9h2v1h-2zM12 9h1v1h-1zM0 10h1v1h-1zM11 10h3v1h-3zM0 11h1v1h-1zM10 11h5v1h-5zM0 12h1v1h-1zM9 12h7v1h-7zM0 13h16v1h-16z'/%3E%3Cpath fill='white' opacity='.5' d='M7 2h4v1h-4zM5 3h2v1h-2zM11 3h1v1h-1zM4 4h1v1h-1zM12 4h1v1h-1zM3 5h1v1h-1zM12 5h1v1h-1zM3 6h1v1h-1zM2 7h1v1h-1zM2 8h1v1h-1zM2 9h1v1h-1zM1 10h2v1h-2zM1 11h2v1h-2zM1 12h3v1h-3z'/%3E%3C/svg%3E");
+}
+
+/* Swift Oars — the sail full of wind */
+.roman-ico--velum {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M9 0h1v1h-1zM9 1h1v1h-1zM4 2h1v1h-1zM14 2h1v1h-1zM4 3h1v1h-1zM5 4h1v1h-1zM5 5h1v1h-1zM6 6h1v1h-1zM6 7h1v1h-1zM5 8h1v1h-1zM5 9h1v1h-1zM4 10h1v1h-1zM4 11h11v1h-11zM9 12h1v1h-1zM9 13h1v1h-1zM5 14h10v1h-10zM6 15h8v1h-8z'/%3E%3Cpath fill='white' opacity='.5' d='M5 2h9v1h-9zM5 3h9v1h-9zM0 4h2v1h-2zM6 4h9v1h-9zM6 5h9v1h-9zM0 6h3v1h-3zM7 6h8v1h-8zM7 7h8v1h-8zM0 8h2v1h-2zM6 8h9v1h-9zM6 9h9v1h-9zM5 10h9v1h-9z'/%3E%3C/svg%3E");
+}
+
+/* Crossing the T — across the head of their line */
+.roman-ico--tau {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M0 2h4v1h-4zM6 2h4v1h-4zM12 2h4v1h-4zM0 3h5v1h-5zM6 3h5v1h-5zM12 3h4v1h-4zM0 4h4v1h-4zM6 4h4v1h-4zM12 4h4v1h-4z'/%3E%3Cpath fill='white' opacity='.5' d='M7 6h2v1h-2zM6 7h4v1h-4zM6 8h4v1h-4zM7 10h2v1h-2zM6 11h4v1h-4zM6 12h4v1h-4zM7 14h2v1h-2zM6 15h4v1h-4z'/%3E%3C/svg%3E");
+}
+
+/* Headland Ambush — behind the cape */
+.roman-ico--promunturium {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M2 1h2v1h-2zM1 2h4v1h-4zM1 3h5v1h-5zM1 4h6v1h-6zM1 5h7v1h-7zM1 6h8v1h-8zM1 7h9v1h-9zM1 8h10v1h-10zM1 9h11v1h-11zM1 10h12v1h-12zM1 11h11v1h-11zM13 11h3v1h-3zM1 12h10v1h-10zM12 12h4v1h-4zM1 13h11v1h-11zM13 13h2v1h-2z'/%3E%3Cpath fill='white' opacity='.5' d='M10 3h1v1h-1zM10 4h2v1h-2zM10 5h3v1h-3zM10 6h4v1h-4zM10 7h1v1h-1zM12 11h1v1h-1zM11 12h1v1h-1zM12 13h1v1h-1zM0 14h2v1h-2zM3 14h2v1h-2zM6 14h2v1h-2zM9 14h2v1h-2zM12 14h2v1h-2zM15 14h1v1h-1zM0 15h1v1h-1zM2 15h2v1h-2zM5 15h2v1h-2zM8 15h2v1h-2zM11 15h2v1h-2zM14 15h2v1h-2z'/%3E%3C/svg%3E");
+}
+
+/* Weather Eye — the cloud and the wind under it */
+.roman-ico--nubes {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M5 2h4v1h-4zM4 3h6v1h-6zM11 3h3v1h-3zM2 4h3v1h-3zM9 4h5v1h-5zM1 5h2v1h-2zM12 5h3v1h-3zM0 6h14v1h-14zM15 6h1v1h-1zM1 7h14v1h-14zM2 9h7v1h-7zM9 10h2v1h-2zM1 11h11v1h-11zM13 12h1v1h-1zM3 13h6v1h-6zM10 13h2v1h-2z'/%3E%3Cpath fill='white' opacity='.5' d='M5 4h4v1h-4zM3 5h9v1h-9zM14 6h1v1h-1z'/%3E%3C/svg%3E");
+}
+
+/* Encirclement — closed in from every side */
+.roman-ico--orbis {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M7 0h2v1h-2zM7 1h2v1h-2zM5 2h6v1h-6zM6 3h4v1h-4zM7 4h2v1h-2zM2 5h1v1h-1zM13 5h1v1h-1zM2 6h2v1h-2zM12 6h2v1h-2zM0 7h6v1h-6zM10 7h6v1h-6zM0 8h6v1h-6zM10 8h6v1h-6zM2 9h2v1h-2zM12 9h2v1h-2zM2 10h1v1h-1zM13 10h1v1h-1zM7 11h2v1h-2zM6 12h4v1h-4zM5 13h6v1h-6zM7 14h2v1h-2zM7 15h2v1h-2z'/%3E%3Cpath fill='white' opacity='.5' d='M7 7h2v1h-2zM7 8h2v1h-2z'/%3E%3C/svg%3E");
+}
+
+/* Ghost Fleet — the ship no one saw */
+.roman-ico--umbra-navis {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' opacity='.5' d='M8 0h1v1h-1zM5 1h7v1h-7zM5 2h1v1h-1zM7 2h1v1h-1zM9 2h1v1h-1zM11 2h1v1h-1zM5 3h2v1h-2zM8 3h1v1h-1zM10 3h2v1h-2zM5 4h1v1h-1zM7 4h1v1h-1zM9 4h1v1h-1zM11 4h1v1h-1zM5 5h7v1h-7zM8 6h1v1h-1zM14 6h1v1h-1zM8 7h1v1h-1zM13 7h2v1h-2zM0 8h15v1h-15zM1 9h1v1h-1zM3 9h1v1h-1zM5 9h1v1h-1zM7 9h1v1h-1zM9 9h1v1h-1zM11 9h1v1h-1zM13 9h2v1h-2zM2 10h12v1h-12zM2 11h1v1h-1zM4 11h1v1h-1zM6 11h1v1h-1zM8 11h1v1h-1zM10 11h1v1h-1zM12 11h1v1h-1zM1 12h1v1h-1zM3 12h1v1h-1zM5 12h1v1h-1zM7 12h1v1h-1zM9 12h1v1h-1zM11 12h1v1h-1z'/%3E%3C/svg%3E");
+}
+
+/* Master of the Strait — the narrows, held */
+.roman-ico--fretum {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M0 0h2v1h-2zM0 1h3v1h-3zM14 1h2v1h-2zM0 2h3v1h-3zM13 2h3v1h-3zM0 3h4v1h-4zM13 3h3v1h-3zM0 4h4v1h-4zM7 4h1v1h-1zM12 4h4v1h-4zM0 5h4v1h-4zM6 5h3v1h-3zM12 5h4v1h-4zM0 6h5v1h-5zM6 6h1v1h-1zM8 6h1v1h-1zM11 6h5v1h-5zM0 7h5v1h-5zM7 7h1v1h-1zM11 7h5v1h-5zM0 8h5v1h-5zM6 8h3v1h-3zM11 8h5v1h-5zM0 9h5v1h-5zM6 9h3v1h-3zM10 9h6v1h-6zM0 10h5v1h-5zM10 10h6v1h-6z'/%3E%3Cpath fill='white' opacity='.5' d='M5 9h1v1h-1zM9 9h1v1h-1zM6 10h3v1h-3zM0 11h6v1h-6zM10 11h6v1h-6zM1 12h2v1h-2zM5 12h2v1h-2zM9 12h2v1h-2zM13 12h2v1h-2zM0 13h1v1h-1zM3 13h2v1h-2zM7 13h2v1h-2zM11 13h2v1h-2zM15 13h1v1h-1z'/%3E%3C/svg%3E");
+}
+
+/* Harbour Dues — the coin with the anchor on it */
+.roman-ico--portorium {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M5 1h6v1h-6zM3 2h3v1h-3zM10 2h3v1h-3zM7 3h2v1h-2zM6 4h1v1h-1zM9 4h1v1h-1zM7 5h2v1h-2zM5 6h6v1h-6zM7 7h2v1h-2zM7 8h2v1h-2zM4 9h1v1h-1zM7 9h2v1h-2zM11 9h1v1h-1zM4 10h2v1h-2zM7 10h2v1h-2zM10 10h2v1h-2zM5 11h6v1h-6zM2 12h2v1h-2zM12 12h2v1h-2zM3 13h3v1h-3zM10 13h3v1h-3zM5 14h6v1h-6z'/%3E%3Cpath fill='white' opacity='.5' d='M6 2h4v1h-4zM4 12h8v1h-8zM6 13h4v1h-4z'/%3E%3C/svg%3E");
+}
+
+/* Shipwrights — the ribs on the slip */
+.roman-ico--costae {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M2 2h1v1h-1zM5 2h1v1h-1zM8 2h1v1h-1zM11 2h1v1h-1zM14 2h1v1h-1zM2 3h1v1h-1zM5 3h1v1h-1zM8 3h1v1h-1zM11 3h1v1h-1zM14 3h1v1h-1zM2 4h1v1h-1zM5 4h1v1h-1zM8 4h1v1h-1zM11 4h1v1h-1zM14 4h1v1h-1zM2 5h1v1h-1zM5 5h1v1h-1zM8 5h1v1h-1zM11 5h1v1h-1zM14 5h1v1h-1zM2 6h2v1h-2zM5 6h1v1h-1zM8 6h1v1h-1zM11 6h1v1h-1zM13 6h2v1h-2zM3 7h1v1h-1zM5 7h2v1h-2zM8 7h1v1h-1zM10 7h2v1h-2zM13 7h1v1h-1zM3 8h2v1h-2zM6 8h1v1h-1zM8 8h1v1h-1zM10 8h1v1h-1zM12 8h2v1h-2zM4 9h9v1h-9zM0 10h16v1h-16z'/%3E%3Cpath fill='white' opacity='.5' d='M2 11h2v1h-2zM12 11h2v1h-2zM1 12h4v1h-4zM11 12h4v1h-4z'/%3E%3C/svg%3E");
+}
+
+/* Ship's Purser — the wax tablets and the stylus */
+.roman-ico--tabula {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M14 0h1v1h-1zM13 1h1v1h-1zM0 2h12v1h-12zM0 3h1v1h-1zM5 3h2v1h-2zM11 3h1v1h-1zM0 4h1v1h-1zM5 4h2v1h-2zM11 4h1v1h-1zM0 5h1v1h-1zM5 5h2v1h-2zM11 5h1v1h-1zM0 6h1v1h-1zM5 6h2v1h-2zM11 6h1v1h-1zM0 7h1v1h-1zM5 7h2v1h-2zM11 7h1v1h-1zM0 8h1v1h-1zM5 8h2v1h-2zM11 8h1v1h-1zM0 9h1v1h-1zM5 9h2v1h-2zM11 9h1v1h-1zM0 10h12v1h-12z'/%3E%3Cpath fill='white' opacity='.5' d='M12 2h1v1h-1zM1 3h4v1h-4zM7 3h4v1h-4zM1 4h1v1h-1zM4 4h1v1h-1zM7 4h1v1h-1zM10 4h1v1h-1zM1 5h4v1h-4zM7 5h4v1h-4zM1 6h1v1h-1zM4 6h1v1h-1zM7 6h1v1h-1zM10 6h1v1h-1zM1 7h4v1h-4zM7 7h4v1h-4zM1 8h1v1h-1zM4 8h1v1h-1zM7 8h1v1h-1zM10 8h1v1h-1zM1 9h4v1h-4zM7 9h4v1h-4z'/%3E%3C/svg%3E");
+}
+
+/* Coastal Patrols — the beacon tower on the cape */
+.roman-ico--specula {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M7 0h1v1h-1zM6 1h3v1h-3zM10 1h1v1h-1zM5 2h2v1h-2zM8 2h3v1h-3zM5 3h1v1h-1zM9 3h2v1h-2zM4 4h8v1h-8zM5 5h6v1h-6zM6 6h4v1h-4zM6 7h4v1h-4zM6 8h1v1h-1zM9 8h1v1h-1zM5 9h6v1h-6zM5 10h6v1h-6zM4 11h8v1h-8zM3 12h10v1h-10z'/%3E%3Cpath fill='white' opacity='.5' d='M7 2h1v1h-1zM6 3h3v1h-3zM7 8h2v1h-2zM1 13h14v1h-14zM0 14h1v1h-1zM3 14h2v1h-2zM7 14h2v1h-2zM11 14h2v1h-2zM15 14h1v1h-1z'/%3E%3C/svg%3E");
+}
+
+/* Naval Arsenal — the ship sheds */
+.roman-ico--navalia {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M3 2h2v1h-2zM9 2h2v1h-2zM15 2h1v1h-1zM2 3h4v1h-4zM8 3h4v1h-4zM14 3h2v1h-2zM1 4h6v1h-6zM8 4h5v1h-5zM14 4h2v1h-2zM0 5h8v1h-8zM9 5h7v1h-7zM0 6h1v1h-1zM5 6h2v1h-2zM11 6h2v1h-2zM0 7h1v1h-1zM2 7h2v1h-2zM5 7h2v1h-2zM8 7h2v1h-2zM11 7h2v1h-2zM14 7h2v1h-2zM0 8h1v1h-1zM2 8h2v1h-2zM5 8h2v1h-2zM8 8h2v1h-2zM11 8h2v1h-2zM14 8h2v1h-2zM0 9h1v1h-1zM2 9h2v1h-2zM5 9h2v1h-2zM8 9h2v1h-2zM11 9h2v1h-2zM14 9h2v1h-2zM0 10h16v1h-16z'/%3E%3Cpath fill='white' opacity='.5' d='M8 5h1v1h-1zM0 11h16v1h-16zM1 12h2v1h-2zM5 12h2v1h-2zM9 12h2v1h-2zM13 12h2v1h-2z'/%3E%3C/svg%3E");
+}
+
+/* Lord of the Fleet — the crown over the sea */
+.roman-ico--diadema {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M2 1h1v1h-1zM7 1h1v1h-1zM12 1h1v1h-1zM2 2h2v1h-2zM6 2h3v1h-3zM11 2h2v1h-2zM2 3h3v1h-3zM6 3h3v1h-3zM10 3h3v1h-3zM2 4h11v1h-11zM2 5h1v1h-1zM4 5h1v1h-1zM6 5h3v1h-3zM10 5h1v1h-1zM12 5h1v1h-1zM2 6h11v1h-11zM1 9h2v1h-2zM6 9h2v1h-2zM11 9h2v1h-2zM0 10h1v1h-1zM3 10h1v1h-1zM5 10h1v1h-1zM8 10h1v1h-1zM10 10h1v1h-1zM13 10h1v1h-1zM15 10h1v1h-1zM4 11h1v1h-1zM9 11h1v1h-1zM14 11h1v1h-1zM1 12h2v1h-2zM6 12h2v1h-2zM11 12h2v1h-2zM0 13h1v1h-1zM3 13h1v1h-1zM5 13h1v1h-1zM8 13h1v1h-1zM10 13h1v1h-1zM13 13h1v1h-1zM15 13h1v1h-1zM4 14h1v1h-1zM9 14h1v1h-1zM14 14h1v1h-1z'/%3E%3Cpath fill='white' opacity='.5' d='M3 5h1v1h-1zM5 5h1v1h-1zM9 5h1v1h-1zM11 5h1v1h-1zM1 10h2v1h-2zM6 10h2v1h-2zM11 10h2v1h-2zM1 13h2v1h-2zM6 13h2v1h-2zM11 13h2v1h-2z'/%3E%3C/svg%3E");
+}
+
+/* Harbour Master — the round harbour, its island and its mouth */
+.roman-ico--cothon {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M4 1h8v1h-8zM3 2h4v1h-4zM9 2h4v1h-4zM2 3h3v1h-3zM11 3h3v1h-3zM1 4h3v1h-3zM12 4h3v1h-3zM1 5h2v1h-2zM13 5h2v1h-2zM1 6h2v1h-2zM6 6h4v1h-4zM13 6h2v1h-2zM1 7h1v1h-1zM6 7h4v1h-4zM14 7h1v1h-1zM1 8h1v1h-1zM6 8h4v1h-4zM14 8h1v1h-1zM1 9h2v1h-2zM6 9h4v1h-4zM13 9h2v1h-2zM1 10h2v1h-2zM13 10h2v1h-2zM1 11h3v1h-3zM12 11h3v1h-3zM2 12h3v1h-3zM11 12h3v1h-3zM3 13h4v1h-4zM9 13h4v1h-4zM4 14h3v1h-3zM9 14h3v1h-3z'/%3E%3Cpath fill='white' opacity='.5' d='M7 2h2v1h-2zM5 3h6v1h-6zM4 4h8v1h-8zM3 5h10v1h-10zM3 6h3v1h-3zM10 6h3v1h-3zM2 7h4v1h-4zM10 7h4v1h-4zM2 8h4v1h-4zM10 8h4v1h-4zM3 9h3v1h-3zM10 9h3v1h-3zM3 10h10v1h-10zM4 11h8v1h-8zM5 12h6v1h-6zM7 13h2v1h-2zM7 14h2v1h-2zM7 15h2v1h-2z'/%3E%3C/svg%3E");
+}
+
+/* ── The weather marks (campaign-weather.md §5): a town's weather this turn on its line ── */
+
+/* Rain — the cloud and its drops */
+.roman-ico--imber {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M6 1h4v1h-4zM4 2h2v1h-2zM10 2h2v1h-2zM3 3h1v1h-1zM12 3h1v1h-1zM14 3h2v1h-2zM1 4h2v1h-2zM13 4h1v1h-1zM15 4h1v1h-1zM0 5h1v1h-1zM14 5h1v1h-1zM0 6h1v1h-1zM15 6h1v1h-1zM1 7h14v1h-14zM3 9h1v1h-1zM8 9h1v1h-1zM13 9h1v1h-1zM2 10h1v1h-1zM7 10h1v1h-1zM12 10h1v1h-1zM5 12h1v1h-1zM10 12h1v1h-1zM4 13h1v1h-1zM9 13h1v1h-1z'/%3E%3Cpath fill='white' opacity='.5' d='M6 2h4v1h-4zM4 3h8v1h-8zM3 4h10v1h-10zM14 4h1v1h-1zM1 5h13v1h-13zM1 6h14v1h-14z'/%3E%3C/svg%3E");
+}
+
+/* Storm — the bolt out of the cloud */
+.roman-ico--procella {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M6 1h4v1h-4zM4 2h8v1h-8zM3 3h10v1h-10zM14 3h2v1h-2zM1 4h15v1h-15zM0 5h16v1h-16zM0 6h16v1h-16zM1 7h14v1h-14zM7 8h2v1h-2zM2 9h1v1h-1zM6 9h2v1h-2zM12 9h1v1h-1zM1 10h1v1h-1zM5 10h6v1h-6zM12 10h1v1h-1zM8 11h2v1h-2zM2 12h1v1h-1zM7 12h2v1h-2zM12 12h1v1h-1zM1 13h1v1h-1zM6 13h1v1h-1zM11 13h1v1h-1zM6 14h1v1h-1z'/%3E%3C/svg%3E");
+}
+
+/* Snow — the flake */
+.roman-ico--nix {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M7 0h1v1h-1zM5 1h1v1h-1zM7 1h1v1h-1zM9 1h1v1h-1zM6 2h3v1h-3zM1 3h1v1h-1zM7 3h1v1h-1zM13 3h1v1h-1zM2 4h1v1h-1zM7 4h1v1h-1zM12 4h1v1h-1zM1 5h1v1h-1zM3 5h1v1h-1zM7 5h1v1h-1zM11 5h1v1h-1zM13 5h1v1h-1zM4 6h1v1h-1zM7 6h1v1h-1zM10 6h1v1h-1zM0 7h7v1h-7zM8 7h7v1h-7zM4 8h1v1h-1zM7 8h1v1h-1zM10 8h1v1h-1zM1 9h1v1h-1zM3 9h1v1h-1zM7 9h1v1h-1zM11 9h1v1h-1zM13 9h1v1h-1zM2 10h1v1h-1zM7 10h1v1h-1zM12 10h1v1h-1zM1 11h1v1h-1zM7 11h1v1h-1zM13 11h1v1h-1zM6 12h3v1h-3zM5 13h1v1h-1zM7 13h1v1h-1zM9 13h1v1h-1zM7 14h1v1h-1z'/%3E%3Cpath fill='white' opacity='.5' d='M7 7h1v1h-1z'/%3E%3C/svg%3E");
+}
+
+/* Fog — the low banks */
+.roman-ico--nebula {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M2 2h10v1h-10zM1 6h11v1h-11zM2 10h10v1h-10z'/%3E%3Cpath fill='white' opacity='.5' d='M4 4h10v1h-10zM3 8h11v1h-11zM5 12h8v1h-8z'/%3E%3C/svg%3E");
+}
+
+/* Sandstorm — sand on the wind */
+.roman-ico--pulvis {
+  --svg: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M0 2h9v1h-9zM3 4h10v1h-10zM1 6h11v1h-11zM4 8h9v1h-9zM2 10h9v1h-9zM6 12h6v1h-6z'/%3E%3Cpath fill='white' opacity='.5' d='M12 2h1v1h-1zM14 4h1v1h-1zM2 5h1v1h-1zM14 6h1v1h-1zM1 9h1v1h-1zM12 9h1v1h-1zM14 12h1v1h-1z'/%3E%3C/svg%3E");
+}

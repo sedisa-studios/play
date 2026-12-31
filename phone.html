@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>IMPERIUM INVICTUM</title>
+<!-- The web demo on a phone or a tablet (desktop/build-demo.js puts this in the web copy as phone.html; its index.html
+     sends a touch device here). The phone build (mobile.html) lays itself out 1800 px wide and has the viewport tag scale
+     it to the screen; inside itch.io's frame that tag is not read, so this page does the same: the game in a frame 1800 px
+     on its long side, scaled to fit. Held upright, the game is turned on its side, as the app is always played. -->
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #0a0603; touch-action: none; }
+  iframe { position: fixed; top: 0; left: 0; border: 0; transform-origin: 0 0; }
+</style>
+</head>
+<body>
+<iframe id="game" title="Imperium Invictum" allow="autoplay; fullscreen"></iframe>
+<script>
+(function () {
+  'use strict';
+  const LONG = 1800;                                    // mobile.html's layout width
+  const frame = document.getElementById('game');
+  function typing() {
+    try { return /^(INPUT|TEXTAREA)$/.test(frame.contentDocument.activeElement.tagName) && frame.contentDocument.activeElement.type !== 'range'; } catch (e) { return false; }
+  }
+  function fit() {
+    const w = window.innerWidth, h = window.innerHeight;
+    if (!w || !h || typing()) return;                   // (the keyboard up: the game stays as it is behind it)
+    const turned = h > w, k = Math.max(w, h) / LONG;
+    frame.style.width = LONG + 'px';
+    frame.style.height = Math.ceil(Math.min(w, h) / k) + 'px';
+    frame.style.transform = (turned ? 'translateX(' + w + 'px) rotate(90deg) ' : '') + 'scale(' + k + ')';
+  }
+  fit();
+  frame.src = 'mobile.html' + window.location.search;
+  window.addEventListener('resize', fit);
+  window.addEventListener('orientationchange', () => setTimeout(fit, 300));
+  frame.addEventListener('load', () => { try { frame.contentWindow.focus(); } catch (e) { /* not ours to focus */ } });
+})();
+</script>
+</body>
+</html>

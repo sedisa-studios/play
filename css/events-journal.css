@@ -1,0 +1,186 @@
+/* ── THE JOURNAL — the Events button's panel (events-journal.js; events-v2.md §7.3, §7.8) ─────────────────
+   The .ii-modal shell, one page: this campaign's story pop-ups in the main column, newest first, a row
+   each; what lasts in a column beside it. Full rows when they fit, else pages of them; a short window's
+   rows go to one line first. Never a scrollbar. One set of rules for both builds. ───────────────────── */
+.ej-split { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 22px; }
+.ej-main { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+.ej-side { min-width: 0; display: flex; flex-direction: column; gap: 6px; padding-left: 22px; border-left: 1px solid var(--rule-faint); }
+.ej-k { margin: 0 0 6px; font-size: 12px; letter-spacing: 1px; color: var(--accent-bronze-soft); }
+.ej-side .ej-k { margin-bottom: 0; }
+.ej-empty { margin: 0; font-size: 13px; color: var(--text-faint); }
+
+/* Lasting: what runs, one row each — what it does, where it came from, its turns left */
+.ej-item { display: flex; align-items: center; gap: 10px; width: 100%; margin: 0; padding: 7px 12px; text-align: left;
+  font: 13px var(--font-serif); color: var(--text-cream); background: var(--dip-card-bg); border: 1px solid var(--dip-card-border); border-radius: 5px; }
+button.ej-item { cursor: pointer; }
+button.ej-item:hover { border-color: var(--accent-gold); background: var(--panel-bg-mid); }
+.ej-item > .roman-ico { width: 16px; height: 16px; flex: none; color: var(--accent-bronze-soft); }
+.ej-item__t { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.ej-item__t b { font-weight: normal; font-size: 14px; color: var(--text-title); }
+.ej-item__t small { font-size: 11.5px; color: var(--text-faint); }
+.ej-item__n { font-weight: normal; font-size: 13px; color: var(--text-muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+/* To do, over Lasting: a goal taken on, its hourglass in gold */
+.ej-item--todo { border-color: var(--accent-bronze-deep); }
+.ej-item--todo > .roman-ico { color: var(--accent-gold-soft); }
+.ej-item + .ej-k, .ej-empty + .ej-k { margin-top: 12px; }
+
+/* This campaign: the kind's mark (event-kinds.css .ek-mark), the turn and its season, the picture, the title over your answer, its city or man */
+.ej-log { display: flex; flex-direction: column; gap: 4px; }
+.ej-row { display: grid; grid-template-columns: 34px 62px 135px minmax(0, 1fr) 150px; gap: 12px; align-items: center; width: 100%; margin: 0;
+  padding: 4px 12px 4px 0; text-align: left; cursor: pointer; font: 13px var(--font-serif); color: var(--text-cream);
+  background: var(--dip-card-bg); border: 1px solid var(--dip-card-border); border-radius: 5px; }
+.ej-row:hover { border-color: var(--accent-gold); background: var(--panel-bg-mid); }
+.ej-row__t { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-faint); font-variant-numeric: tabular-nums; }
+.ej-row__t .roman-season-icon { width: 14px; height: 14px; }
+/* the banner whole at half size: on the phone (DPR 2) that is its own pixels */
+.ej-row__art { display: block; width: 135px; height: 36px; image-rendering: pixelated; border-radius: 3px; }
+.ej-row__art--painted { image-rendering: auto; }
+.ej-row__art--none { display: flex; align-items: center; justify-content: center; box-sizing: border-box; background: var(--panel-bg-deep); border: 1px solid var(--rule-faint); }
+.ej-row__art--none .roman-ico { width: 18px; height: 18px; color: var(--text-faint); }
+.ej-row__id { display: flex; flex-direction: column; min-width: 0; }
+.ej-row__id > b { font-weight: normal; font-size: 14px; color: var(--text-title); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ej-row__c { font-size: 12px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ej-row__c.is-passed { font-style: italic; color: var(--text-faint); }
+.ej-row .fx-rows { flex-direction: row; flex-wrap: nowrap; gap: 14px; overflow: hidden; }
+.ej-row .fx-row { font-size: 12px; white-space: nowrap; }
+.ej-row .fx-row .roman-ico { width: 14px; height: 14px; }
+.ej-row .fx-row__name { flex: none; }
+.ej-row__at { font-size: 12px; color: var(--text-faint); text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* a short window: one line a row, no picture */
+.ej-log--compact .ej-row { grid-template-columns: 34px 62px minmax(0, 1fr) minmax(0, 1fr) 150px; padding: 3px 12px 3px 0; }
+.ej-log--compact .ej-row__art { display: none; }
+.ej-log--compact .ej-row__id { display: contents; }
+.ej-log--compact .ej-row__c { text-align: left; }
+.ej-log--compact .fx-rows { justify-content: flex-start; }
+
+/* ── The two tabs (crisis-panel.md) ── Crisis and Journal share one cell: the tallest sets the panel's height. */
+#events-journal .ii-modal__head .ii-tabs { margin: 0 auto 0 12px; }
+.ej-jpane { display: flex; flex-direction: column; min-height: 0; }
+
+/* ── The Crisis tab: top to bottom, what it is, how it ends, how it goes, what moves it, what you can do ── */
+.ejc { display: flex; flex-direction: column; min-height: 0; }
+.ejc-k { margin: 0 0 6px; font-size: 12px; letter-spacing: 1px; color: var(--accent-bronze-soft); }
+.ejc-k b { margin-left: 8px; font-weight: normal; letter-spacing: 0; }
+.ejc-k b.is-up { color: var(--dip-war); }
+.ejc-k b.is-down { color: var(--fx-gain); }
+.ejc-none { padding: 3px 0; font-size: 13px; color: var(--text-faint); }
+/* nothing building: one line, large, in the middle — so the player knows a crisis can come */
+.ejc-calm { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 120px;
+  font: 600 24px/1.2 'Cinzel', var(--font-serif); letter-spacing: 0.05em; color: var(--text-faint); text-align: center; }
+.ejc-title { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.ejc-title > .roman-ico { width: 28px; height: 28px; flex: none; color: var(--dip-war); }
+.ejc-name { font: 700 26px/1.1 'Cinzel', var(--font-serif); letter-spacing: 0.03em; color: var(--accent-gold-soft); }
+.ejc-pic { display: block; width: 100%; height: auto; border: 1px solid var(--rule-faint); border-radius: 4px; }
+.ejc-pic--looms { filter: grayscale(0.8) brightness(0.6); }   /* it hasn't begun: its picture waits, dimmed */
+/* a meter that waits while one runs: a line under the name */
+.ejc-wait { display: flex; align-items: center; gap: 8px; margin: -4px 0 10px; font-size: 12.5px; color: var(--text-faint); }
+.ejc-wait > .roman-ico { width: 15px; height: 15px; flex: none; }
+
+/* the top: the stage's picture, its name, and how it ends — two ways, side by side, "or" between */
+.ejc-open { display: flex; flex-direction: column; gap: 16px; }
+.ejc-top { display: grid; grid-template-columns: 440px minmax(0, 1fr); gap: 24px; align-items: center; }
+.ejc-top--bare { display: block; }
+.ejc-ends { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 12px; align-items: stretch; }
+.ejc-or { align-self: center; font-size: 13px; font-style: italic; color: var(--text-faint); }
+.ejc-exit { display: flex; flex-direction: column; gap: 6px; padding: 10px 14px; border: 1px solid var(--accent-bronze-deep); border-radius: 6px; background: var(--panel-bg-deep); }
+.ejc-exit--off { border-color: var(--rule-faint); }
+.ejc-exit__t { display: flex; align-items: center; gap: 8px; font-size: 15px; color: var(--text-title); }
+.ejc-exit__t .roman-ico { width: 18px; height: 18px; flex: none; color: var(--accent-gold-soft); }
+.ejc-exit--off .ejc-exit__t { color: var(--text-faint); }
+.ejc-exit__s { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; color: var(--text-muted); }
+.ejc-exit__s b { font: 700 20px/1 var(--font-serif); color: var(--text-title); }
+.ejc-exit__s .is-up { color: var(--dip-war); }
+.ejc-exit__s .is-down { color: var(--fx-gain); }
+.ejc-exit__f { font-size: 12px; font-style: italic; color: var(--text-faint); }
+/* the bar: the part under 40, where it ends, shaded green; a building meter's has its start (100) marked instead; next
+   turn drawn on it — a rise lighter, a fall struck through */
+.ejc-bar { position: relative; height: 10px; border: 1px solid var(--rule-faint); border-radius: 5px; background: var(--panel-bg-deep); }
+.ejc-bar::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 40%; border-radius: 5px 0 0 5px; background: var(--fx-gain); opacity: 0.22; }
+.ejc-bar::after { content: ''; position: absolute; left: 40%; top: -4px; bottom: -4px; width: 2px; background: var(--fx-gain); }
+.ejc-bar--begins::before { display: none; }
+.ejc-bar--begins::after { left: auto; right: -1px; background: var(--dip-war); }
+.ejc-bar > i { position: absolute; top: 0; bottom: 0; }
+.ejc-bar__now { left: 0; width: var(--lo); border-radius: 5px 0 0 5px; background: var(--dip-war); }
+.ejc-bar__next { left: var(--lo); width: calc(var(--hi) - var(--lo)); }
+.ejc-bar__next.is-up { background: var(--dip-war); opacity: 0.4; }
+.ejc-bar__next.is-down { background: repeating-linear-gradient(135deg, var(--dip-war) 0 3px, transparent 3px 6px); }
+
+/* how it goes: three stations apart, an arrow from each to the next; the one it's in framed in gold */
+.ejc-path { display: grid; grid-template-columns: minmax(0, 1fr) 36px minmax(0, 1fr) 36px minmax(0, 1fr); column-gap: 10px; align-items: stretch; }
+.ejc-st { padding: 10px 16px 12px; border: 1px solid var(--rule-faint); border-radius: 6px; background: var(--panel-bg-deep); }
+.ejc-st.is-now { box-shadow: inset 0 0 0 1px var(--accent-gold); background: var(--tab-sel-bg); }
+.ejc-st.is-past { opacity: 0.55; }
+.ejc-st__when { font-size: 12px; color: var(--text-faint); }
+.ejc-st.is-now .ejc-st__when { color: var(--accent-gold-soft); }
+.ejc-st__t { margin: 2px 0 8px; font: 600 16px var(--font-serif); color: var(--text-title); }
+.ejc-st--end .ejc-st__t { color: var(--dip-war); }
+.ejc-st .fx-rows { gap: 3px; }
+.ejc-arrow { position: relative; align-self: center; height: 14px; }
+.ejc-arrow::before { content: ''; position: absolute; left: 0; right: 9px; top: 6px; height: 2px; background: var(--accent-bronze-soft); }
+.ejc-arrow::after { content: ''; position: absolute; right: 0; top: 1px; border-left: 11px solid var(--accent-bronze-soft); border-top: 6px solid transparent; border-bottom: 6px solid transparent; }
+
+/* what moves it | what you can do */
+.ejc-low { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+.ejc-ledger { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 20px; }
+.ejc-list { min-width: 0; }
+.ejc-sub { margin: 0 0 2px; font-size: 11.5px; color: var(--text-faint); }
+.ejc-row { display: flex; align-items: baseline; gap: 10px; padding: 3px 0; font-size: 13px; color: var(--text-muted); border-bottom: 1px solid var(--rule-faint); }
+.ejc-row > span { flex: 1 1 0; min-width: 0; }
+.ejc-row small { margin-left: 6px; font-size: 11.5px; color: var(--text-faint); }
+.ejc-row > b { font-weight: normal; font-variant-numeric: tabular-nums; }
+.ejc-row > b.is-up { color: var(--dip-war); }
+.ejc-row > b.is-down { color: var(--fx-gain); }
+.ejc-acts { display: flex; flex-direction: column; gap: 4px; }
+.ejc-act { display: flex; align-items: center; gap: 12px; width: 100%; margin: 0; padding: 6px 12px; text-align: left; font: 13.5px var(--font-serif); color: var(--text-title);
+  background: var(--dip-card-bg); border: 1px solid var(--dip-card-border); border-radius: 5px; }
+button.ejc-act { cursor: pointer; }
+button.ejc-act:hover { border-color: var(--accent-gold); background: var(--panel-bg-mid); }
+.ejc-act > span { flex: 1; min-width: 0; }
+.ejc-act > b { font-weight: normal; color: var(--fx-gain); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ejc-act > i { width: 8px; font-style: normal; color: var(--accent-gold-soft); }
+
+/* meters building: a card each, side by side; one alone puts its lists and its actions side by side */
+.ejc-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(480px, 1fr)); gap: 22px; align-items: start; }
+.ejc-card { display: flex; flex-direction: column; gap: 10px; padding: 12px 16px 14px; border: 1px solid var(--rule-faint); border-radius: 6px; background: var(--panel-bg-deep); }
+.ejc-card .ejc-pic { height: 84px; object-fit: cover; }
+.ejc-card .ejc-title { margin: 2px 0 0; }
+.ejc-card .ejc-name { font-size: 21px; }
+.ejc-if { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 14px; }
+.ejc-if .ejc-k { margin: 0; }
+.ejc-if .fx-rows { flex-direction: row; flex-wrap: wrap; width: auto; gap: 4px 18px; }
+.ejc-if .fx-row__name { flex: none; }
+.ejc-card--alone { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); column-gap: 28px; row-gap: 10px; }
+.ejc-card--alone > :not(.ejc-card__moves):not(.ejc-card__acts) { grid-column: 1 / -1; }
+
+/* a short window, step by step until it fits (events-journal.js STEPS): 1 the picture smaller, 2 no picture, 3 closer,
+   4 closer still, 5 a card's lists and actions side by side and each stage's effects on one line, 6 the way out's own
+   name gone and the titles smaller, 7 the rows tight */
+.ejc-fit1 .ejc-top { grid-template-columns: 280px minmax(0, 1fr); }
+.ejc-fit1 .ejc-card .ejc-pic { height: 48px; }
+.ejc-fit2 .ejc-top > .ejc-pic, .ejc-fit2 .ejc-card .ejc-pic { display: none; }
+.ejc-fit2 .ejc-top { display: block; }
+.ejc-fit3 .ejc-open { gap: 8px; }
+.ejc-fit3 .ejc-st { padding: 6px 12px 8px; }
+.ejc-fit3 .ejc-act { padding: 3px 10px; }
+.ejc-fit3 .ejc-card { gap: 6px; }
+.ejc-fit4 .ejc-row { padding: 1px 0; }
+.ejc-fit4 .ejc-title { margin-bottom: 4px; }
+.ejc-fit4 .ejc-exit { padding: 6px 12px; gap: 3px; }
+.ejc-fit5 .ejc-card { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 16px; row-gap: 5px; }
+.ejc-fit5 .ejc-card > :not(.ejc-card__moves):not(.ejc-card__acts) { grid-column: 1 / -1; }
+.ejc-fit5 .ejc-card .ejc-ledger { grid-template-columns: minmax(0, 1fr); row-gap: 4px; }
+.ejc-fit5 .ejc-st .fx-rows { flex-direction: row; flex-wrap: wrap; gap: 2px 14px; }
+.ejc-fit5 .ejc-st .fx-row__name { flex: none; }
+.ejc-fit5 .ejc-st__t { margin-bottom: 3px; }
+.ejc-fit6 .ejc-exit__f { display: none; }
+.ejc-fit6 .ejc-name { font-size: 19px; }
+.ejc-fit6 .ejc-k { margin-bottom: 2px; }
+.ejc-fit6 .ejc-low { gap: 18px; }
+.ejc-fit7 .ejc-act { padding: 2px 10px; }
+.ejc-fit7 .ejc-row { padding: 0; }
+.ejc-fit7 .ejc-acts { gap: 2px; }
+
+/* the pages */
+.ej-foot { display: flex; align-items: center; justify-content: flex-end; gap: 10px; margin-top: auto; padding-top: 10px;
+  font-size: 12.5px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.btn.ej-page { width: auto; margin: 0; padding: 5px 12px; font-size: 12.5px; }

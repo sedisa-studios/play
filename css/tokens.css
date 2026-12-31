@@ -1,0 +1,534 @@
+/* ── Design tokens ─────────────────────────────────────────────────────────────
+   Single source of truth for colors, z-index, fonts, spacing, and shadows.
+   Every other CSS file should pull from here instead of hardcoding values.
+   Added: 2026-05 cleanup (Phase 2).
+   ───────────────────────────────────────────────────────────────────────────── */
+
+:root {
+  /* ── UI scale (set by Settings → Display slider, default 100%) ─────── */
+  --ui-scale: 1;
+
+  /* ── Safe area: the phone's camera cut-out and rounded corners, in CSS px. The Android
+     app sets them (MainActivity.publishSafeArea); 0 on every other build. --safe-corner:
+     how far in from a corner a box ~10px off the top or bottom edge must start. A rule
+     inside a zoomed box divides them by its zoom. */
+  --safe-left:0px;
+  --safe-right:0px;
+  --safe-corner:0px;
+
+  /* ── Background & panels ───────────────────────────────────────────────── */
+  --bg-main:#0a0600;
+  --panel-bg-dark:#1a1000;
+  --panel-bg-mid:#2a1808;
+  --panel-bg-btn:#3a2000;
+  --panel-bg-btn-hover:#5a3200;
+  --border-warm:#6a4a18;
+
+  /* ── Accents (golds & bronzes) ─────────────────────────────────────────── */
+  --accent-gold:#f0c040;
+  --accent-gold-soft:#f0d060;
+  --accent-gold-bright:#ffd060;
+  --accent-gold-amber:#e0b840;
+  --accent-gold-border:#8b6914;
+  --accent-bronze:#a07020;
+  --accent-bronze-dark:#6b4818;
+  --accent-bronze-soft:#c8a060;
+  /* 2026-08 rework: the most-repeated literals in the codebase, promoted to
+     tokens. Counts are pre-rework occurrences. */
+  --accent-bronze-deep:#3a2808;   /* x45 — hairline borders + deep bronze text */
+  --accent-gold-warm:#f0c060;     /* x11 — warm gold headings */
+  --border-gold-dim:#8a6010;      /* x11 — dim gold borders */
+
+  /* ── Text ──────────────────────────────────────────────────────────────── */
+  --text-main:#e8d5a3;
+  --text-muted:#c8a878;
+  --text-warm:#d4a850;
+  --text-brown:#7a5a28;
+  --text-cream:#e8c878;           /* x11 — cream body text */
+  --text-parchment:#9a8a6a;       /* x12 — greyed parchment text */
+  --text-dim:#5a4020;             /* x21 — muted brown text */
+  --text-faint:#907850;           /* x13 — faintest label text */
+  --text-title:#f5d898;           /* a name on a card: the dock's general (#cab-name), a city in a dialog */
+
+  /* ── The campaign's end (screens.css #endscreen): the win's glow; the loss's ash and blood ── */
+  --end-win-glow: rgba(240,200,90,0.22);
+  --end-loss-glow: rgba(150,32,22,0.20);
+  --end-loss-accent: #e08a74;
+  --end-loss-accent-soft: #c87a66;
+  --end-loss-rule: #7a3228;
+
+  /* ── Gain / loss ───────────────────────────────────────────────────────────
+     One semantic pair for "this number is good for you" / "this one is not".
+     The codebase grew FIVE separate hardcoded pairs for this before the token
+     existed — event choice labels (#76c86a/#e07850), difficulty chips
+     (#7fbf5f/#cc6644), province diplo chips (#90b070/#cc6644), diplomatic
+     opinion (#7cc46a/#e0855a) and the mobile treasury (#ff7755). These values
+     are the event pair, since the event modal is the first adopter; the other
+     four are queued to migrate. See docs/features/Implemented/event-effect-chips.md. */
+  --fx-gain:#76c86a;
+  --fx-loss:#e07850;
+  --fx-warn:#e0b040;              /* the middle of the pair: "watch this" (a threatened border) */
+
+  /* ── Surfaces ──────────────────────────────────────────────────────────── */
+  --panel-bg-deep:#2a1800;        /* x16 — deep panel background */
+  --surface-solid:rgba(20,12,4,1);/* x37 — opaque panel fill */
+  --rule-faint:rgba(58,40,8,0.5); /* x18 — hairline rule between sections */
+  --frame-bronze:#b88030;         /* the ring round a picture: the dock's portrait, a dialog's tile */
+  --frame-well:#5a3018;           /* the warm well behind that picture */
+
+  /* ── Fog of war (read by canvas via getComputedStyle in map-fog.js) ────── */
+  --fog-shroud-fill:rgba(10,6,4,0.88);  /* shroud over uncharted land (pairs with --bg-main); rgb = mask colour, alpha = blit opacity */
+
+  /* ── Z-index scale (single source of truth) ────────────────────────────── */
+  --z-map:1;                /* #maparea */
+  --z-map-overlay:24;       /* #msgbar, command panel */
+  --z-map-floating:25;      /* floating map-level UI: region panel, city + army navigators */
+  --z-topbar:26;            /* #topbar: its tips and alert rail open over the floating map UI */
+  --z-tooltip-hover:28;     /* hover tooltips above floating UI */
+  --z-province:28;          /* #provincearea, the province view (its popovers stack inside it) */
+  --z-battlearea:40;        /* #battlearea + battle log */
+  --z-battle-hud:55;        /* battle HUD on top of canvas */
+  --z-army-dock:100;        /* #campaign-army-dock, the army dock at the bottom */
+  --z-popover:110;          /* attached popovers (build picker, etc.) */
+  --z-unit-stat-panel:120;  /* the unit stat sheet, on the dock */
+  --z-tooltip:200;          /* #tooltip — fixed, follows cursor */
+  --z-modal-backdrop:286;   /* generic modal backdrop */
+  --z-dialog:290;           /* player-action dialogs (.ii-modal--dialog): above the nav panels they open from, below the game's own interruptions */
+  --z-modal:300;            /* generic modal (endscreen, popups) */
+  --z-event-modal:360;      /* event/popup modal layer */
+  --z-omen:400;             /* omen wheel (was a 25000 outlier pre-cleanup) */
+  --z-toast:490;            /* high-priority overlays */
+  --z-overlay:500;          /* full-screen overlays */
+  --z-system:600;           /* the main menu, save / load, hotkeys: over everything the game shows (and the title screen) */
+  --z-confirm:650;          /* the in-game confirm, which those open */
+  --z-help:700;             /* the ? marks' bubble (help-marks.js): over whatever it explains, a dialog's too */
+  --z-loading:9999;         /* loading-screen guard */
+  --z-splash:10000;         /* the studio card at launch (splash.css), over the loading screen */
+
+  /* ── Modal shell (2026-08 rework) ──────────────────────────────────────────
+     One shell for every nav panel — see `.ii-modal` in components.css. The look
+     is the former Strategy modal's (translucent + blur), applied everywhere.
+     A single width and a REAL height: panels must not resize when their content
+     or active tab changes, so the body scrolls instead of the shell growing. */
+  --modal-w:min(1280px,96vw);
+  --modal-h:min(860px,88vh);
+  --modal-bg:rgba(14,7,0,0.78);
+  --modal-blur:14px;
+  --modal-border:rgba(139,105,20,0.45);
+  --modal-radius:8px;
+  --modal-shadow:0 12px 40px rgba(0,0,0,0.6);
+  /* Transparent on purpose: the campaign map stays bright and readable around an
+     open panel. This is what the Strategy modal always did (style.css kept it out
+     of the dimmed-overlay group), and it is the look all nav panels now share.
+     The CARD is translucent + blurred, so the map shows through *behind* it. */
+  --modal-backdrop:transparent;
+  --modal-pad:20px 22px;
+  --modal-inset-block:24px;   /* top/bottom breathing room, mobile especially */
+  --modal-inset-bottom:16px;  /* a nav panel's margin at its foot; its top follows the bars (components.css) */
+
+  /* ── Diplomacy (css/diplomacy.css): a row, a card, the lit one; the colours of a relation ── */
+  --dip-card-bg:rgba(20,12,4,0.55);
+  --dip-card-border:rgba(139,105,20,0.45);
+  --dip-lit:rgba(240,192,64,0.6);
+  --dip-war:#ff8a6a;          /* at war; why a verb is barred */
+  --dip-cold:#e0a060;         /* a cold war; what they want; your reputation */
+  --dip-pact:#8ad0a0;         /* a pact, trade, an alliance, your vassal */
+  --mis-claim:#7a1c0c;        /* Missions (css/missions.css): the ! on a mission to claim */
+  /* The general's page (css/generals.css): a path's colour (its name, its wires, its abilities, a modifier's mark;
+     the sea's paths take their land twin's), then the wheel: a wire not yet walked, a skill's well, dark and open */
+  --gen-warrior:#c0583c;
+  --gen-commander:#5a86c0;
+  --gen-tactician:#6aa860;
+  --gen-statesman:#c8a048;
+  --gen-wire:#4a3715;
+  --gen-dark:#171008;
+  --gen-well-open:#21160a;
+  --gen-locked:#86703f;                   /* a mark he has not earned */
+  --gen-lit:#fff3d0;                      /* what is chosen; a mark on its path's colour */
+  --gen-hairline:rgba(139,105,20,0.28);
+  --gen-well:rgba(0,0,0,0.4);             /* behind a glyph in the dock's slots */
+  --gen-pick-bg:rgba(240,192,64,0.1);     /* a skill to choose; a line pointed at */
+
+  /* ── Dialog: the same shell at decision size (2026-10 campaign UI rework, 8a) ──
+     Appoint, deploy, transfer, launch, reinforce, the End Turn check. The backdrop
+     stays transparent like every nav panel's: the 2026-08 rule that the map stays
+     bright around an open panel holds for a decision too. */
+  --cab-dock-h:192px;             /* the army dock's height with one row of cards (army-bar.css grows it); the chronicle ends above it */
+  --card-ink:#24160a;             /* a unit card's count, cut into its metal plate (army-bar.css) */
+  --card-ink-lit:rgba(255,240,210,0.35);   /* the cut's lower edge, catching the light */
+  --card-ink-iron:#d6d0c2;        /* a hired unit's count, on its blackened iron plate */
+  --card-ink-iron-shade:rgba(0,0,0,0.7);
+  --card-ink-low:#a01808;         /* a battle card's count at half its men or less, cut red into the plate (battle-rts.css) */
+  --card-marines:#88b8e0;         /* a ship card's marines band (army-bar.css) */
+  /* The city dock (slice 2): a building's category on its card's top edge (BUILDING_CATEGORY_COLOR) */
+  --cat-military:#c0463c;
+  --cat-economy:#d8a838;
+  --cat-civic:#5aa05a;
+  --cat-strategic:#4a78c0;
+  --cat-trade:#b8823a;
+  --cat-culture:#9a7030;          /* the colonia and public works */
+  --cd-card-bg:linear-gradient(180deg, rgba(60,40,12,0.5), rgba(16,9,2,0.9));
+  --cd-card-border:#4a3010;
+  --cd-star-off:#4a3410;          /* a fort level not yet built */
+  --cd-meter-bed:rgba(139,105,20,0.25);          /* a meter's bed under the dock card's rows (campaign docks v2) */
+  --cd-rail-well:rgba(0,0,0,0.3);                 /* the selected card's details on the tab row, recessed */
+  --cd-rail-well-shade:inset 0 1px 3px rgba(0,0,0,0.5);
+  --cd-rail-fact:rgba(0,0,0,0.35);                /* one fact there */
+  --frame-town-well:radial-gradient(circle at 50% 70%, #6a5a2a 0%, #3a3010 55%, var(--frame-well) 100%);   /* behind the town in its frame */
+  --frame-town-inset:inset 0 0 10px rgba(0, 0, 0, 0.55);   /* the frame's shade over a town on its patch of the map */
+  --hatch-unknown:repeating-linear-gradient(135deg, rgba(120,90,40,0.35) 0 4px, rgba(0,0,0,0.4) 4px 8px);   /* a force you haven't counted */
+  --dialog-w:min(640px,94vw);
+  --dialog-w-wide:min(1040px,94vw);
+  --dialog-w-narrow:min(480px,94vw);
+  --dialog-w-notice:min(540px,94vw);
+  --occ-w:880px;                  /* the conquest's four ways (settlement.css; the card caps itself at the window) */
+  /* a siege in the army's dock (siege.css) */
+  --sg-tile-fill:rgba(0,0,0,0.28);
+  --sg-well:rgba(0,0,0,0.4);
+  --sg-ready-ring:rgba(240,200,96,0.35);
+  --sg-pip-off:#3a2e1e;
+  --sg-pick-on:rgba(60,40,0,0.42);
+  --sg-pick-shadow:0 6px 18px rgba(0,0,0,0.6);
+  --sg-frame-shadow:rgba(0,0,0,0.55);
+  --sg-good:#c8e0a0;
+  --sg-good-edge:#6a8a3a;
+  --sg-loss:#f0b8a0;
+  --sg-loss-edge:#a04030;
+  --sg-food:#c8a050;
+  --occ-track:rgba(139,105,20,0.25);   /* a meter's empty track, as the region panel's */
+  --dialog-backdrop:transparent;
+  --dialog-pad:16px 18px 14px;
+  --btn-go-border:#cc8020;        /* the primary verb: End Turn's bronze */
+  --btn-go-bg:#4a2800;
+  --btn-go-bg-hover:#5e3400;
+  --btn-danger-border:#884428;    /* a verb that loses something: leave the campaign, delete a save */
+  --btn-danger-text:#dda090;
+  /* The system panels (main menu, save / load, hotkeys) pause the game, so they dim it. */
+  --system-backdrop:rgba(0,0,0,0.78);
+
+  /* ── Alert rail (8a): one chip per thing the turn still wants, under the topbar ── */
+  --alert-rail-top:68px;          /* the topbar's pills: top 10 + height 52 (--tb-h), and a gap of 6 */
+  --alert-chip-h:28px;
+  --alert-gap:6px;                /* between chips, between rows, and under the pill */
+  --alert-rows:1;                 /* rows in use; alert-rail.js sets body[data-alert-rows] */
+  --alert-spine:var(--accent-bronze);   /* the End Turn check's lines, by kind: to do … */
+  --alert-spine-answer:#c8502a;         /* … wants an answer … */
+  --alert-spine-reward:var(--accent-gold-bright);   /* … a reward to collect: gold, as its coin */
+
+  /* ── The coins: a glyph struck on a coin of what waits (topbar.css, alert-rail.css) ── */
+  --coin-act:radial-gradient(circle at 50% 35%, #b83a1e, #8e2414 72%);     /* needs you: red lacquer … */
+  --coin-ready:radial-gradient(circle at 50% 35%, #ffd060, #b8861c 72%);   /* something to take: gold */
+  --coin-good:radial-gradient(circle at 50% 35%, #7ec86a, #3f7a35 72%);    /* a good event */
+  --coin-todo:radial-gradient(circle at 50% 35%, #b08448, #5a3a14 72%);    /* a thing to do: bronze */
+  --coin-rim:rgba(255,230,160,0.55);
+  --coin-rim-act:var(--accent-gold);       /* … with a gilt rim */
+  --coin-drop:0 1px 2px rgba(0,0,0,0.6);
+  --coin-ink:#2a1404;                      /* the glyph on gold and green */
+  --coin-pale:#f0dcb0;                     /* … on bronze */
+
+  /* ── A tab or section that is chosen: the tab strips (.ii-tabs), the Main Menu's sections ── */
+  --tab-sel-border:rgba(240,192,64,0.8);
+  --tab-sel-bg:rgba(50,28,0,0.7);
+
+  /* ── Topbar (8c): two pills — the realm and its figures; the orders and End Turn ── */
+  --tb-h:52px;                    /* the pills' height (the rail hangs 6px under: --alert-rail-top) */
+  --tb-pill-bg:linear-gradient(180deg, rgba(36,21,4,0.95) 0%, rgba(17,9,1,0.93) 100%);
+  --tb-pill-border:rgba(139,105,20,0.72);
+  --tb-pill-top:rgba(206,156,64,0.85);       /* the lit top edge */
+  --tb-pill-shadow:inset 0 1px 0 rgba(255,214,140,0.10), 0 3px 12px rgba(0,0,0,0.45);
+
+  /* ── The map mode's key (map-modes.css) ── */
+  --map-key-ground:rgb(132,136,66);          /* a mid tone of the map's ground, under each swatch: the colour as the map paints it */
+  --tb-rule:rgba(170,120,40,0.6);            /* between groups, fading at both ends */
+  --tb-hover:rgba(139,105,20,0.15);
+  --tb-glyph:#d8ae56;             /* a glyph at full strength */
+  --tb-plate-bg:linear-gradient(180deg, rgba(60,35,8,0.95), rgba(28,15,2,0.95));   /* a glyph's bronze plate */
+  --tb-plate-border:rgba(150,105,40,0.75);
+  --tb-plate-shine:inset 0 1px 0 rgba(255,210,140,0.18);
+  --tb-end-bg:linear-gradient(180deg, #7a470c 0%, #4a2800 55%, #2e1802 100%);   /* End Turn, the one gilt plate */
+  --tb-end-text:#ffe9b8;
+  --tb-end-shadow:inset 0 1px 0 rgba(255,220,150,0.35), 0 2px 0 rgba(0,0,0,0.5), 0 0 14px rgba(240,192,64,0.18);
+  --tb-gold:#d8b060;              /* the treasury's figure */
+  --tb-gold-neg:#cc4422;          /* …below zero, and the third strain tier */
+  --tb-strain-1:#e0c040;          /* the strain chip's first two tiers */
+  --tb-strain-2:#e09040;
+  --tb-warn:#ffaa44;              /* a figure past its first threshold (unrest 30, war exhaustion 20) … */
+  --tb-danger:#ff5544;            /* … and past its second (unrest 60) */
+  --tb-meter-bg:rgba(0,0,0,0.5);
+  --tb-meter-ring:rgba(139,105,20,0.35);
+  --tb-strained-top:50px;         /* the topbar steps down under the treasury-strain banner */
+  --season-spring:#90c060;
+  --season-summer:#f0c060;
+  --season-autumn:#d4803a;
+  --season-winter:#88b8e0;
+  /* The topbar's hover tips (season, income). */
+  --tip-border:rgba(139,105,20,0.55);
+  --tip-rule:#4a3010;
+  --tip-shadow:0 6px 24px rgba(0,0,0,0.6);
+  --tip-label:#7a6040;
+  --tip-pos:#90b070;
+  --tip-neg:#e08060;
+
+  /* ── Orders on the map (slice 1, army-orders.css). The canvas side — the lit regions and
+     the chips' borders — uses the same colours (map-regions.js LIT, map-city-labels.js). ── */
+  --order-bg:rgba(8,4,0,0.95);
+  --order-march:#ffd25a;
+  --order-attack:#ec543a;
+  --order-attack-glow:rgba(236,84,58,0.45);
+  --order-land:#82d670;
+  --order-gated:#b0a69a;
+  --order-tug-you:linear-gradient(90deg, #a07020, #ffd25a);
+  --order-tug-them:linear-gradient(90deg, #8a3a22, #c05030);
+  /* resistance v2: its lasting part darker, its anger lined, over the tug's red */
+  --res-lasting-shade: rgba(30, 6, 2, 0.5);
+  --res-anger-lines: repeating-linear-gradient(135deg, rgba(30, 6, 2, 0.55) 0 2px, transparent 2px 5px);
+  --res-them: #c05030;              /* a mark of what a city resists (settlement.css): the tug's red… */
+  --res-lasting: #6a2414;           /* …its lasting part, the red under the lasting shade */
+  --odds-good:#9ae488;
+  --odds-even:#ffc070;
+  --odds-bad:#ff8a6a;
+  --btn-attack-bg:linear-gradient(180deg, #6a1e10, #3a0c04);
+  --btn-attack-border:#c0503a;
+  --btn-attack-text:#ffd8c8;
+  --btn-attack-glyph:#ffb090;
+
+  /* ── Augury (battle-graphics-v2 Phase 3.5) ─────────────────────────────────
+     The wheel spins over the battlefield: the field is painted first, dimmed under
+     a light scrim, and brightens as the augury lifts. */
+  --augury-scrim:rgba(6,3,0,0.5);
+  --augury-field-dim:brightness(0.6) saturate(0.75) blur(1.5px);
+  --augury-lift:0.9s ease;
+  --omen-good:#88dd88;            /* severity: favourable */
+  --omen-bad:#dd6688;             /* severity: ill-omened */
+  --omen-weird:var(--accent-bronze-soft);   /* severity: ambiguous */
+  --omen-good-rule:rgba(136,221,136,0.4);
+  --omen-bad-rule:rgba(221,102,136,0.4);
+  --omen-weird-rule:rgba(200,160,96,0.5);
+  --omen-parchment:#d8c08a;       /* icons on dark slices */
+  --omen-ink:#2a0e08;             /* icons on light slices */
+  --omen-wheel-dark:#6b1f1a;      /* land wheel: Roman red … */
+  --omen-wheel-light:#d8c08a;     /* … and cream */
+  --omen-hub-edge:#4a2c08;
+  --omen-btn-bg:rgba(40,20,0,0.92);
+  --omen-card-bg:rgba(14,7,0,0.94);         /* result card, laid over the wheel */
+  --omen-sky-ink:#1a0d04;                   /* the pixel outline of the result's title in the sky (F6) */
+  --omen-sky-cream:#fff1d6;                 /* … and its line */
+  --omen-card-border:rgba(160,112,32,0.45);
+  --omen-rule:rgba(160,112,32,0.35);        /* dashed dividers */
+  --omen-glow:rgba(240,192,64,0.35);
+  /* Engraved icons: cut into the slice — shadow up-left, catch-light down-right. */
+  --omen-engrave:drop-shadow(-1px -1px 0 rgba(0,0,0,0.5)) drop-shadow(1px 1px 0 rgba(255,236,190,0.28));
+  --omen-gilt-fill:rgba(240,192,64,0.12);
+  /* The sea wheel: verdigris and weathered bronze on a deep sea-blue disk, rope rim. */
+  --omen-sea-dark:#2f6e62;        /* verdigris slices … */
+  --omen-sea-light:#a8783a;       /* … and weathered bronze */
+  --omen-sea-ink:#1e1408;         /* icons on the bronze slices */
+  --omen-sea-deep:#0c2236;
+  --omen-sea-abyss:#050f1a;
+  --omen-sea-patina:#4f9a86;      /* verdigris highlight on bronze fittings */
+  --omen-rope:#c9a46a;
+  --omen-rope-shade:#7a5a30;
+
+  /* ── The cutscene card (cutscene.js, cutscene.css) ─────────────────────── */
+  --cs-card-bg:#120d07;
+  --cs-card-border:#b8913e;
+  --cs-card-edge:#3c2c14;          /* the dark line round the gilt border */
+  --cs-card-rule:#5a4422;          /* between the head, the picture and the words */
+  --cs-card-head-top:#2a1e10;
+  --cs-card-head-bottom:#1a120a;
+  --cs-card-title:#f0d28a;
+  --cs-card-latin:#b89c68;
+  --cs-card-words:#e6d6b2;
+  --cs-card-dim:rgba(4, 2, 0, 0.55);
+
+  /* ── Fonts ─────────────────────────────────────────────────────────────── */
+  --font-serif:Georgia, "Times New Roman", serif;
+  --font-mono:'Courier New', monospace;
+  --font-studio:'Manrope', system-ui, sans-serif;   /* the studio card's wordmark (splash.css) */
+  --font-inscription:'Cinzel', var(--font-serif);    /* Roman inscription capitals (base.css bundles Cinzel) */
+
+  /* ── Spacing scale (lightweight, opt-in) ───────────────────────────────── */
+  --space-xs:4px;
+  --space-sm:8px;
+  --space-md:12px;
+  --space-xl:28px;
+
+  /* ── Battle HUD (battle-hud.css, battle-graphics-v2 Phase 7) ──────────────
+     Framed panels floating over the full-window battle canvas. The touch build
+     lays out in a 1,800px virtual viewport and could scale the whole HUD by
+     --bhud-touch-zoom instead of restyling it; at 1.6 the battle and the camp
+     stood half again as large as the campaign UI around them, so it is 1 — the
+     UI Scale slider sizes both (the user, on the phone, 2026-10-28). */
+  --bhud-edge:10px;                       /* gap from the screen edge */
+  --bhud-col-w:228px;                     /* corner columns: chips + side cards */
+  --bhud-band:74px;                       /* strip under the armies' field that holds the dock */
+  --bhud-band-pad:6px;
+  --bhud-panel:rgba(14,8,2,0.84);
+  --bhud-panel-solid:rgba(20,12,4,0.94);  /* buttons, wells */
+  --bhud-frame:var(--accent-bronze-dark);
+  --bhud-frame-hi:rgba(240,192,64,0.16);  /* inner hairline */
+  --bhud-drop:0 3px 0 rgba(0,0,0,0.5);    /* hard pixel drop shadow */
+  --bhud-sheen:rgba(255,255,255,0.18);    /* top highlight on a bar fill */
+  --bhud-glow:rgba(240,192,64,0.4);
+  --bhud-pick-fill:rgba(240,192,64,0.08);  /* the reserve cohort an answer sends (battle-engine-v2 §18) */
+  --bhud-slot-fill:rgba(0,0,0,0.32);       /* a carried cohort's place, left (§19) */
+  --bhud-text-shadow:0 1px 0 rgba(0,0,0,0.9), 0 0 6px rgba(0,0,0,0.7);
+  --bhud-btn-on:rgba(80,50,0,0.95);
+  --bhud-danger:#cc3322;
+  --bhud-danger-text:#ff9977;
+  --bhud-danger-bg:rgba(150,36,16,0.92);
+  --bhud-mor-warn:#d8b830;
+  --bhud-mor-danger:#cc3a2a;
+  --bhud-touch-zoom:1;
+  --bhud-foot-shade:rgba(8,5,2,0.8);      /* Battle V3: the shade rising from the screen's foot under the dock */
+  /* Battle V3: each group's colour, by its number (its tab and bracket over the cards; battle-rts.css) */
+  --bhud-grp-1:#e0b840; --bhud-grp-2:#62b0ec; --bhud-grp-3:#9ed45a; --bhud-grp-4:#c08cf0; --bhud-grp-5:#f08870;
+  --bhud-grp-6:#48c8b8; --bhud-grp-7:#f07cc0; --bhud-grp-8:#ccd4dc; --bhud-grp-9:#f0a040;
+  /* Battle V3 in 3D: the box dragged to choose — a light frame edged in dark, as the 2D view's (battle-rts-command.js) */
+  --bhud-pick-edge:rgba(255,246,220,0.95);
+  --bhud-pick-fill:rgba(255,246,220,0.16);
+  --bhud-pick-shade:rgba(16,10,4,0.55);
+  /* The storm's HUD (siege-battle.css): its plates on the field's frame, its raised buttons, the battery's mark */
+  --sb-plate-hi:#2c1d0d;
+  --sb-plate-hover:#38260f;
+  --sb-plate-lo:#170e05;
+  --sb-well:#0c0703;
+  --sb-rivet:#a97f3c;
+  --sb-sheen:rgba(255,224,160,0.09);
+  --sb-held:#e0523a;
+  --sb-held-glow:rgba(224,82,58,0.45);
+  --sb-held-text:#ffb29a;
+  --sb-held-dark:rgba(90,16,6,0.9);
+  --sb-won-glow:rgba(240,192,64,0.35);
+  --sb-aim:#ff8a4c;
+  --sb-aim-glow:rgba(255,130,70,0.55);
+  --sb-aim-text:#ffd8bf;
+  --sb-fire:#ff8a2c;
+  --sb-stamp:rgba(10,6,2,0.82);
+  --sb-vignette:rgba(0,0,0,0.55);
+  --sb-btn-hi:#4c3314;
+  --sb-btn-lo:#2a1b09;
+  --sb-btn-edge:#120a03;
+  --sb-btn-sheen:rgba(255,224,160,0.22);
+  --sb-btn-shade:rgba(0,0,0,0.45);
+  --sb-gold-hi:#8a6420;
+  --sb-gold-lo:#4e3409;
+  --sb-red-hi:#8e2b18;
+  --sb-red-lo:#561408;
+  --sb-red-text:#ffd9c8;
+  --sb-go-a:#a2331b;
+  --sb-go-b:#70200f;
+  --sb-go-c:#541607;
+  --sb-go-edge:#2a0c03;
+  --sb-go-sheen:rgba(255,216,150,0.3);
+  --sb-go-text:#ffe9b8;
+  --sb-go-shade:rgba(0,0,0,0.55);
+  --cb-touch-zoom:1.25;                   /* battle-sandbox.css: the custom battle screen on touch */
+  /* The battle result card (battle-hud.css), land and naval */
+  --brc-scrim:radial-gradient(ellipse at center, rgba(0,0,0,0.72) 0%, rgba(0,0,0,0.38) 75%);
+  --brc-win:var(--accent-gold);
+  --brc-win-bg:linear-gradient(160deg, #3a2008 0%, #1a0e04 100%);
+  --brc-loss:var(--bhud-danger);
+  --brc-loss-bg:linear-gradient(160deg, #3a0808 0%, #1a0404 100%);
+  --brc-tier-text:#c8d8a8;                /* doctrine tier unlocks: olive-green */
+  --brc-tier-title:#d8e888;
+  --brc-tier-dim:#9aac70;
+  --brc-tier-faint:#7a8a58;
+  --brc-tier-edge:rgba(140,160,80,0.45);
+  --brc-tier-bg:linear-gradient(160deg, rgba(30,42,24,0.93) 0%, rgba(15,20,12,0.93) 100%);
+  --brc-tier-well:rgba(0,0,0,0.28);
+
+  /* ── Battle sandbox (battle-sandbox.css) ───────────────────────────────── */
+  --sbx-side-def:#88aacc;                 /* the result card's defender (attacker: gold) */
+  --sbx-well:rgba(0,0,0,0.3);             /* recessed controls inside a panel */
+  --sbx-hover:rgba(255,200,80,0.06);      /* a control under the pointer */
+  --sbx-wash:rgba(255,200,80,0.1);        /* a pressed toggle, the chosen tile */
+  --cb-tab-on:linear-gradient(180deg, var(--btn-go-bg-hover) 0%, var(--btn-go-bg) 100%);   /* the battle's kind, chosen */
+  --cb-tab-glow:0 -2px 16px rgba(240,192,64,0.35);
+
+  /* ── Shadows ───────────────────────────────────────────────────────────── */
+  --shadow-md:0 6px 18px rgba(0,0,0,0.75);
+  --shadow-lg:0 24px 72px rgba(0,0,0,0.85);
+}
+
+/* The touch zooms exist for a phone, which lays the touch build out in a 1,800px
+   virtual viewport and paints it at about half size. With a mouse (the touch
+   build previewed on a PC, ?touch=1) there is no virtual viewport: no zoom. */
+@media (pointer: fine) {
+  :root { --bhud-touch-zoom:1; --cb-touch-zoom:1; }
+}
+
+/* ── Window fit ─────────────────────────────────────────────────────────────
+   Chrome that floats over a full-window scene (the battle HUD, the camp's
+   plaques and cards) scales down with the window's height, so a short or
+   small window still shows the scene under it. 1 on a tall screen. */
+:root { --ui-fit: 1; }
+@media (max-height: 760px) { :root { --ui-fit: 0.9; } }
+@media (max-height: 660px) { :root { --ui-fit: 0.8; } }
+@media (max-height: 560px) { :root { --ui-fit: 0.7; } }
+@media (max-height: 470px) { :root { --ui-fit: 0.6; } }
+@media (max-height: 400px) { :root { --ui-fit: 0.52; } }
+
+/* ── The front door (front-door.css) ─────────────────────────────────────────
+   Its pixel art (the wordmark's eagle and stone) shows at a whole number of
+   device px per art px — round(2 × --ui-fit): 2, then 1 in a short window —
+   and the words cut in the stone scale with it, so they keep to its field. */
+:root {
+  --fd-k: 2;
+  --fd-ink: #050300;                         /* the loading screen's black */
+  --fd-shade: 5, 3, 0;                       /* the shades over the map (rgb, for rgba()) */
+  --fd-stroke: rgba(12, 6, 0, 0.92);         /* the outline round words over the map */
+  --fd-carve: #7c1a0c;                       /* the red in the cut letters */
+  --fd-carve-lit: rgba(255, 246, 226, 0.8);  /* a cut's lower edge, catching the light */
+  --fd-carve-dark: rgba(40, 20, 6, 0.85);    /* its upper edge, in shadow */
+}
+@media (max-height: 560px) { :root { --fd-k: 1; } }
+
+/* ── The studio card (splash.css; docs/features/Implemented/studio-splash.md) ────────────
+   The studio's own colours, not the game's: a cool ground, warm ink, and one
+   accent, the full stop, which splash.js sets per faction (--ss-accent). */
+:root {
+  --splash-ground: #16161a;
+  --splash-ink: #f4f3ef;
+  --splash-muted: #a3a29c;                   /* "studios", the Skip button */
+  --splash-rule: rgba(244, 243, 239, 0.16);  /* the march's ground line: the ink at 16 % */
+  --splash-accent: #e8542c;                  /* the full stop when no faction gives one */
+  /* over a scene (splash-scene.js): the ink on a bright sky, and the name's halo on either */
+  --splash-ink-dark: #16161a;
+  --splash-muted-dark: #2e3a2c;
+  --splash-muted-scene: #e6dfd2;             /* "studios" over a dark sky: the grey alone sank into it */
+  --splash-halo: drop-shadow(0 2px 10px rgba(20, 10, 30, 0.5));         /* a filter (splash.css) */
+  --splash-halo-light: drop-shadow(0 1px 10px rgba(255, 250, 235, 0.45));
+}
+
+/* ── The event card by kind (event-kinds.css) ────────────────────────────────
+   Each kind's colours: its band and plate, its lines, its lit and pale text. */
+:root {
+  --ek-realm-band: linear-gradient(180deg, #3d2608, #241402);
+  --ek-strip: #150d05;                       /* the strips under a plate */
+  --ek-bar-well: #0a0602;                    /* a level's bar, unfilled */
+  --ek-cream: #f2dfc0;                       /* the wall-paintings' cream line */
+  /* story: gold leaf on black */
+  --ek-story-gold: #c4962f; --ek-story-pale: #f3dc9a; --ek-story-ink: #2a1602; --ek-story-rim: #2a1804;
+  --ek-story-ground: #1a0f04; --ek-story-plate: #241505;
+  /* history: cut stone */
+  --ek-stone-mid: #a9a595; --ek-stone-pale: #ece7d8; --ek-stone-edge: #77735f; --ek-stone-ink: #3b3728; --ek-stone-ink-soft: #5f5a45; --ek-stone-seal: #c3bead;
+  --ek-stone-band: linear-gradient(180deg, #6d6a5c, #4c4a3f);
+  --ek-stone-plate: radial-gradient(60% 90% at 20% 30%, rgba(255, 255, 255, 0.28), transparent 70%), radial-gradient(50% 80% at 82% 75%, rgba(96, 90, 68, 0.22), transparent 70%), linear-gradient(180deg, #d6d1c0, #b9b39e);
+  --ek-stone-shade: inset 0 2px 0 rgba(255, 255, 255, 0.5), inset 0 -10px 18px rgba(60, 55, 35, 0.25);
+  --ek-stone-cut: 0 1px 0 rgba(255, 255, 255, 0.65), 0 -1px 1px rgba(0, 0, 0, 0.25);
+  /* crisis: the paintings' red; calm, its olive once relieved */
+  --ek-crisis-red: #8e2f20; --ek-crisis-lit: #b5503c; --ek-crisis-soft: #c98f78; --ek-crisis-line: #7c2a1c; --ek-crisis-plate: #32110b; --ek-crisis-now: #28100a; --ek-crisis-ground: #160a06;
+  --ek-calm-band: #5b6a30; --ek-calm-soft: #a8b47c; --ek-calm-plate: #1f2410; --ek-calm-ground: #101207;
+  /* council: purple */
+  --ek-council-mid: #b48ac8; --ek-council-pale: #ecd0f4; --ek-council-line: #6a3f80; --ek-council-line-lit: #7d5c8c; --ek-council-lit: #3a2046; --ek-council-strip: #180a1e;
+  --ek-council-band: linear-gradient(180deg, #6c3486, #431c56); --ek-council-plate: linear-gradient(180deg, #33163f, #1e0c26);
+  /* your subjects: green */
+  --ek-subject-mid: #7ab894; --ek-subject-pale: #c4f0d4; --ek-subject-line: #3a6a50; --ek-subject-strip: #08150e;
+  --ek-subject-band: linear-gradient(180deg, #2f6a4c, #17402c); --ek-subject-plate: linear-gradient(180deg, #143022, #0b1c13);
+  /* abroad: plain bronze between the two powers' own colours */
+  --ek-abroad-mid: #b89a60; --ek-abroad-pale: #f0dcae; --ek-abroad-line: #6b4f22; --ek-abroad-band: #33230d;
+  /* the army: iron */
+  --ek-iron-mid: #94a6b4; --ek-iron-pale: #dce8f0; --ek-iron-line: #5c6e7c;
+  --ek-iron-band: linear-gradient(180deg, #4e5f6c, #2a3640); --ek-iron-plate: linear-gradient(180deg, #34424d, #1a2229);
+}

@@ -1,0 +1,135 @@
+/* ─────────────────────────────────────────────────────────────────────────────
+   tutorial.css — the tutorial's coach card and highlight (tutorial-ui.js), and what Tutorial mode holds
+   back (docs/features/Implemented/tutorial.md §7; the mock-up's coach.css, docs/mockups/tutorial/).
+   ───────────────────────────────────────────────────────────────────────────── */
+
+/* ── Tutorial mode holds back what is off the step's path (tutorial.js): during "Build something", the
+   town's acts (fort, road, colony, public works, promotion), which spend its one action a turn ── */
+body.tut-lock-build #cab-tray-cards [data-ccard^="act:"],
+body.tut-lock-build #cab-tabs [data-cverb^="act:"] { pointer-events: none; opacity: 0.35; filter: grayscale(0.6); }
+
+/* ── The coach ─────────────────────────────────────────────────────────────── */
+.coach {
+  --coach-ease: cubic-bezier(0.45, 0.05, 0.2, 1);
+  --coach-gold: var(--accent-gold);
+  --coach-bright: var(--accent-gold-bright);
+  position: fixed; inset: 0; z-index: var(--z-toast); pointer-events: none;
+}
+.coach[hidden] { display: none; }
+/* a first-time card goes at once when the general's page opens (tutorial.js takes it down, and brings it back after) */
+#general-profile.ii-modal--open ~ .coach:not(.coach--lit) { visibility: hidden; }
+
+/* Four dim panels round the target, visual only: every click goes through. They and the ring
+   glide to each new target (0.38 s) and fade in and out (0.3 s). */
+.coach__dim, .coach__ring {
+  position: fixed; opacity: 0;
+  transition: left 0.38s var(--coach-ease), top 0.38s var(--coach-ease), width 0.38s var(--coach-ease), height 0.38s var(--coach-ease), opacity 0.3s ease;
+}
+.coach--snap .coach__dim, .coach--snap .coach__ring { transition: opacity 0.3s ease; }
+.coach--lit .coach__dim, .coach--lit .coach__ring { opacity: 1; }
+.coach__dim { background: color-mix(in srgb, var(--modal-bg) 75%, transparent); }
+
+/* The ring: drawn onto its target, flashes as it lands after a glide and when the step is done,
+   and breathes while it waits. */
+.coach__ring {
+  border: 2px solid var(--coach-gold); border-radius: 10px;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--coach-gold) 18%, transparent), 0 0 22px color-mix(in srgb, var(--coach-gold) 55%, transparent),
+    inset 0 0 12px color-mix(in srgb, var(--coach-gold) 25%, transparent);
+  animation: coach-pulse 1.8s ease-in-out infinite;
+}
+.coach__ring.is-draw   { animation: coach-draw 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), coach-pulse 1.8s ease-in-out 0.45s infinite; }
+.coach__ring.is-arrive { animation: coach-arrive 0.5s ease-out, coach-pulse 1.8s ease-in-out 0.5s infinite; }
+.coach__ring.is-done   { animation: coach-flash 0.7s ease-out both; }
+@keyframes coach-pulse {
+  50% { box-shadow: 0 0 0 7px color-mix(in srgb, var(--coach-gold) 10%, transparent), 0 0 30px color-mix(in srgb, var(--coach-gold) 75%, transparent),
+    inset 0 0 12px color-mix(in srgb, var(--coach-gold) 25%, transparent); }
+}
+@keyframes coach-draw { from { opacity: 0; transform: scale(1.35); } to { opacity: 1; transform: scale(1); } }
+@keyframes coach-arrive {
+  from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--coach-bright) 90%, transparent), 0 0 36px color-mix(in srgb, var(--coach-bright) 90%, transparent); }
+  to   { box-shadow: 0 0 0 14px color-mix(in srgb, var(--coach-bright) 0%, transparent), 0 0 22px color-mix(in srgb, var(--coach-gold) 55%, transparent); }
+}
+@keyframes coach-flash {
+  0%   { border-color: var(--coach-bright); box-shadow: 0 0 0 0 var(--coach-bright), 0 0 44px var(--coach-bright), inset 0 0 26px color-mix(in srgb, var(--coach-bright) 80%, transparent); }
+  100% { border-color: var(--coach-bright); box-shadow: 0 0 0 22px color-mix(in srgb, var(--coach-bright) 0%, transparent), 0 0 26px color-mix(in srgb, var(--coach-gold) 60%, transparent); }
+}
+
+/* The card: placed beside the target by tutorial-ui.js (its wrapper, not zoomed, is what moves). It
+   sinks away (0.17 s) and rises in beside the next target (0.34 s); a card with no target slides in. */
+.coach__pos { position: fixed; pointer-events: auto; }
+.coach__pos.is-out { opacity: 0; transform: translateY(8px); transition: opacity 0.17s ease, transform 0.17s ease; pointer-events: none; }
+.coach__pos.is-in { animation: coach-rise 0.34s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.coach__pos.is-in-side { animation: coach-slide 0.38s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes coach-rise { from { opacity: 0; transform: translateY(14px) scale(0.98); } to { opacity: 1; transform: none; } }
+@keyframes coach-slide { from { opacity: 0; transform: translateX(var(--coach-from, 28px)); } to { opacity: 1; transform: none; } }
+
+.coach__card {
+  --coach-z: calc(var(--ui-scale, 1) * var(--ui-fit, 1));
+  zoom: var(--coach-z);
+  position: relative; box-sizing: border-box; width: min(452px, calc(96vw / var(--coach-z)));
+  display: grid; grid-template-columns: 80px minmax(0, 1fr); column-gap: 16px;
+  padding: 16px 18px 14px 16px;
+  background: linear-gradient(var(--modal-bg), var(--modal-bg)), var(--panel-bg-deep);   /* the dialog's tone, but solid: it often sits on the bright map */
+  border: 1px solid var(--modal-border); border-top: 3px solid var(--dlg-accent, var(--accent-gold-border));
+  border-radius: var(--modal-radius); box-shadow: var(--modal-shadow);
+  color: var(--text-muted);
+}
+.coach__card--small { width: min(380px, calc(96vw / var(--coach-z))); grid-template-columns: 60px minmax(0, 1fr); column-gap: 13px; padding: 12px 14px 11px 12px; }
+
+/* The advisor: an older man of your people, drawn like the generals, in the dock's bronze circle. */
+.coach__bust {
+  width: 80px; height: 80px; border-radius: 50%; overflow: hidden; box-sizing: border-box;
+  background: var(--frame-well); border: 3px solid var(--frame-bronze);
+  box-shadow: 0 0 0 1px var(--panel-bg-deep), var(--shadow-md);
+}
+.coach__card--small .coach__bust { width: 60px; height: 60px; border-width: 2px; }
+.coach__bust img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 20%; image-rendering: pixelated; }
+
+.coach__eyebrow { font-size: 10px; letter-spacing: 2.5px; text-transform: uppercase; color: var(--text-faint); margin: 2px 0 4px; }
+.coach__eyebrow b { color: var(--dlg-accent, var(--accent-gold-amber)); font-weight: normal; }
+.coach__title { font-size: 19px; font-weight: bold; line-height: 1.2; color: var(--accent-gold-soft); letter-spacing: 0.4px; }
+.coach__card--small .coach__title { font-size: 16px; }
+.coach__text { margin: 6px 0 0; font-size: 14px; line-height: 1.55; color: var(--text-cream); }
+.coach__card--small .coach__text { font-size: 13px; }
+.coach__text em { font-style: normal; color: var(--accent-gold-warm); }
+
+.coach__foot { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--rule-faint); }
+.coach__step { font-size: 11px; letter-spacing: 1.5px; color: var(--text-faint); }
+.coach__dots { display: flex; gap: 4px; }
+.coach__dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--rule-faint); }
+.coach__dots i.on { background: var(--accent-gold-amber); }
+.coach__dots i.is-new { animation: coach-dot 0.5s cubic-bezier(0.2, 1.6, 0.4, 1) 0.15s both; }
+@keyframes coach-dot { from { transform: scale(0.2); background: var(--rule-faint); } 60% { transform: scale(1.7); background: var(--accent-gold-bright); } to { transform: scale(1); } }
+.coach__foot .coach__gap { flex: 1; }
+.coach__skip { background: none; border: 0; padding: 4px 2px; font: inherit; font-size: 12px; color: var(--text-faint); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.coach__skip:hover { color: var(--text-muted); }
+/* A first-time card's way to its How to Play topic */
+.coach__more { background: none; border: 0; padding: 4px 2px; font: inherit; font-size: 12px; color: var(--accent-gold-amber); cursor: pointer; }
+.coach__more:hover { color: var(--accent-gold-bright); }
+.coach__wait { font-size: 12px; font-style: italic; color: var(--text-warm); }
+.coach__done { font-size: 13px; letter-spacing: 1px; color: var(--accent-gold-bright); animation: coach-stamp 0.42s cubic-bezier(0.2, 1.6, 0.4, 1) both; }
+@keyframes coach-stamp { from { opacity: 0; transform: scale(1.9); } to { opacity: 1; transform: scale(1); } }
+.coach__new {
+  display: inline-block; margin-right: 6px; padding: 1px 6px; border-radius: 3px; font-size: 9px; letter-spacing: 1.5px;
+  background: var(--accent-gold-border); color: var(--accent-gold-bright);
+}
+
+/* The pointer: a small diamond on the card's edge that faces the target (--tip-at: along that edge). */
+.coach__tip {
+  position: absolute; width: 14px; height: 14px; background: var(--panel-bg-deep);
+  border: 1px solid var(--modal-border); transform: rotate(45deg);
+}
+.coach__tip[hidden] { display: none; }
+.coach__tip[data-side="up"]    { top: -8px;    left: var(--tip-at); border-right: 0; border-bottom: 0; }
+.coach__tip[data-side="down"]  { bottom: -8px; left: var(--tip-at); border-left: 0; border-top: 0; }
+.coach__tip[data-side="left"]  { left: -8px;   top: var(--tip-at);  border-right: 0; border-top: 0; }
+.coach__tip[data-side="right"] { right: -8px;  top: var(--tip-at);  border-left: 0; border-bottom: 0; }
+
+/* The tutorial holds the battle while it speaks of the field's marks (tutorial.js hold): a player's own
+   Pause hides them (battle-hud.css), the tutorial's keeps them in view. */
+#battlearea.battle-paused.is-coached .bmo { opacity: 1; visibility: visible; }
+
+@media (prefers-reduced-motion: reduce) {
+  .coach__dim, .coach__ring { transition: opacity 0.2s ease; }
+  .coach__ring, .coach__pos.is-in, .coach__pos.is-in-side, .coach__done, .coach__dots i.is-new { animation: none; }
+}

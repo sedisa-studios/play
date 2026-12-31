@@ -1,0 +1,469 @@
+/* ── The front door (front-door.js; docs/features/Implemented/title-faction-v2.md) ────────────────────────
+   The loading screen, the title, the faction stage and the dive's words, over the campaign map:
+   the stage sits inside #maparea, so the living map counts it as see-through (map-fx.js). The
+   wordmark is the same markup on the loading screen and the title (front-door.js clones it). */
+
+/* ── The HUD waits for the dive ─────────────────────────────────────────────────────────────── */
+#game.is-in { opacity: 1; }
+body.fd-hud-off #game .fd-hud, body.fd-hud-off .fd-hud { visibility: hidden; opacity: 0; pointer-events: none; }
+body.fd-hud-off #game .fd-hud.is-ahead, body.fd-hud-off .fd-hud.is-ahead { visibility: visible; opacity: 0.001; }    /* (drawn once before it comes in: front-door.js settleIn) */
+body.fd-hud-in #game .fd-hud, body.fd-hud-in .fd-hud { transition: opacity 1s ease 0.1s; }
+
+/* ── The loading screen: the opening on the black (front-door.js), after the studio card ─────── */
+#loading-screen {
+  position: fixed; inset: 0; z-index: var(--z-loading);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+  pointer-events: all;
+}
+/* The black is a layer of its own, faded by its opacity: the compositor's alone, nothing painted
+   again. A fade of the screen's background colour was painted anew every frame, and on the phone
+   some frames went out without it, the map flashing through (2026-11-04). */
+#loading-screen::before {
+  content: ''; position: absolute; inset: 0; z-index: -1;
+  background: var(--fd-ink);
+  transition: opacity 2.6s ease;   /* lift(): the black clears as the wordmark rises */
+}
+/* From the wordmark's moment the black lets a thousandth through, unseen: wholly opaque, nothing under it was drawn,
+   and the rise's first frames drew it all at once (an 80 ms stall on a desktop's GPU as the wordmark set off) */
+#loading-screen.is-titled::before { opacity: 0.999; }
+/* Lifted, only the black fades: the wordmark rises over it to its place in the title (lift()) */
+#loading-screen.is-lifted { pointer-events: none; }
+#loading-screen.is-lifted::before { opacity: 0; }
+/* …on the faction stage (liftToSelect): the wordmark goes with the black */
+#loading-screen.is-straight::before { transition: opacity 1.6s cubic-bezier(.45,0,.35,1); }
+/* "SedIsa Studios presents", then the wordmark alone, in the same place: each fades in (and the
+   credit out) as front-door.js steps the classes on */
+.fd-open { display: grid; place-items: center; }
+.fd-open > * { grid-area: 1 / 1; opacity: 0; transition: opacity 0.8s ease; }
+/* the rise into the title: a soft start, a long settle (lift(): RISE_MS) */
+.fd-open > .fd-plate { transition: opacity 0.8s ease, transform 2.5s cubic-bezier(.5,0,.25,1); will-change: transform; }
+#loading-screen.is-presenting .fd-presents { opacity: 1; }
+#loading-screen.is-presented .fd-presents { opacity: 0; }
+#loading-screen.is-titled .fd-plate { opacity: 1; }
+/* Cinzel draws the lower case as small capitals, so "SedIsa" keeps its casing */
+.fd-presents__by {
+  font: 700 calc(17px * var(--fd-k))/1 'Cinzel', var(--font-serif); letter-spacing: 0.14em; text-indent: 0.14em;
+  color: var(--text-cream);
+}
+.fd-presents__verb {
+  margin-top: calc(9px * var(--fd-k));
+  font: italic calc(10px * var(--fd-k))/1.2 var(--font-serif); letter-spacing: 0.2em; text-indent: 0.2em;
+  color: var(--text-parchment);
+}
+/* The veil: the loading screen between the front door and the custom battle. Leaving the title
+   (front-door.js leaveFor) the wordmark comes down from its place as the black comes in, lift()
+   played back quicker; battle-sandbox.html opens on it and it fades once the field is painted,
+   and comes back over the page on ‹ Title (battle-sandbox-ui.js). */
+#loading-screen.fd-veil { transition: opacity 0.6s ease; }
+#loading-screen.fd-veil::before { transition: opacity 1.2s ease; }
+#loading-screen.fd-veil .fd-plate { transition: transform 1.2s cubic-bezier(.5,0,.25,1); }
+#loading-screen.fd-veil.is-placing .fd-plate { transition: none; }
+/* down: no longer its own layer, so it is drawn crisp where it stands, as the next page draws it */
+#loading-screen.fd-veil.is-down .fd-plate { will-change: auto; }
+#loading-screen.fd-veil.is-off { opacity: 0; visibility: hidden; transition: opacity 0.6s ease, visibility 0s linear 0.6s; }
+#loading-screen.is-off #loading-bar { animation-play-state: paused; }
+/* Back from the custom battle (html.fd-return, from ?title=1 in the entry point's head): the
+   wordmark from the first paint, no opening */
+html.fd-return #loading-screen .fd-plate { opacity: 1; }
+html #loading-screen.is-straight .fd-plate { opacity: 0; transition: opacity 0.5s ease; }
+/* The bar and phrase under the wordmark only between the pages, never at launch (the studio card
+   and the opening have it): in after the wordmark has come down, gone as the black lifts */
+.fd-loading { display: none; margin-top: calc(18px * var(--ui-fit)); transition: opacity 0.5s ease 0.8s; }
+html.fd-return .fd-loading, .fd-veil .fd-loading { display: flex; flex-direction: column; align-items: center; }
+#loading-screen.is-lifted .fd-loading { opacity: 0; transition-delay: 0s; }
+/* The launch's cue (front-door.js cueIn; docs/features/loading-and-transitions.md T3): past the wordmark's moment, while
+   the world isn't ready, the bar under it fills with the share made (--fd-done, set on the loading screen), its phrase
+   what is being made; it runs full (is-cue-full), fades (is-cued-out), and after a beat the rise. At launch (fd-cue) it stands just under the
+   wordmark's edge (--fd-cue-top), out of the flow, so the wordmark never moves for it; back from the custom battle the
+   bar is up already, in the flow. */
+#loading-screen.fd-cue .fd-loading {
+  display: flex; flex-direction: column; align-items: center; position: absolute; left: 0; right: 0; top: var(--fd-cue-top, 60%);
+  opacity: 0; transition: opacity 0.5s ease;
+}
+#loading-screen.fd-cue.is-waiting .fd-loading { opacity: 1; }
+#loading-screen.fd-cue.is-waiting.is-cued-out .fd-loading { opacity: 0; }
+/* (made behind a battle and resting: a page not shown stops its fades, so the bar had come back for its last half second) */
+#loading-screen.is-rested .fd-loading { display: none; }
+#loading-screen.is-waiting #loading-bar {
+  width: 100%; animation: none; transform-origin: 0 50%; transform: scaleX(var(--fd-done, 0)); transition: transform 0.25s linear;
+  background: linear-gradient(90deg, var(--accent-gold-amber), var(--accent-gold-warm));
+}
+#loading-screen.is-cue-full #loading-bar { transition-duration: 0.45s; transition-timing-function: ease-out; }   /* runs full (cueOut: CUE_FILL_MS) */
+/* The loading bar and phrase: also campaign-sandbox.html's loading screen */
+#loading-bar-wrap, .loading-bar-wrap {
+  width: calc(300px * var(--ui-fit)); height: 2px; margin: 0 0 calc(10px * var(--ui-fit));
+  background: rgba(139,105,20,0.18); border-radius: 1px; overflow: hidden;
+}
+#loading-bar, .loading-bar {
+  height: 100%; width: 38%;
+  background: linear-gradient(90deg, transparent, var(--accent-gold-amber), var(--accent-gold-warm), var(--accent-gold-amber), transparent);
+  animation: fdLoadShimmer 1.6s ease-in-out infinite;
+}
+@keyframes fdLoadShimmer { 0% { transform: translateX(-260%); } 100% { transform: translateX(700%); } }
+#loading-phrase, .loading-phrase {
+  font: italic calc(13px * var(--ui-fit))/1.2 var(--font-serif);
+  letter-spacing: 0.14em; color: var(--accent-gold-amber); text-shadow: 0 2px 0 rgba(0,0,0,0.7);
+}
+
+/* ── Another world, out of focus and back (front-door-cover.js: a save's, a new campaign's) ─────
+   Two small soft pictures of the map over the screen, the old and the new. All of it by opacity and
+   transform, the compositor's: it moves on while the page is busy with the world. */
+.fd-cover { position: fixed; inset: 0; z-index: var(--z-loading); overflow: hidden; color: var(--fd-ink); }
+.fd-cover[hidden] { display: none; }
+.fd-cover.is-lifting { pointer-events: none; }
+.fd-cover__map { position: absolute; inset: 0; opacity: 0; will-change: opacity; }
+.fd-cover.is-near .fd-cover__map { opacity: 0.001; }    /* (its picture made by the graphics card before it is seen: front-door-cover.js) */
+.fd-cover.is-on .fd-cover__map { opacity: 1; transition: opacity 0.5s cubic-bezier(.4,0,.4,1); }
+.fd-cover.is-lifting .fd-cover__map { opacity: 0; transition: opacity 1.2s cubic-bezier(.4,0,.35,1); }
+/* (no background on them: a solid one told the browser nothing under it needs drawing, and the fades ran over black) */
+.fd-cover__still { position: absolute; }
+.fd-cover.is-on .fd-cover__still { animation: fdCoverDrift 8s linear both; will-change: transform; }
+@keyframes fdCoverDrift { to { transform: scale(1.16); } }
+.fd-cover .fd-cover__still--now { opacity: 0; animation: none; will-change: opacity; }
+.fd-cover.is-near .fd-cover__still--now { opacity: 0.001; }
+.fd-cover.is-turned .fd-cover__still--now { opacity: 1; transition: opacity 0.5s ease; }
+/* the wordmark and its bar: in with the picture; from the title, the wordmark is there and comes down to the middle */
+.fd-cover__mark { position: absolute; inset: 0; display: grid; place-content: center; opacity: 0; will-change: opacity; }
+.fd-cover.is-from-title .fd-cover__mark { opacity: 1; }
+.fd-cover.is-on .fd-cover__mark { opacity: 1; transition: opacity 0.4s ease; }
+.fd-cover .fd-plate { will-change: transform; }
+.fd-cover.is-on .fd-plate { transition: transform 0.75s cubic-bezier(.4,0,.2,1); }
+.fd-cover .fd-loading { display: flex; flex-direction: column; align-items: center; opacity: 0; transition: none; }
+.fd-cover.is-on .fd-loading { opacity: 1; transition: opacity 0.4s ease 0.15s; }
+.fd-cover.is-turned .fd-cover__mark { opacity: 0; transition: opacity 0.4s ease; }
+@media (prefers-reduced-motion: reduce) { .fd-cover.is-on .fd-cover__still { animation: none; } }
+/* the flat map alone, under the pins and the panels; the hand off it meanwhile (front-door-cover.js soften) */
+.fd-soft { position: absolute; inset: 0; z-index: 4; overflow: hidden; opacity: 0; will-change: opacity; color: var(--fd-ink); }
+.fd-soft[hidden] { display: none; }
+.fd-soft.is-on { opacity: 1; transition: opacity 0.26s ease; }
+.fd-soft.is-lifting { opacity: 0; pointer-events: none; transition: opacity 0.8s cubic-bezier(.4,0,.35,1); }
+.fd-soft__still { position: absolute; inset: 0; width: 100%; height: 100%; }
+.fd-soft__still--now { opacity: 0; will-change: opacity; }
+.fd-soft.is-turned .fd-soft__still--now { opacity: 1; transition: opacity 0.3s ease; }
+/* what comes in with it, a beat behind the map (front-door.js arrive) */
+#fd-root.is-arriving .fd-fade { transition-duration: 0.9s; transition-timing-function: cubic-bezier(.2,.6,.3,1); }
+
+/* ── The wordmark: the eagle perched on the stone, the words cut in it, the subtitle under ─────
+   The eagle (46 × 40 art px) and the stone (385 × 64, its body 331 × 58 at 27, 3) are baked
+   pixel art (scripts/table-art/bake.js → img/title/), shown at --fd-k device px per art px. */
+.fd-plate { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.fd-plate__eagle {
+  display: block; position: relative; z-index: 1; image-rendering: pixelated;
+  width: calc(46px * var(--fd-k)); height: calc(40px * var(--fd-k));
+  margin-bottom: calc(-4px * var(--fd-k));   /* its bolt rests on the stone's top edge */
+}
+.fd-tab {
+  position: relative; box-sizing: border-box;
+  width: calc(331px * var(--fd-k)); height: calc(58px * var(--fd-k));
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+}
+.fd-tab__stone {
+  position: absolute; left: calc(-27px * var(--fd-k)); top: calc(-3px * var(--fd-k));
+  width: calc(385px * var(--fd-k)); height: calc(64px * var(--fd-k)); image-rendering: pixelated;
+}
+.fd-tab__title, .fd-tab__line {
+  position: relative; margin: 0; color: var(--fd-carve);
+  text-shadow: 0 -1px 0 var(--fd-carve-dark), 0 1px 0 var(--fd-carve-lit);
+}
+/* letter-spaced words trail a space after their last letter: indent by as much, so they centre */
+.fd-tab__title {
+  font: 700 calc(21px * var(--fd-k))/1 'Cinzel', var(--font-serif); letter-spacing: 0.08em; text-indent: 0.08em; text-transform: uppercase;
+}
+.fd-tab__line {
+  margin-top: calc(4px * var(--fd-k));
+  font: 700 calc(6px * var(--fd-k))/1 'Cinzel', var(--font-serif); letter-spacing: 0.32em; text-indent: 0.32em; text-transform: uppercase;
+}
+.fd-plate__sub {
+  margin-top: calc(11px * var(--fd-k));
+  font: calc(13px * var(--ui-fit))/1.2 var(--font-serif); letter-spacing: 0.4em; text-indent: 0.4em; text-transform: uppercase;
+  color: var(--text-title); -webkit-text-stroke: 4px var(--fd-stroke); paint-order: stroke fill;
+}
+
+/* ── The stage (inside #maparea) ─────────────────────────────────────────────────────────────── */
+#fd-catch { position: absolute; inset: 0; z-index: 4; touch-action: none; }
+#fd-catch.is-over { cursor: pointer; }
+#fd-catch.is-dragging { cursor: grabbing; }
+#fd-root { position: absolute; inset: 0; z-index: 5; pointer-events: none; overflow: hidden; color: var(--text-cream); }
+#fd-root .fd-live { pointer-events: auto; }
+.fd-dissolve {
+  position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none;
+  transition: opacity var(--fd-dissolve, 900ms) ease;
+}
+.fd-dissolve.is-gone { opacity: 0; }
+.fd-shade { position: absolute; inset: 0; pointer-events: none; transition: opacity 0.9s ease; }
+.fd-shade--title {
+  background:
+    linear-gradient(180deg, rgba(var(--fd-shade),0.92) 0, rgba(var(--fd-shade),0.7) 22%, rgba(var(--fd-shade),0.25) 36%, rgba(var(--fd-shade),0) 46%),
+    linear-gradient(0deg, rgba(var(--fd-shade),0.85) 0, rgba(var(--fd-shade),0.35) 16%, rgba(var(--fd-shade),0) 30%);
+}
+.fd-shade--select {
+  background:
+    linear-gradient(90deg, rgba(var(--fd-shade),0.5) 0, rgba(var(--fd-shade),0) calc(280px * var(--ui-fit))),
+    linear-gradient(270deg, rgba(var(--fd-shade),0.55) 0, rgba(var(--fd-shade),0) calc(640px * var(--ui-fit)));
+}
+.fd-shade.is-off { opacity: 0; }
+
+/* Everything that comes and goes slides a little as it fades. */
+.fd-fade { transition: opacity 0.55s ease, transform 0.55s ease; }
+.fd-fade.is-off, #fd-root .fd-live.is-off { opacity: 0; pointer-events: none; }
+.fd-fade--left.is-off { transform: translateX(-24px); }
+.fd-fade--right.is-off { transform: translateX(24px); }
+@keyframes fdIn { from { opacity: 0; transform: translateY(10px); } }
+body.fd-intro .fd-menu, body.fd-intro .fd-foot, body.fd-intro .fd-card { animation: fdIn 0.8s ease 2.3s both; }   /* as the wordmark lands (lift()) */
+
+/* The title's wordmark, centred at the top; it rises there from the loading screen. */
+.fd-mark { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; padding-top: calc(5vh + 4px); pointer-events: none; box-sizing: border-box; }
+.fd-mark.is-landing { transition: none; }   /* takes over from the risen wordmark at once (lift()) */
+
+/* ── Shared chrome: the topbar's pill ────────────────────────────────────────────────────────── */
+.fd-panel {
+  background: var(--tb-pill-bg);
+  border: 1px solid var(--tb-pill-border); border-top-color: var(--tb-pill-top);
+  border-radius: 10px;
+  box-shadow: var(--tb-pill-shadow), var(--bhud-drop);
+}
+.fd-eyebrow {
+  display: inline-flex; align-items: center;
+  font: bold 11px/1 var(--font-serif); letter-spacing: 2px; text-transform: uppercase;
+  color: var(--accent-gold-soft); opacity: 0.85;
+}
+/* The faction's medallion (II.heraldry): pixel art with its own rim, at 32 or 64 only. */
+.fd-medal { display: block; flex: none; width: 32px; height: 32px; filter: drop-shadow(var(--bhud-drop)); }
+.fd-medal img { display: block; width: 100%; height: 100%; }
+
+/* ── The title's menu: one bar along the bottom ──────────────────────────────────────────────── */
+.fd-menu-dock {
+  position: absolute; left: 50%; bottom: calc(28px * var(--ui-fit)); transform: translateX(-50%);
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+  transition: opacity 0.55s ease, transform 0.55s ease;
+}
+.fd-menu-dock.is-off { transform: translate(-50%, 18px); }
+.fd-menu { display: flex; align-items: stretch; gap: 4px; padding: 10px; box-sizing: border-box; zoom: var(--ui-fit); }
+.fd-item {
+  display: flex; align-items: center; gap: 12px; height: 40px; padding: 0 16px;
+  box-sizing: border-box; background: transparent; border: 1px solid transparent; border-radius: 6px;
+  color: var(--accent-gold-soft); font: 600 14px/1 'Cinzel', var(--font-serif);
+  letter-spacing: 0.12em; text-transform: uppercase; text-align: left; cursor: pointer;
+  text-shadow: 0 2px 0 rgba(0,0,0,0.55); white-space: nowrap;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+.fd-item:hover, .fd-item:focus-visible { background: rgba(255,200,80,0.07); border-color: var(--rule-faint); color: var(--text-title); outline: none; }
+.fd-item .roman-ico { flex: none; opacity: 0.9; }
+.fd-item--go { border-color: var(--btn-go-border); background: var(--btn-go-bg); color: var(--accent-gold-bright); }
+.fd-item--go:hover, .fd-item--go:focus-visible { background: var(--btn-go-bg-hover); border-color: var(--btn-go-border); }
+.fd-menu__sep { width: 1px; margin: 6px 3px; background: var(--rule-faint); }
+
+/* Continue: the save — its medallion, its faction, how far it got — at the bar's height. */
+.fd-cont { padding: 0 14px 0 5px; gap: 10px; }
+.fd-cont__txt { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.fd-cont__go { font: 700 14px/1 'Cinzel', var(--font-serif); letter-spacing: 0.12em; }
+.fd-cont__meta { font: 10.5px/1.1 var(--font-serif); letter-spacing: 0.03em; text-transform: none; color: var(--text-muted); text-shadow: none; overflow: hidden; text-overflow: ellipsis; }
+
+/* The demo's card at the title's right (front-door.js demoCard): the latest devlog, the road to release, where to follow */
+.fd-card {
+  position: absolute; right: 28px; top: 0; bottom: 0; margin: auto 0; height: fit-content; width: 316px; translate: 0 4%;
+  box-sizing: border-box; overflow: hidden; zoom: var(--ui-fit); font: 13px/1.35 var(--font-serif);
+}
+.fd-card button { font: inherit; color: inherit; border: 0; cursor: pointer; }
+.fd-card__news { display: block; width: 100%; padding: 0 0 11px; text-align: left; background: none; }
+.fd-card button.fd-card__news { border-bottom: 1px solid var(--accent-gold-border); }
+.fd-card__pic { display: block; width: 100%; height: 136px; object-fit: cover; margin-bottom: 10px; border-bottom: 2px solid var(--frame-bronze); }
+.fd-card__k { display: block; padding: 0 14px 6px; font: bold 10px/1 var(--font-serif); letter-spacing: 0.18em; text-transform: uppercase; color: var(--text-muted); }
+.fd-card__t { display: block; padding: 0 14px; font: 700 14.5px/1.2 'Cinzel', var(--font-serif); color: var(--text-title); }
+.fd-card__news:hover .fd-card__t, .fd-card__news:focus-visible .fd-card__t { color: var(--accent-gold-bright); }
+.fd-card__head { padding: 13px 14px 0; font: 700 12.5px/1 'Cinzel', var(--font-serif); letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent-gold-soft); }
+.fd-card__road { list-style: none; margin: 0; padding: 12px 14px 6px; }
+.fd-card__road li { position: relative; display: grid; grid-template-columns: 18px 1fr auto; gap: 0 9px; align-items: baseline; padding-bottom: 11px; }
+.fd-card__road li:not(:last-child)::before { content: ''; position: absolute; left: 8px; top: 12px; bottom: -5px; width: 2px; background: var(--accent-gold-border); }
+.fd-card__road i { position: relative; align-self: start; box-sizing: border-box; width: 12px; height: 12px; margin: 2px 0 0 3px; border: 2px solid var(--accent-gold-border); background: var(--fd-ink); rotate: 45deg; }
+.fd-card__road b { font: 700 13.5px/1.2 'Cinzel', var(--font-serif); color: var(--text-muted); }
+.fd-card__road span { font-size: 11.5px; color: var(--text-muted); }
+.fd-card__road small { grid-column: 2 / -1; margin-top: 2px; font-size: 12px; color: var(--text-muted); }
+.fd-card__road .is-done b, .fd-card__road .is-next b { color: var(--text-title); }
+.fd-card__road .is-done i { background: var(--accent-gold); border-color: var(--accent-gold); }
+.fd-card__road .is-done:not(:last-child)::before { background: var(--accent-gold); }
+.fd-card__road .is-next i { background: var(--fd-carve); border-color: var(--accent-gold); }
+.fd-card__foot { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--accent-gold-border); }
+.fd-card .fd-card__btn {
+  display: flex; align-items: center; justify-content: center; gap: 9px; height: 42px; padding: 0; background: var(--btn-go-bg);
+  font: 700 12.5px/1 'Cinzel', var(--font-serif); letter-spacing: 0.06em; color: var(--accent-gold-bright);
+}
+.fd-card .fd-card__btn:hover, .fd-card .fd-card__btn:focus-visible { background: var(--btn-go-bg-hover); outline: none; }
+.fd-card .fd-card__btn + .fd-card__btn { border-left: 1px solid var(--accent-gold-border); }
+.fd-card__yt { position: relative; flex: none; width: 20px; height: 14px; background: var(--fd-carve); }
+.fd-card__yt::after { content: ''; position: absolute; left: 7px; top: 3px; border: 4px solid transparent; border-left: 7px solid var(--text-title); border-right: 0; }
+/* a low window (itch.io's own 1280 × 720): over the menu, clear of the wordmark, its picture left out */
+@media (max-height: 780px) { .fd-card { top: auto; bottom: 138px; translate: none; } .fd-card__pic { display: none; } .fd-card__news { padding-top: 13px; } }
+/* the phone: a finger's size, so without the picture */
+body.is-touch-build .fd-card { top: auto; bottom: 108px; translate: none; zoom: 1.35; }
+body.is-touch-build .fd-card__pic { display: none; }
+body.is-touch-build .fd-card__news { padding-top: 13px; }
+
+.fd-foot {
+  display: flex; align-items: center; justify-content: center; gap: 2px; padding: 0 4px;
+  font: 11px/1 var(--font-serif); letter-spacing: 0.12em; text-transform: uppercase; zoom: var(--ui-fit);
+}
+.fd-foot button { background: none; border: 0; padding: 5px 6px; color: var(--text-parchment); font: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer; text-shadow: 0 1px 0 #000, 0 0 6px #000; }
+.fd-foot button:hover { color: var(--accent-gold-soft); }
+.fd-foot__ver { margin-left: 8px; color: var(--text-parchment); opacity: 0.7; text-shadow: 0 1px 0 #000; }
+
+/* ── The faction stage: the capitals pinned ──────────────────────────────────────────────────── */
+/* Its own stack: the picked pin's raise (z-index) stays among the pins, under the roster and the sheet. */
+.fd-pins { position: absolute; inset: 0; isolation: isolate; pointer-events: none; transition: opacity 0.5s ease; }
+.fd-pins.is-off { opacity: 0; }
+.fd-pins.is-off .fd-pin { pointer-events: none; }
+.fd-pin {
+  position: absolute; left: 0; top: 0; translate: -50% -100%; pointer-events: auto; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; padding: 0; margin: 0; background: none; border: 0;
+}
+.fd-pin .fd-medal { transition: filter 0.25s ease; }
+.fd-pin i { width: 0; height: 0; margin-top: -1px; border: 6px solid transparent; border-top: 9px solid var(--frame-bronze); filter: drop-shadow(0 2px 0 rgba(0,0,0,0.5)); }
+.fd-pin:hover .fd-medal, .fd-pin.is-hover .fd-medal { filter: drop-shadow(var(--bhud-drop)) brightness(1.25); }
+.fd-pin.is-sel { z-index: 2; animation: fdBob 2.4s ease-in-out infinite; }
+.fd-pin.is-sel .fd-medal { width: 64px; height: 64px; filter: drop-shadow(0 0 8px rgba(240,192,64,0.55)) drop-shadow(var(--bhud-drop)); }
+.fd-pin.is-sel i { border-top-color: var(--accent-gold); }
+@keyframes fdBob { 50% { translate: -50% calc(-100% - 5px); } }   /* the pin's own translate (a margin laid the page out every frame) */
+
+/* ── The faction stage: the roster ───────────────────────────────────────────────────────────── */
+.fd-roster {
+  position: absolute; left: calc(16px * var(--ui-fit)); top: calc(16px * var(--ui-fit));
+  width: 214px; padding: 10px; zoom: var(--ui-fit); box-sizing: border-box;
+  display: flex; flex-direction: column; gap: 3px;
+}
+.fd-roster__head { display: flex; align-items: center; padding: 0 0 6px; }
+.fd-back {
+  background: none; border: 1px solid var(--rule-faint); border-radius: 5px; padding: 5px 9px; cursor: pointer;
+  color: var(--text-parchment); font: 11px/1 var(--font-serif); letter-spacing: 0.12em; text-transform: uppercase;
+}
+.fd-back:hover { color: var(--accent-gold-soft); border-color: var(--accent-gold-border); }
+/* The start date (front-door.js renderDate): the year between its arrows beside Back; under them a painting of the time, as
+   wide as the panel, and the era's name. */
+.fd-date__row { flex: 1; display: grid; grid-template-columns: 26px 1fr 26px; align-items: center; margin-right: -6px; }
+.fd-date__year { grid-column: 2; justify-self: center; font: 700 15px/1 'Cinzel', var(--font-serif); letter-spacing: 0.02em; color: var(--text-title); text-shadow: 0 2px 0 rgba(0,0,0,0.6); white-space: nowrap; }
+.fd-date__go { width: 26px; height: 34px; padding: 0; border: 0; background: none; color: var(--accent-gold-soft); font: 700 21px/1 var(--font-serif); cursor: pointer; }
+.fd-date__go:hover:not(:disabled) { color: var(--text-title); }
+.fd-date__go:disabled { opacity: 0.22; cursor: default; }
+.fd-date { margin: 0 -10px 7px; border-bottom: 1px solid var(--rule-faint); }
+.fd-date__art { position: relative; display: block; width: 100%; height: 136px; padding: 0; overflow: hidden; border: 0; border-top: 2px solid var(--frame-bronze); border-bottom: 2px solid var(--frame-bronze); background: none; }
+button.fd-date__art { cursor: pointer; }
+.fd-date__pic { position: absolute; inset: 0; background-size: 565px auto; background-repeat: no-repeat; background-position: var(--x) -5.5px; }
+.fd-date__pic.is-new { animation: fdDatePic 0.9s ease both; }
+@keyframes fdDatePic { from { opacity: 0; } }
+.fd-date__era { position: relative; padding: 9px 26px 10px; font: 700 16px/1.15 'Cinzel', var(--font-serif); letter-spacing: 0.03em; text-align: center; text-transform: uppercase; color: var(--text-title); text-shadow: 0 2px 0 rgba(0,0,0,0.6); }
+.fd-date__era .ii-q { position: absolute; right: 8px; top: 50%; translate: 0 -50%; }
+.fd-fac {
+  position: relative; display: flex; align-items: center; gap: 11px; width: 100%; padding: 5px 8px 5px 6px;
+  box-sizing: border-box; background: transparent; border: 1px solid transparent; border-radius: 7px; cursor: pointer;
+  color: var(--fl, var(--accent-gold-soft)); font: 600 14px/1 'Cinzel', var(--font-serif); letter-spacing: 0.08em; text-align: left;
+  text-shadow: 0 2px 0 rgba(0,0,0,0.6);
+}
+.fd-fac:hover, .fd-fac.is-hover { background: rgba(255,200,80,0.06); border-color: var(--rule-faint); }
+.fd-fac[aria-pressed="true"] { background: rgba(255,200,80,0.09); border-color: var(--fb, var(--frame-bronze)); box-shadow: inset 3px 0 0 var(--fb, var(--frame-bronze)); }
+
+/* The unit stat sheet, opened from the sheet's cards: beside the roster, not over it (the roster,
+   214 wide at 16 from the edge, is zoomed by the fit; the sheet's root by the UI scale). */
+body.fd-hud-off #unit-stat-panel {
+  left: calc((16px + 214px + 12px) * var(--ui-fit) / var(--ui-scale, 1));
+  top: calc(16px * var(--ui-fit) / var(--ui-scale, 1));
+  bottom: auto;
+  transform-origin: 0 0;
+}
+body.fd-hud-off:not(.show-unit-stat-panel) #unit-stat-panel { pointer-events: none; }
+
+/* ── The faction stage: the sheet ────────────────────────────────────────────────────────────── */
+.fd-sheet {
+  position: absolute; right: calc(16px * var(--ui-fit)); top: calc(16px * var(--ui-fit));
+  width: 548px; box-sizing: border-box; padding: 16px 18px 14px; zoom: var(--ui-fit);
+  display: flex; flex-direction: column;
+  max-height: calc((100% - 32px * var(--ui-fit)) / var(--ui-fit));
+}
+.fd-sec { padding: 12px 0; border-top: 1px solid var(--rule-faint); }
+.fd-sec:first-child { padding-top: 0; border-top: 0; }
+.fd-sec > .fd-eyebrow { display: flex; margin-bottom: 9px; }
+
+.fd-head { display: flex; align-items: center; gap: 14px; }
+.fd-medal--head { width: 64px; height: 64px; }
+.fd-head__txt { flex: 1; min-width: 0; }
+.fd-head__name {
+  margin: 0; font: 700 27px/1.05 'Cinzel', var(--font-serif); letter-spacing: 0.05em;
+  color: var(--fl, var(--text-title)); text-shadow: 0 3px 0 rgba(0,0,0,0.65);
+}
+.fd-head__sub { margin-top: 6px; display: flex; align-items: center; font: 12.5px/1.2 var(--font-serif); color: var(--text-muted); letter-spacing: 0.04em; }
+
+.fd-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.fd-tile {
+  display: grid; grid-template-columns: 36px 1fr; grid-template-rows: auto auto; column-gap: 9px; row-gap: 3px; align-items: center;
+  padding: 8px 9px; border-radius: 7px; background: rgba(0,0,0,0.28); border: 1px solid var(--rule-faint);
+}
+.fd-tile__well {
+  grid-row: 1 / span 2; width: 36px; height: 36px; border-radius: 6px; display: flex; align-items: center; justify-content: center;
+  background: var(--frame-well); border: 1px solid var(--frame-bronze); color: var(--accent-gold-soft);
+}
+.fd-tile__well .roman-ico { width: 32px; height: 32px; }
+.fd-tile__k { font: bold 9.5px/1 var(--font-serif); letter-spacing: 1.6px; text-transform: uppercase; color: var(--text-parchment); }
+.fd-tile__v { font: 700 13px/1.15 'Cinzel', var(--font-serif); color: var(--text-title); letter-spacing: 0.03em; display: flex; align-items: center; }
+
+/* "Your army", then the people's special under its own title, after a rule */
+.fd-forces { display: flex; gap: 10px; }
+.fd-forces__group > .fd-eyebrow { display: flex; margin-bottom: 9px; }
+.fd-forces__rule { align-self: stretch; width: 1px; margin: 0 3px; background: var(--rule-faint); }
+.fd-army { display: flex; gap: 10px; align-items: flex-start; }
+.fd-unit { display: flex; flex-direction: column; align-items: center; gap: 5px; width: 68px; }
+.fd-unit .cab-card { cursor: pointer; }
+.fd-unit__name { font: 10.5px/1.15 var(--font-serif); color: var(--text-muted); text-align: center; }
+/* no count: none stands in the starting army */
+.fd-unit--special .cab-card-strip { visibility: hidden; }
+.fd-unit--special .fd-unit__name { display: flex; align-items: center; justify-content: center; gap: 4px; color: var(--text-cream); }
+
+.fd-wars { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.fd-war { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.fd-war__pic {
+  display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 4px;
+  border: 1px solid var(--frame-bronze); box-shadow: var(--bhud-drop); background: var(--frame-well);
+}
+.fd-war__la { font: 700 11px/1.15 'Cinzel', var(--font-serif); color: var(--text-title); letter-spacing: 0.03em; }
+.fd-war__vs { font: 10.5px/1.1 var(--font-serif); color: var(--text-parchment); margin-top: -2px; }
+
+/* The campaign's picks, one under the other (its label, then its choices), and Begin beside them, as tall as both */
+.fd-go { display: flex; align-items: stretch; gap: 14px; padding-top: 12px; border-top: 1px solid var(--rule-faint); margin-top: auto; }
+.fd-picks { display: grid; grid-template-columns: auto auto; align-items: center; gap: 6px 10px; }
+.fd-seg { display: flex; border: 1px solid var(--rule-faint); border-radius: 6px; overflow: hidden; }
+.fd-seg button {
+  flex: 1;
+  background: rgba(0,0,0,0.25); border: 0; border-left: 1px solid var(--rule-faint); padding: 7px 12px; cursor: pointer;
+  color: var(--text-parchment); font: 12px/1 var(--font-serif); letter-spacing: 0.06em;
+}
+.fd-seg button:first-child { border-left: 0; }
+.fd-seg button[aria-pressed="true"] { background: rgba(255,200,80,0.12); color: var(--text-title); }
+.fd-begin {
+  flex: 1; min-width: 0; min-height: 46px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; cursor: pointer;
+  border: 1px solid var(--btn-go-border); background: var(--btn-go-bg); border-radius: 7px;
+  color: var(--accent-gold-bright); font: 700 16px/1 'Cinzel', var(--font-serif); letter-spacing: 0.12em; text-transform: uppercase;
+  text-shadow: 0 2px 0 rgba(0,0,0,0.6); box-shadow: var(--bhud-drop);
+}
+/* its two lines: "Begin as", then whom */
+.fd-begin__k { font-size: 11px; letter-spacing: 0.2em; opacity: 0.85; }
+.fd-begin__v { white-space: nowrap; }
+/* A short window (a phone, a low PC window): the sheet was sized to its last px there, so the second pick's row is
+   paid for by the sections' padding — 2px an edge, the sheet as tall as it was. */
+@media (max-height: 490px) {
+  .fd-sec { padding: 10px 0; }
+  .fd-sec:first-child { padding-top: 0; }
+  .fd-go { padding-top: 10px; }
+}
+.fd-begin:hover { background: var(--btn-go-bg-hover); }
+
+/* ── The dive's words, written over the map (the omen sky's outlined letters) ──────────────── */
+.fd-sky {
+  position: absolute; left: 50%; top: 24%; transform: translate(-50%, 10px); text-align: center; pointer-events: none;
+  opacity: 0; transition: opacity 0.8s ease, transform 0.8s ease; zoom: var(--ui-fit);
+}
+.fd-sky.is-on { opacity: 1; transform: translate(-50%, 0); }
+.fd-sky__name {
+  font: 700 40px/1.1 'Cinzel', var(--font-serif); letter-spacing: 0.1em; text-transform: uppercase; color: var(--fl, var(--accent-gold));
+  -webkit-text-stroke: 6px var(--fd-stroke); paint-order: stroke fill; text-shadow: 0 4px 0 rgba(0,0,0,0.5);
+}
+.fd-sky__quote {
+  margin-top: 10px; font: italic 16px/1.3 var(--font-serif); color: var(--omen-sky-cream); letter-spacing: 0.06em;
+  -webkit-text-stroke: 4px var(--fd-stroke); paint-order: stroke fill;
+}

@@ -1,0 +1,100 @@
+/* ── Alert rail (2026-10 campaign UI rework, 8a) ──────────────────────────────
+   One chip per thing the turn still wants, hanging under the topbar's left pill.
+   Each chip is a <button> that takes you there (js/alert-rail.js, II.alerts); a
+   second click goes to the next one. When nothing is outstanding the rail is
+   [hidden] and the map is clear. The End Turn check reads the same list, so the
+   two always agree. See docs/features/Implemented/campaign-ui-rework.md.
+
+   The rail lives INSIDE the left pill (.topbar-left) and spans exactly its width, so
+   it never runs past the pill's right edge: the left corner stays one tidy block.
+   What doesn't fit on a row wraps to the next, up to three (the user, 2026-10-25:
+   "add a row or 2 below the first row where the others can go"). */
+.alert-rail {
+  position: absolute; top: calc(100% + var(--alert-gap)); left: 0; right: 0; z-index: 1;
+  display: flex; flex-wrap: wrap; align-content: flex-start; gap: var(--alert-gap);
+  pointer-events: none; font-family: var(--font-serif);
+}
+.alert-rail[hidden],
+body.battle-fullscreen .alert-rail { display: none; }
+
+/* A chip: its glyph struck on a coin of its kind (tokens.css --coin-*), the coin at its head with room of its own,
+   then the count and the words. */
+.alert-chip {
+  --coin: var(--coin-todo); --coin-edge: var(--coin-rim); --coin-glyph: var(--coin-pale);
+  --chip-coin: 22px; --chip-in: 2px;
+  position: relative; pointer-events: auto; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 5px; flex: 0 0 auto;
+  height: var(--alert-chip-h); margin: 0; padding: 0 12px 0 calc(var(--chip-in) + var(--chip-coin) + 8px);
+  border: 1px solid rgba(139, 105, 20, 0.62); border-radius: 14px;
+  background: linear-gradient(180deg, rgba(34, 20, 6, 0.94) 0%, rgba(14, 7, 1, 0.94) 100%);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 210, 120, 0.07);
+  color: var(--text-muted); font: 12px/1 var(--font-serif); letter-spacing: 0.2px; white-space: nowrap;
+  transition: border-color 0.12s, color 0.12s;
+}
+.alert-chip--answer { --coin: var(--coin-act); --coin-edge: var(--coin-rim-act); --coin-glyph: var(--accent-gold-bright); }
+.alert-chip--reward { --coin: var(--coin-ready); --coin-glyph: var(--coin-ink); }
+.alert-chip::before {
+  content: ''; position: absolute; top: 50%; left: var(--chip-in); width: var(--chip-coin); height: var(--chip-coin);
+  margin-top: calc(var(--chip-coin) / -2); border-radius: 50%;
+  background: var(--coin); box-shadow: inset 0 0 0 1px var(--coin-edge), var(--coin-drop);
+}
+/* lifted over the rows after it, for its tip */
+.alert-chip:hover,
+.alert-chip:focus-visible,
+.alert-chip.is-held { z-index: 1; border-color: var(--accent-gold); color: var(--text-cream); outline: none; }
+.alert-chip__ico { position: absolute; top: 50%; left: calc(var(--chip-in) + (var(--chip-coin) - 14px) / 2); width: 14px; height: 14px; margin-top: -7px; color: var(--coin-glyph); }
+.alert-chip__n { color: var(--accent-gold-bright); font: 700 12px/1 var(--font-inscription); font-variant-numeric: tabular-nums; }
+.alert-chip__sub { margin-left: 2px; padding-left: 8px; border-left: 1px solid var(--rule-faint); font-size: 10.5px; color: var(--text-faint); }
+/* a routine to-do: its coin and its count (without a count, the coin alone) */
+.alert-chip--coin .alert-chip__t,
+.alert-chip--coin .alert-chip__sub { display: none; }
+.alert-chip--coin { padding-right: 10px; }
+.alert-chip--coin:not(.has-n) { width: var(--alert-chip-h); padding: 0; }
+
+/* The tip, under a chip that shows no words: its sentence. */
+.alert-chip__tip {
+  position: absolute; top: calc(100% + 5px); left: -1px; display: none;
+  padding: 7px 12px; border: 1px solid var(--tip-border); border-top-color: var(--tb-pill-top); border-radius: 6px;
+  background: var(--surface-solid); box-shadow: var(--tip-shadow);
+  color: var(--text-cream); font: 12px/1.3 var(--font-serif); white-space: nowrap; pointer-events: none;
+}
+.alert-chip--coin:focus-visible .alert-chip__tip,
+.alert-chip--coin.is-held .alert-chip__tip,
+.alert-rail--compact .alert-chip:focus-visible .alert-chip__tip,
+.alert-rail--compact .alert-chip.is-held .alert-chip__tip { display: block; }
+@media (hover: hover) {
+  .alert-chip--coin:hover .alert-chip__tip,
+  .alert-rail--compact .alert-chip:hover .alert-chip__tip { display: block; }
+}
+/* A crisis's chip carries its meter (events-crises.js chips): a thin bar, how full, a notch at 40 (under it the
+   crisis ends). */
+.alert-chip__meter { position: relative; display: inline-block; flex: none; width: 44px; height: 5px; margin: 0 2px 0 4px; align-self: center;
+  border-radius: 3px; background: var(--panel-bg-deep); border: 1px solid var(--rule-faint); overflow: hidden; }
+.alert-chip__meter > i { position: absolute; inset: 0 auto 0 0; width: var(--fill); background: var(--dip-war); }
+.alert-chip__meter::after { content: ''; position: absolute; left: 40%; top: -1px; bottom: -1px; width: 1px; background: var(--text-faint); }
+.alert-rail--compact .alert-chip__meter { display: none; }
+
+/* More than three rows' worth steps down (alert-rail.js _fit): first the sub-lines go,
+   then every label — coin and count stay, and the tip keeps the words. */
+.alert-rail--nosub .alert-chip__sub,
+.alert-rail--compact .alert-chip__t { display: none; }
+.alert-rail--compact .alert-chip { padding-right: 10px; }
+.alert-rail--compact .alert-chip:not(.has-n) { width: var(--alert-chip-h); padding: 0; }
+
+/* How many rows the rail is using (alert-rail.js sets body[data-alert-rows]). */
+body[data-alert-rows="2"] { --alert-rows: 2; }
+body[data-alert-rows="3"] { --alert-rows: 3; }
+
+/* The pills come up to 8px from the top in a short window (style.css): 8 + 52 + 6. */
+@media (max-height: 760px) {
+  :root { --alert-rail-top: 66px; }
+  /* …where style.css also moves the phone's message bar up to top:70px: start it under the
+     rail while there are chips. */
+  body.is-touch-build.has-alerts #msgbar { top: calc(var(--alert-rail-top) + var(--alert-rows) * (var(--alert-chip-h) + var(--alert-gap))); }
+}
+
+/* A reminder's menu (js/alert-rail.js menu): mute it, or show the muted ones again. */
+.alert-menu { position: fixed; z-index: var(--z-event-modal); min-width: 150px; padding: 4px; font-family: var(--font-serif);
+  background: var(--surface-solid); border: 1px solid var(--accent-gold-border); border-radius: 5px; box-shadow: var(--tb-pill-shadow); zoom: var(--ui-scale, 1); }
+.alert-menu button { display: block; width: 100%; padding: 7px 12px; font: 13px var(--font-serif); text-align: left; color: var(--text-cream); background: none; border: 0; border-radius: 3px; cursor: pointer; }
+.alert-menu button:hover, .alert-menu button:focus-visible { background: var(--tb-hover); outline: none; }

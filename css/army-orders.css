@@ -1,0 +1,100 @@
+/* ── Orders on the map (2026-10 campaign UI rework, slice 1) ──────────────────────
+   js/army-orders.js. A red city's name chip, clicked, grows into the order: its name and its
+   chance of winning, the tug-of-war of the two forces, and Attack (Besiege, Pull out or March
+   in where they apply) — or, for a city that can't be attacked, the reason. It takes the place
+   of the map's own chip (map.js skips drawing that one) and follows it as the map moves. The
+   lit regions and the chips' colours are drawn on the canvas (map-regions.js, map-city-labels.js). */
+.map-order {
+  position: absolute; left: 0; top: 0; z-index: var(--z-map-floating);
+  transform: translateX(-50%); width: 196px; padding: 5px 9px 8px;
+  font-family: var(--font-serif); color: var(--text-muted);
+  background: var(--order-bg); border: 1.5px solid var(--order-attack); border-radius: 6px;
+  box-shadow: 0 0 10px var(--order-attack-glow), 0 6px 18px rgba(0, 0, 0, 0.6);
+}
+.map-order[hidden] { display: none; }
+.map-order--gated { border-color: var(--order-gated); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6); }
+
+.map-order__head { display: flex; align-items: center; gap: 6px; font: bold 14px var(--font-serif); color: var(--text-title); white-space: nowrap; }
+.map-order__head .roman-ico { width: 16px; height: 16px; flex: none; color: var(--order-attack); }
+.map-order--gated .map-order__head .roman-ico { color: var(--order-gated); }
+.map-order__name { overflow: hidden; text-overflow: ellipsis; }
+.map-order__odds { margin-left: auto; padding: 0 7px; font-size: 12px; line-height: 17px; border: 1px solid currentColor; border-radius: 9px; }
+.map-order__odds--good { color: var(--odds-good); }
+.map-order__odds--even { color: var(--odds-even); }
+.map-order__odds--bad { color: var(--odds-bad); }
+.map-order__odds--unknown { color: var(--order-gated); cursor: help; }
+
+/* the tug-of-war: your share of the two forces in gold, theirs in red (army-orders.js sets --share) */
+.map-order__tug {
+  position: relative; height: 8px; margin-top: 7px; border-radius: 4px; overflow: hidden;
+  background: var(--order-tug-them); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.6);
+}
+.map-order__tug i { position: absolute; left: 0; top: 0; bottom: 0; width: var(--share, 50%); background: var(--order-tug-you); }
+.map-order__tug::after { content: ""; position: absolute; left: 50%; top: -1px; bottom: -1px; width: 2px; background: rgba(255, 240, 200, 0.7); }
+/* their men not counted (an agent counts them): no shares, a hatch (the region panel's Strike too) */
+.map-order__tug.is-unknown { background: var(--hatch-unknown); }
+.map-order__tug.is-unknown i { visibility: hidden; }
+/* a city's resistance (settlement.js): its side in two, the lasting part against the right edge, the anger lined
+   beside it; a swatch of each for the words under the bar */
+.res-tug b { position: absolute; top: 0; bottom: 0; }
+.res-tug__last { right: 0; width: var(--l); background: var(--res-lasting-shade); }
+.res-tug__anger { right: var(--l); width: var(--a); background: var(--res-anger-lines); }
+.res-sw { display: inline-block; width: 9px; height: 9px; margin-right: 4px; vertical-align: -1px; border-radius: 2px; background: var(--order-tug-them); }
+.res-sw--last { box-shadow: inset 0 0 0 9px var(--res-lasting-shade); }
+.res-sw--anger { background-image: var(--res-anger-lines), var(--order-tug-them); }
+/* only the scouted hosts counted: what the odds leave out */
+.map-order__warn { margin-top: 4px; font-size: 11px; font-style: italic; color: var(--fx-warn); }
+.map-order__warn .roman-ico { width: 11px; height: 11px; margin-right: 4px; vertical-align: -1px; }
+.map-order__ends { display: flex; justify-content: space-between; margin-top: 3px; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-faint); }
+
+/* your other armies on the tile: each a toggle, in the odds and the attack while it's on */
+.map-order__with { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 6px; }
+.map-order__with-lbl { font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-faint); }
+.map-order__ally {
+  max-width: 100%; height: 20px; margin: 0; padding: 0 7px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font: 11px var(--font-serif); color: var(--text-faint); cursor: pointer;
+  background: transparent; border: 1px dashed var(--order-gated); border-radius: 10px;
+}
+.map-order__ally::before { content: "+ "; }
+.map-order__ally[aria-pressed="true"] { color: var(--text-cream); background: var(--tb-plate-bg); border: 1px solid var(--order-march); }
+.map-order__ally[aria-pressed="true"]::before { content: "\2713  "; color: var(--order-march); }
+.map-order__ally:hover { filter: brightness(1.2); }
+/* with armies from next door (js/armies-support.js) they stand in rows: each its general, then where it stands;
+   a longer list in two columns, on a wider card */
+.map-order__with--rows { align-items: stretch; flex-direction: column; }
+.map-order__with--rows .map-order__ally { display: flex; align-items: center; gap: 4px; height: 22px; border-radius: 4px; }
+.map-order__with--rows .map-order__ally::before { flex: none; }
+.map-order__ally span { overflow: hidden; text-overflow: ellipsis; }
+.map-order__ally .roman-ico { flex: none; width: 13px; height: 13px; color: var(--accent-gold-bright); }
+.map-order--land { border-color: var(--order-march); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6); }
+.map-order--land .map-order__head .roman-ico { color: var(--order-march); }
+.map-order__ally small { flex: none; margin-left: auto; font-size: 10px; color: var(--text-faint); }
+.map-order:has(.map-order__with--rows) { width: 212px; }
+/* at sea: a sea's name is longer than a town's (js/army-orders-sea.js) */
+.map-order.map-order--sea { width: 232px; }
+.map-order.map-order--wide { width: 392px; }
+.map-order--wide .map-order__with--rows { display: grid; grid-template-columns: 1fr 1fr; }
+.map-order--wide .map-order__with-lbl { grid-column: 1 / -1; }
+/* a town's defence with none of yours committed yet to fight it (an ally's: js/live-defence.js) */
+.map-order__btn:disabled { opacity: 0.45; cursor: default; filter: none; }
+
+.map-order__btns { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }   /* a third order (March in, Pull out) takes a second row */
+.map-order__btn {
+  flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 5px; height: 26px; margin: 0; padding: 0 8px;
+  font: 12px var(--font-serif); color: var(--text-cream); white-space: nowrap; cursor: pointer;
+  background: var(--tb-plate-bg); border: 1px solid var(--tb-plate-border); border-radius: 4px; box-shadow: var(--tb-plate-shine);
+}
+.map-order__btn .roman-ico { width: 16px; height: 16px; color: var(--tb-glyph); }
+.map-order__btn:hover { filter: brightness(1.15); }
+.map-order__btn--wide { flex-basis: 100%; }   /* Send an agent: a row of its own, over the attack's */
+.map-order__btn--red { background: var(--btn-attack-bg); border-color: var(--btn-attack-border); color: var(--btn-attack-text); }
+.map-order__btn--red .roman-ico { color: var(--btn-attack-glyph); }
+.map-order__why { margin-top: 6px; font-size: 12px; font-style: italic; line-height: 1.35; white-space: normal; }
+
+/* ── A march over several turns (js/army-marches.js): its card at the place, its state in the dock ── */
+.map-order--march { width: auto; min-width: 196px; border-color: var(--order-march); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6); }
+.map-order--march .map-order__head .roman-ico { color: var(--order-march); }
+.map-order__turns { display: flex; align-items: center; gap: 4px; color: var(--text-cream); }
+.map-order__head .map-order__turns .roman-ico { width: 11px; height: 11px; }
+.map-order--march .map-order__btn { flex: 1; }
+.dk-pill--march { color: var(--accent-gold-soft); text-transform: none; letter-spacing: 0; }

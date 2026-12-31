@@ -1,0 +1,337 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   THE STORM — its HUD over the battle (js/siege-battle-hud.js; docs/features/Implemented/siege-ui-v2.md): on top the
+   controls and the sign, the banner (each side's men and nerve, the day, the steps), the moments, the town
+   plan; on the field a flag over each way and each block's name at the setup; at the foot the deck: the
+   battery, the ways in (each under its place on the wall, a window on it, its answers rising from it), the
+   reserve, Order the storm. All of it scales as one (--sb-scale), on a phone as on a PC. The field's own
+   HUD steps aside for it. Everything that appears comes in, and goes out, by opacity and transform.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+#battlearea.battle-storm #battle-hud { display: none; }
+.sb-hud {
+  --sb-scale: calc(var(--ui-scale, 1) * var(--ui-fit, 1) * var(--sb-wfit, 1));
+  --bmo-scale: var(--sb-scale);   /* the setup's drag: the field's (css/battle-hud.css §Setting up) */
+  position: absolute; inset: 0; z-index: var(--z-battle-hud); pointer-events: none;
+  font-family: var(--font-serif); color: var(--text-main);
+  transition: opacity 0.5s ease;
+}
+.sb-hud.is-veiled { opacity: 0; }   /* the camp still giving way to the storm */
+.sb-left, .sb-ban, .sb-log, .sb-plan, .sb-deck, .sb-end { zoom: var(--sb-scale); }
+.sb-hud [hidden] { display: none; }
+
+/* ── The plate: bronze on dark, a square rivet in each corner ─────────────── */
+.sb-plate {
+  position: relative;
+  background: linear-gradient(180deg, var(--sb-plate-hi), var(--sb-plate-lo));
+  border: 2px solid var(--bhud-frame); border-radius: 2px;
+  box-shadow: inset 0 0 0 1px var(--bhud-frame-hi), inset 0 2px 0 var(--sb-sheen), var(--bhud-drop);
+}
+.sb-plate--rivets::before {
+  content: ""; position: absolute; inset: 3px; pointer-events: none;
+  background:
+    linear-gradient(var(--sb-rivet), var(--sb-rivet)) 0 0 / 3px 3px no-repeat,
+    linear-gradient(var(--sb-rivet), var(--sb-rivet)) 100% 0 / 3px 3px no-repeat,
+    linear-gradient(var(--sb-rivet), var(--sb-rivet)) 0 100% / 3px 3px no-repeat,
+    linear-gradient(var(--sb-rivet), var(--sb-rivet)) 100% 100% / 3px 3px no-repeat;
+}
+.sb-k { font-size: 10px; letter-spacing: 2.5px; text-transform: uppercase; color: var(--text-faint); white-space: nowrap; }
+.sb-k .ii-q { width: 13px; height: 13px; font-size: 9px; letter-spacing: 0; pointer-events: auto; }
+
+/* ── Buttons: a raised plate that goes down when pressed ──────────────────── */
+.sb-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 34px; padding: 0 12px; box-sizing: border-box; cursor: pointer;
+  background: linear-gradient(180deg, var(--sb-btn-hi), var(--sb-btn-lo));
+  border: 1px solid var(--accent-bronze); border-bottom-color: var(--sb-btn-edge); border-radius: 2px;
+  box-shadow: inset 0 1px 0 var(--sb-btn-sheen), 0 2px 0 var(--sb-btn-edge), 0 3px 3px var(--sb-btn-shade);
+  color: var(--accent-gold-soft); font: 13px var(--font-serif); letter-spacing: 0.8px; white-space: nowrap; pointer-events: auto;
+  transition: filter 0.08s, transform 0.05s, opacity 0.2s;
+}
+.sb-btn .roman-ico { width: 15px; height: 15px; flex: none; color: currentColor; }
+.sb-btn:hover:not(:disabled) { filter: brightness(1.22); }
+.sb-btn:active:not(:disabled) { transform: translateY(2px); box-shadow: inset 0 1px 0 var(--sb-btn-sheen), 0 0 0 var(--sb-btn-edge); }
+.sb-btn:focus-visible { outline: 2px solid var(--accent-gold-bright); outline-offset: 1px; }
+.sb-btn:disabled { opacity: 0.42; cursor: default; filter: saturate(0.5); }
+.sb-btn--gold { background: linear-gradient(180deg, var(--sb-gold-hi), var(--sb-gold-lo)); border-color: var(--accent-gold-soft); border-bottom-color: var(--sb-btn-edge); color: var(--accent-gold-bright); }
+.sb-btn--red { background: linear-gradient(180deg, var(--sb-red-hi), var(--sb-red-lo)); border-color: var(--sb-held); border-bottom-color: var(--sb-btn-edge); color: var(--sb-red-text); }
+.sb-btn--sq { width: 28px; height: 28px; padding: 0; font-size: 17px; line-height: 1; }
+
+/* ── Top left: Pause, Speed, Pull out; the season, the weather, the omen ──── */
+.sb-left {
+  position: absolute; top: var(--bhud-edge); left: calc(var(--bhud-edge) + max(var(--safe-left), var(--safe-corner)) / var(--sb-scale));
+  width: var(--bhud-col-w); display: flex; flex-direction: column; gap: 6px;
+}
+.sb-sim { display: flex; gap: 4px; }
+.sb-sim .sb-btn { flex: 1 1 0; padding: 0 4px; height: 30px; font-size: 12px; }
+.sb-sim .is-on { color: var(--fx-gain); border-color: var(--fx-gain); }
+.sb-sim .is-armed { background: linear-gradient(180deg, var(--sb-red-hi), var(--sb-red-lo)); color: var(--sb-red-text); border-color: var(--sb-held); }
+.sb-sign { box-sizing: border-box; padding: 5px 9px 6px; }
+
+/* ── The banner: each side's name, men and nerve either side of the day ───── */
+.sb-ban { position: absolute; z-index: 1; top: var(--bhud-edge); left: 50%; transform: translateX(-50%); width: 760px; box-sizing: border-box; padding: 6px 12px 5px; }
+.sb-ban__row { display: grid; grid-template-columns: 1fr 46px 1fr; align-items: center; gap: 10px; }
+.sb-side { min-width: 0; }
+.sb-side__top { display: flex; align-items: baseline; gap: 8px; font-size: 15px; letter-spacing: 2px; white-space: nowrap; }
+.sb-side__name { color: var(--c-light); text-transform: uppercase; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.sb-side__men { flex: none; color: var(--text-title); letter-spacing: 0; font-size: 15px; font-variant-numeric: tabular-nums; }
+.sb-side__men small { font-size: 10px; color: var(--text-faint); letter-spacing: 1px; margin-left: 2px; }
+.sb-side--r .sb-side__top { flex-direction: row-reverse; }
+.sb-nerve { position: relative; display: flex; align-items: center; gap: 6px; margin-top: 3px; pointer-events: auto; cursor: help; }
+.sb-side--r .sb-nerve { flex-direction: row-reverse; }
+.sb-nerve__track { position: relative; flex: 1; height: 8px; background: var(--sb-well); border: 1px solid var(--bhud-frame); }
+.sb-nerve__track i { position: absolute; top: 0; bottom: 0; right: 0; width: var(--v, 100%); background: var(--c); box-shadow: inset 0 1px 0 var(--bhud-sheen); transition: width 0.25s linear; }
+.sb-side--r .sb-nerve__track i { left: 0; right: auto; }
+.sb-nerve__track[data-b="shaken"] i { background: var(--bhud-mor-warn); }
+.sb-nerve__track[data-b="wavering"] i, .sb-nerve__track[data-b="broken"] i { background: var(--bhud-mor-danger); }
+/* the surge still fading: the bright end of the bar; or, after a blow, the piece it has taken for now */
+.sb-nerve__track b { position: absolute; top: 0; bottom: 0; right: var(--at, 0); width: var(--sg, 0); background: var(--accent-gold-bright); box-shadow: 0 0 6px var(--bhud-glow); transition: width 0.25s linear, right 0.25s linear, left 0.25s linear; }
+.sb-side--r .sb-nerve__track b { right: auto; left: var(--at, 0); }
+.sb-nerve__track[data-s="down"] b { background: var(--sb-held-dark); box-shadow: none; }
+/* where the words change: Shaken, Wavering */
+.sb-nerve__track::before, .sb-nerve__track::after { content: ""; position: absolute; z-index: 1; top: 0; bottom: 0; width: 1px; background: var(--bhud-frame); right: var(--t1, 60%); }
+.sb-nerve__track::after { right: var(--t2, 45%); }
+.sb-side--r .sb-nerve__track::before { right: auto; left: var(--t1, 60%); }
+.sb-side--r .sb-nerve__track::after { right: auto; left: var(--t2, 45%); }
+/* what a moment was worth, under the side's word */
+.sb-nerve__lift { position: absolute; z-index: 2; top: 100%; left: 0; width: 62px; margin-top: 1px; text-align: right; font-size: 14px; font-weight: bold; font-variant-numeric: tabular-nums; text-shadow: 0 1px 0 var(--sb-btn-edge), 0 0 4px var(--sb-btn-edge); white-space: nowrap; pointer-events: none; animation: sb-lift 1.5s ease-out both; }
+.sb-side--r .sb-nerve__lift { left: auto; right: 0; text-align: left; }
+.sb-nerve__lift--up { color: var(--fx-gain); }
+.sb-nerve__lift--down { color: var(--fx-loss); }
+.sb-nerve__track.is-up { animation: sb-nerve-up 0.7s ease-out; }
+.sb-nerve__track.is-down { animation: sb-nerve-down 0.7s ease-out; }
+/* why a side stands where it does (the field's panel, at the storm's type) */
+.sb-mortip { font-size: 13px; min-width: 230px; }
+.sb-mortip .bhud__mortip-head { font-size: 11px; }
+.sb-nerve__w { width: 62px; font-size: 11px; color: var(--text-faint); letter-spacing: 0.5px; text-align: right; }
+.sb-side--r .sb-nerve__w { text-align: left; }
+.sb-nerve__w[data-b="shaken"] { color: var(--bhud-mor-warn); }
+.sb-nerve__w[data-b="wavering"], .sb-nerve__w[data-b="broken"] { color: var(--bhud-mor-danger); }
+/* the day: a ring that burns down, the sun in it */
+.sb-day { position: relative; width: 44px; height: 44px; border-radius: 50%; background: conic-gradient(var(--sb-day-c, var(--accent-gold-soft)) calc(var(--day, 100) * 1%), var(--sb-well) 0); box-shadow: 0 0 0 2px var(--bhud-frame), 0 2px 0 2px var(--sb-btn-shade); }
+.sb-day::after { content: ""; position: absolute; inset: 5px; border-radius: 50%; background: var(--sb-plate-lo); box-shadow: inset 0 0 0 1px var(--bhud-frame); }
+.sb-day .roman-ico { position: absolute; z-index: 1; left: 12px; top: 12px; width: 20px; height: 20px; color: var(--sb-day-c, var(--accent-gold-soft)); }
+.sb-day.is-low { --sb-day-c: var(--sb-held); animation: sb-pulse 1.1s steps(2) infinite; }
+/* the storm's steps, the hold of the centre in the last */
+.sb-steps { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 4px; font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: var(--text-dim); }
+.sb-steps em { font-style: normal; transition: color 0.3s; }
+.sb-steps em + em::before { content: ""; display: inline-block; width: 26px; height: 1px; margin: 0 8px 4px 0; background: var(--accent-bronze-deep); vertical-align: middle; }
+.sb-steps .is-done { color: var(--text-brown); }
+.sb-steps .is-on { color: var(--accent-gold-bright); text-shadow: 0 0 8px var(--bhud-glow); }
+.sb-hold { display: inline-block; width: 68px; height: 7px; margin-left: 8px; vertical-align: 1px; background: var(--sb-well); border: 1px solid var(--accent-gold-soft); animation: sb-fade-in 0.3s both; }
+.sb-hold i { display: block; height: 100%; width: var(--v, 0); background: var(--accent-gold-bright); box-shadow: 0 0 6px var(--bhud-glow); transition: width 0.2s linear; }
+
+/* ── The moments, under the banner; each one takes you to its place ───────── */
+.sb-log { position: absolute; top: 90px; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.sb-log__l { display: inline-flex; align-items: center; gap: 7px; padding: 3px 14px 3px 10px; background: var(--bhud-panel-solid); border: 1px solid var(--accent-bronze); font-size: 13px; letter-spacing: 0.8px; color: var(--accent-gold-soft); white-space: nowrap; pointer-events: auto; cursor: pointer; animation: sb-log-in 0.26s ease-out both; }
+.sb-log__l .roman-ico { width: 14px; height: 14px; flex: none; }
+.sb-log__l--big { padding: 7px 26px 7px 18px; font-size: 18px; letter-spacing: 3px; text-transform: uppercase; color: var(--accent-gold-bright); border: 2px solid var(--accent-gold-soft); box-shadow: inset 0 0 0 1px var(--bhud-frame-hi), 0 0 18px var(--sb-won-glow), var(--bhud-drop); animation: sb-big-in 0.36s cubic-bezier(0.2, 1.5, 0.4, 1) both; }
+.sb-log__l--big .roman-ico { width: 20px; height: 20px; }
+.sb-log__l--bad { color: var(--bhud-danger-text); border-color: var(--bhud-danger); box-shadow: inset 0 0 0 1px var(--bhud-frame-hi), var(--bhud-drop); }
+.sb-log__l.is-out { animation: sb-log-out 0.3s ease-in forwards; pointer-events: none; }
+
+/* ── The town plan: the window the camera shows; press it to go there ──────── */
+.sb-plan { position: absolute; top: var(--bhud-edge); right: calc(var(--bhud-edge) + max(var(--safe-right), var(--safe-corner)) / var(--sb-scale)); box-sizing: border-box; width: var(--bhud-col-w); padding: 4px 5px 5px; pointer-events: auto; cursor: pointer; }
+.sb-plan .bhud__field-name { padding: 0 4px 4px; }
+.sb-plan canvas { display: block; width: 214px; height: 163px; }
+
+/* ── The top comes in once the camp has given way ──────────────────────────── */
+.sb-hud:not(.is-veiled) .sb-ban { animation: sb-ban-in 0.42s ease-out both; }
+.sb-hud:not(.is-veiled) .sb-left { animation: sb-left-in 0.42s ease-out 0.06s both; }
+.sb-hud:not(.is-veiled) .sb-plan { animation: sb-right-in 0.42s ease-out 0.06s both; }
+
+/* ── On the field: a way's flag; a block's name at the setup (placed by the HUD: --x, --y in the area's px) ── */
+.sb-marks { position: absolute; inset: 0; }
+.sb-mk { position: absolute; left: var(--x); top: var(--y); transform: translate(-50%, -100%) scale(var(--sb-scale)); transform-origin: 50% 100%; }
+.sb-tag { padding: 1px 8px; background: var(--bhud-panel); border: 1px solid var(--bhud-frame); color: var(--accent-gold-soft); font-size: 12px; letter-spacing: 1px; white-space: nowrap; animation: sb-fade-in 0.3s both; }
+.sb-pin { display: flex; flex-direction: column; align-items: center; pointer-events: auto; cursor: pointer; }
+.sb-pin__f { display: flex; align-items: center; justify-content: center; width: 26px; height: 26px; background: var(--bhud-panel-solid); border: 2px solid var(--accent-bronze); box-shadow: var(--bhud-drop); color: var(--accent-gold-soft); animation: sb-pop 0.3s cubic-bezier(0.2, 1.6, 0.4, 1) both; }
+.sb-pin__f .roman-ico { width: 16px; height: 16px; }
+.sb-pin::after { content: ""; width: 2px; height: 12px; background: var(--accent-bronze); }
+.sb-pin[data-s="held"] .sb-pin__f { border-color: var(--sb-held); color: var(--sb-held-text); }
+.sb-pin[data-s="held"] .roman-ico { animation: sb-pulse 0.8s steps(2) infinite; }
+.sb-pin[data-s="held"]::after { background: var(--sb-held); }
+.sb-pin[data-s="won"] .sb-pin__f { border-color: var(--accent-gold-bright); color: var(--accent-gold-bright); }
+.sb-pin[data-s="won"]::after { background: var(--accent-gold-bright); }
+.sb-pin[data-s="lost"] .sb-pin__f { border-color: var(--sb-held); color: var(--sb-held-text); }
+.sb-pin[data-s="lost"]::after { background: var(--sb-held); }
+
+/* ── The deck ──────────────────────────────────────────────────────────────── */
+.sb-deck {
+  position: absolute; left: 0; right: 0; bottom: var(--bhud-edge); display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; gap: 8px;
+  padding: 0 calc(var(--bhud-edge) + max(var(--safe-right), var(--safe-corner)) / var(--sb-scale)) 0 calc(var(--bhud-edge) + max(var(--safe-left), var(--safe-corner)) / var(--sb-scale));
+  visibility: hidden; transition: opacity 0.35s ease, transform 0.35s ease;
+}
+.sb-hud.is-deck .sb-deck { visibility: visible; }
+.sb-hud.is-over .sb-deck { opacity: 0; transform: translateY(18px); pointer-events: none; }
+.sb-hud.is-over .sb-deck * { pointer-events: none; }
+.sb-deck__l { justify-self: end; }
+.sb-deck__r { justify-self: start; display: flex; gap: 8px; align-items: stretch; }
+.sb-ways { display: flex; gap: 8px; align-items: stretch; }
+/* the plates rise in one after another */
+.sb-hud.is-deck .sb-deck__l > *, .sb-hud.is-deck .sb-way, .sb-hud.is-deck .sb-deck__r > * { animation: sb-deck-in 0.38s cubic-bezier(0.2, 1.05, 0.4, 1) both; animation-delay: calc(var(--i, 0) * 55ms); }
+
+/* a way in: a window on the place, what it stands at, how far it has got */
+.sb-way { position: relative; display: grid; grid-template-columns: 92px 118px; gap: 7px; padding: 6px 7px 6px 6px; box-sizing: border-box; pointer-events: auto; cursor: pointer; }
+.sb-way:hover { background: linear-gradient(180deg, var(--sb-plate-hover), var(--sb-plate-lo)); }
+.sb-way__pic { position: relative; width: 92px; height: 84px; background: var(--sb-well); box-shadow: 0 0 0 1px var(--sb-btn-edge), 0 0 0 2px var(--bhud-frame); overflow: hidden; }
+/* a live picture: only its canvas's first --w by --h px are painted, and they fill its frame (siege-battle-hud.js pane) */
+.sb-live { display: block; width: calc(100% * 256 / var(--w)); height: calc(100% * 256 / var(--h)); image-rendering: pixelated; }
+.sb-way__pic::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 10px var(--sb-vignette); pointer-events: none; }
+.sb-stamp { position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; padding: 1px 0; text-align: center; font-size: 10.5px; letter-spacing: 2px; text-transform: uppercase; background: var(--sb-stamp); color: var(--accent-gold-bright); animation: sb-stamp-in 0.24s ease-out both; }
+.sb-stamp[data-t="bad"] { color: var(--sb-held-text); background: var(--sb-held-dark); }
+.sb-way__b { display: flex; flex-direction: column; min-width: 0; }
+.sb-way__top { display: flex; align-items: baseline; justify-content: space-between; gap: 4px; }
+.sb-way__top .sb-k { letter-spacing: 1.5px; }
+.sb-way__men { display: inline-flex; align-items: center; gap: 2px; font-size: 13px; color: var(--text-title); font-variant-numeric: tabular-nums; }
+.sb-way__men em, .sb-res__n em { font-style: normal; }
+.sb-way__men .roman-ico { width: 12px; height: 12px; color: var(--tb-glyph); }
+.sb-way__work { margin-top: 3px; font-size: 13px; line-height: 1.15; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sb-way__word { font-size: 13px; color: var(--accent-gold-bright); }
+.sb-way__word:empty { display: none; }
+/* its meter: a pip a blow; a rule for what runs on */
+.sb-pips { display: flex; gap: 2px; margin-top: 4px; height: 7px; }
+.sb-pips u { flex: 1; background: var(--sb-well); box-shadow: inset 0 0 0 1px var(--accent-bronze-deep); text-decoration: none; }
+.sb-pips u.on { background: var(--sb-pip, var(--accent-gold-soft)); box-shadow: inset 0 1px 0 var(--bhud-sheen); }
+.sb-rule { position: relative; margin-top: 4px; height: 7px; background: var(--sb-well); box-shadow: inset 0 0 0 1px var(--accent-bronze-deep); }
+.sb-rule i { position: absolute; left: 0; top: 0; bottom: 0; width: var(--v, 0); background: var(--sb-pip, var(--accent-gold-soft)); box-shadow: inset 0 1px 0 var(--bhud-sheen); transition: width 0.25s linear; }
+/* how far along this way: the wall, its street, the centre */
+.sb-track { display: flex; align-items: center; margin-top: auto; padding-top: 4px; }
+.sb-track b { flex: none; width: 9px; height: 9px; background: var(--sb-well); box-shadow: inset 0 0 0 1px var(--accent-bronze-dark); }
+.sb-track i { flex: 1; height: 1px; background: var(--accent-bronze-deep); }
+.sb-track b.is-done { background: var(--accent-gold-soft); box-shadow: inset 0 1px 0 var(--bhud-sheen); }
+.sb-track b.is-on { background: var(--accent-gold-bright); box-shadow: 0 0 6px var(--bhud-glow); }
+.sb-track b.is-barred { background: var(--sb-held); }
+.sb-track b.is-fire { background: var(--sb-fire); box-shadow: 0 0 6px var(--sb-fire); }
+.sb-track__w { margin-left: 6px; font-size: 10px; letter-spacing: 1px; color: var(--text-faint); text-transform: uppercase; white-space: nowrap; }
+/* its state: the frame's; a flash as it changes */
+.sb-way[data-s="worked"] { border-color: var(--accent-bronze); }
+.sb-way[data-s="held"] { border-color: var(--sb-held); box-shadow: inset 0 0 0 1px var(--sb-held-glow), 0 0 14px var(--sb-held-glow), var(--bhud-drop); --sb-pip: var(--sb-held); }
+.sb-way[data-s="won"] { border-color: var(--accent-gold-soft); box-shadow: inset 0 0 0 1px var(--bhud-frame-hi), 0 0 12px var(--sb-won-glow), var(--bhud-drop); }
+.sb-way[data-s="lost"] { border-color: var(--sb-held); }
+.sb-way[data-s="lost"] .sb-way__pic, .sb-way[data-s="lost"] .sb-way__b { filter: saturate(0.6) brightness(0.8); }
+.sb-way--foe { --sb-pip: var(--sb-held); }
+.sb-way--dim .sb-way__pic canvas { opacity: 0.45; }
+.sb-way.is-flash::after { content: ""; position: absolute; inset: -2px; border: 2px solid var(--accent-gold-bright); pointer-events: none; animation: sb-flash 0.6s ease-out forwards; }
+.sb-way[data-s="held"].is-flash::after, .sb-way[data-s="lost"].is-flash::after { border-color: var(--sb-held); }
+/* an answer rises from its way, as wide as it */
+.sb-asks { position: absolute; left: -2px; right: -2px; bottom: calc(100% + 8px); display: flex; flex-direction: column; gap: 5px; z-index: 2; }
+.sb-ask { position: relative; display: flex; align-items: center; gap: 5px; padding: 4px; white-space: nowrap; background: linear-gradient(180deg, var(--sb-plate-hi), var(--sb-plate-lo)); border: 2px solid var(--accent-gold-soft); box-shadow: var(--bhud-drop); animation: sb-ask-in 0.26s cubic-bezier(0.2, 1.3, 0.4, 1) both; }
+.sb-ask .sb-btn { flex: 1 1 0; padding: 0 6px; }
+.sb-ask[data-t="held"] { border-color: var(--sb-held); }
+.sb-ask:last-child::after { content: ""; position: absolute; left: 50%; bottom: -7px; width: 8px; height: 8px; margin-left: -4px; background: var(--sb-plate-lo); border: solid var(--accent-gold-soft); border-width: 0 2px 2px 0; transform: rotate(45deg) scale(0.9); }
+.sb-ask[data-t="held"]:last-child::after { border-color: var(--sb-held); }
+.sb-ask.is-out { animation: sb-ask-out 0.17s ease-in forwards; pointer-events: none; }
+.sb-ask.is-out .sb-btn { pointer-events: none; }
+/* holding the walls, at Stand to: a way's men, − + to and from the reserve */
+.sb-step { display: flex; align-items: center; gap: 5px; margin-top: auto; }
+.sb-step b { flex: 1; text-align: center; font-weight: normal; font-size: 15px; color: var(--text-title); font-variant-numeric: tabular-nums; }
+
+/* the battery: its engines at work, each on its own ground; its aim, on the place itself */
+.sb-bat { box-sizing: border-box; width: 354px; padding: 6px 8px 7px; pointer-events: auto; }
+.sb-bat__top { display: flex; align-items: center; gap: 8px; height: 40px; }
+.sb-bat__id { flex: none; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.sb-bat__sum { font-size: 12px; color: var(--text-muted); white-space: nowrap; }
+.sb-engs { display: flex; gap: 4px; margin-left: auto; }
+.sb-eng { position: relative; width: 50px; height: 38px; background: var(--sb-well); box-shadow: 0 0 0 1px var(--sb-btn-edge), 0 0 0 2px var(--bhud-frame); overflow: hidden; }
+.sb-eng__r { position: absolute; left: 1px; right: 1px; bottom: 1px; height: 3px; background: var(--sb-stamp); }
+.sb-eng__r i { display: block; height: 100%; background: var(--accent-gold-soft); transform: scaleX(var(--v, 1)); transform-origin: 0 50%; }
+.sb-eng--foe .sb-eng__r i { background: var(--sb-held); }
+.sb-aim { display: grid; grid-template-columns: 50px repeat(3, 1fr) 56px; gap: 3px; margin-top: 6px; }
+.sb-seg { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 46px; padding: 0 0 2px; box-sizing: border-box; overflow: hidden; cursor: pointer; background: var(--sb-well); border: 1px solid var(--accent-bronze-deep); color: var(--text-muted); font: 11px var(--font-serif); letter-spacing: 0.3px; pointer-events: auto; transition: transform 0.05s; }
+.sb-seg canvas { position: absolute; left: 0; top: 0; opacity: 0.66; transition: opacity 0.12s; }
+.sb-seg__l { position: relative; z-index: 2; padding: 0 4px; background: var(--sb-stamp); }
+.sb-seg:hover:not(:disabled) { border-color: var(--accent-bronze); color: var(--accent-gold-soft); }
+.sb-seg:hover:not(:disabled) canvas { opacity: 0.88; }
+.sb-seg:active:not(:disabled) { transform: translateY(1px); }
+.sb-seg:disabled { cursor: default; opacity: 0.4; filter: grayscale(0.8); }
+.sb-seg[aria-pressed="true"] { border-color: var(--sb-aim); color: var(--sb-aim-text); box-shadow: inset 0 0 0 1px var(--sb-aim), 0 0 9px var(--sb-aim-glow); }
+.sb-seg[aria-pressed="true"] canvas { opacity: 1; }
+/* the reticle's corners on the chosen place, closing on it */
+.sb-seg[aria-pressed="true"]::before { content: ""; position: absolute; z-index: 1; inset: 4px 7px 16px; animation: sb-lock 0.22s ease-out both; background:
+  linear-gradient(var(--sb-aim), var(--sb-aim)) 0 0 / 7px 2px no-repeat, linear-gradient(var(--sb-aim), var(--sb-aim)) 0 0 / 2px 7px no-repeat,
+  linear-gradient(var(--sb-aim), var(--sb-aim)) 100% 0 / 7px 2px no-repeat, linear-gradient(var(--sb-aim), var(--sb-aim)) 100% 0 / 2px 7px no-repeat,
+  linear-gradient(var(--sb-aim), var(--sb-aim)) 0 100% / 7px 2px no-repeat, linear-gradient(var(--sb-aim), var(--sb-aim)) 0 100% / 2px 7px no-repeat,
+  linear-gradient(var(--sb-aim), var(--sb-aim)) 100% 100% / 7px 2px no-repeat, linear-gradient(var(--sb-aim), var(--sb-aim)) 100% 100% / 2px 7px no-repeat; }
+.sb-seg__clear { position: absolute; z-index: 2; right: 2px; top: 2px; width: 12px; height: 12px; color: var(--fx-gain); animation: sb-pop 0.25s both; }
+.sb-bat__note { margin-top: 4px; min-height: 14px; font-size: 11.5px; color: var(--text-faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sb-bat__note b { font-weight: normal; color: var(--accent-gold-soft); }
+.sb-bat__note[data-t="warn"] { color: var(--bhud-danger-text); }
+.sb-foes { display: inline-flex; align-items: center; gap: 2px; margin-left: 5px; }
+.sb-foes u { width: 7px; height: 9px; background: var(--sb-held); box-shadow: inset 0 0 0 1px var(--sb-btn-edge); text-decoration: none; }
+.sb-foes u.off { background: var(--sb-well); box-shadow: inset 0 0 0 1px var(--accent-bronze-deep); }
+
+/* the reserve */
+.sb-res { position: relative; box-sizing: border-box; width: 124px; padding: 7px 9px; display: flex; flex-direction: column; pointer-events: auto; }
+.sb-res__n { display: flex; align-items: center; gap: 6px; margin-top: 3px; font-size: 26px; line-height: 1; color: var(--text-title); font-variant-numeric: tabular-nums; }
+.sb-res__n .roman-ico { width: 22px; height: 22px; color: var(--tb-glyph); }
+.sb-res__sub { margin-top: 6px; font-size: 12px; color: var(--text-muted); white-space: nowrap; }
+.sb-res__sub b { font-weight: normal; color: var(--text-title); }
+.sb-res[data-s="alarm"] { border-color: var(--sb-held); box-shadow: inset 0 0 0 1px var(--sb-held-glow), 0 0 14px var(--sb-held-glow), var(--bhud-drop); }
+.sb-res[data-s="alarm"] .sb-res__sub, .sb-res[data-s="alarm"] .sb-res__sub b { color: var(--bhud-danger-text); }
+.sb-res[data-s="none"] { filter: saturate(0.6) brightness(0.82); }
+
+/* Order the storm: the one great button */
+.sb-go-wrap { position: absolute; left: 50%; bottom: calc(100% + 14px); display: flex; align-items: center; gap: 8px; transform: translateX(-50%); animation: sb-go-in 0.46s cubic-bezier(0.2, 1.4, 0.4, 1) 0.28s both; }
+.sb-go-wrap .ii-q { flex: none; pointer-events: auto; }
+.sb-go {
+  display: flex; align-items: center; gap: 14px; padding: 12px 34px; white-space: nowrap; pointer-events: auto; cursor: pointer;
+  background: linear-gradient(180deg, var(--sb-go-a) 0%, var(--sb-go-b) 55%, var(--sb-go-c) 100%);
+  border: 2px solid var(--accent-gold-soft); border-bottom-color: var(--sb-go-edge); border-radius: 2px;
+  box-shadow: inset 0 0 0 1px var(--sb-go-sheen), inset 0 2px 0 var(--sb-go-sheen), 0 3px 0 var(--sb-go-edge), 0 6px 14px var(--sb-go-shade), 0 0 22px var(--sb-won-glow);
+  color: var(--sb-go-text); font: 20px var(--font-serif); letter-spacing: 6px; text-transform: uppercase; text-shadow: 0 2px 0 var(--sb-go-shade);
+  transition: filter 0.08s, transform 0.05s;
+}
+.sb-go .roman-ico { width: 24px; height: 24px; color: var(--accent-gold-bright); }
+.sb-go:hover { filter: brightness(1.16); }
+.sb-go:active { transform: translateY(3px); box-shadow: inset 0 0 0 1px var(--sb-go-sheen), 0 0 0 var(--sb-go-edge), 0 2px 8px var(--sb-go-shade); }
+.sb-go--hold { background: linear-gradient(180deg, var(--sb-gold-hi), var(--sb-gold-lo)); border-bottom-color: var(--sb-btn-edge); }
+.sb-go-wrap.is-out { animation: sb-go-out 0.24s ease-in forwards; pointer-events: none; }
+.sb-go-wrap.is-out .sb-go { pointer-events: none; }
+
+/* the storm's end, a moment over the field before its result (press to go on) */
+.sb-end { position: absolute; left: 50%; top: 38%; transform: translate(-50%, -50%); padding: 18px 46px; text-align: center; pointer-events: auto; cursor: pointer; border-color: var(--accent-gold-soft); animation: sb-end-in 0.42s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+.sb-end b { display: block; font-weight: normal; font-size: 24px; letter-spacing: 3px; color: var(--accent-gold-bright); text-shadow: 0 2px 0 var(--sb-go-shade); }
+.sb-end[data-win="no"] { border-color: var(--bhud-danger); }
+.sb-end[data-win="no"] b { color: var(--bhud-danger-text); }
+
+@keyframes sb-pulse { 50% { opacity: 0.55; } }
+@keyframes sb-fade-in { from { opacity: 0; } }
+@keyframes sb-ban-in { from { opacity: 0; transform: translate(-50%, -14px); } }
+@keyframes sb-left-in { from { opacity: 0; transform: translateX(-14px); } }
+@keyframes sb-right-in { from { opacity: 0; transform: translateX(14px); } }
+@keyframes sb-deck-in { from { opacity: 0; transform: translateY(26px); } }
+@keyframes sb-ask-in { from { opacity: 0; transform: translateY(12px) scale(0.96); } }
+@keyframes sb-ask-out { to { opacity: 0; transform: translateY(8px) scale(0.97); } }
+@keyframes sb-go-in { from { opacity: 0; transform: translateX(-50%) translateY(18px) scale(0.92); } }
+@keyframes sb-go-out { to { opacity: 0; transform: translateX(-50%) translateY(10px) scale(0.96); } }
+@keyframes sb-lift { from { opacity: 0; transform: translateY(5px); } 12% { opacity: 1; transform: none; } 70% { opacity: 1; } to { opacity: 0; transform: translateY(-7px); } }
+@keyframes sb-nerve-up { from { box-shadow: 0 0 0 1px var(--accent-gold-bright), 0 0 10px var(--sb-won-glow); } }
+@keyframes sb-nerve-down { from { box-shadow: 0 0 0 1px var(--sb-held), 0 0 10px var(--sb-held-glow); } }
+@keyframes sb-log-in { from { opacity: 0; transform: translateY(-8px); } }
+@keyframes sb-log-out { to { opacity: 0; transform: translateY(-6px); } }
+@keyframes sb-big-in { from { opacity: 0; transform: scale(1.22); } }
+@keyframes sb-stamp-in { from { opacity: 0; transform: translateY(100%); } }
+@keyframes sb-pop { from { opacity: 0; transform: scale(0.4); } }
+@keyframes sb-flash { from { opacity: 1; } to { opacity: 0; } }
+@keyframes sb-lock { from { opacity: 0; transform: scale(1.35); } }
+@keyframes sb-end-in { from { opacity: 0; transform: translate(-50%, -50%) scale(1.18); } }
+@media (prefers-reduced-motion: reduce) {
+  .sb-hud:not(.is-veiled) .sb-ban, .sb-hud:not(.is-veiled) .sb-left, .sb-hud:not(.is-veiled) .sb-plan,
+  .sb-hud.is-deck .sb-deck__l > *, .sb-hud.is-deck .sb-way, .sb-hud.is-deck .sb-deck__r > *,
+  .sb-hud .sb-ask, .sb-hud .sb-ask.is-out, .sb-hud .sb-log__l, .sb-hud .sb-log__l--big, .sb-hud .sb-log__l.is-out, .sb-hud .sb-pin__f, .sb-hud .sb-pin .roman-ico, .sb-hud .sb-stamp, .sb-hud .sb-tag, .sb-hud .sb-hold,
+  .sb-hud .sb-day.is-low, .sb-hud .sb-go-wrap, .sb-hud .sb-go-wrap.is-out, .sb-hud .sb-end, .sb-hud .sb-seg__clear, .sb-hud .sb-seg[aria-pressed="true"]::before, .sb-hud .sb-way.is-flash::after, .sb-hud .sb-nerve__track, .sb-hud .sb-nerve__lift { animation: none; }
+}
+
+/* A short window: the deck keeps its verbs and its states, loses its small print */
+@media (max-height: 560px) {
+  .sb-way { grid-template-columns: 74px 108px; }
+  .sb-way__pic { width: 74px; height: 62px; }
+  .sb-pips, .sb-rule, .sb-track__w, .sb-bat__note, .sb-res__sub, .sb-steps { display: none; }
+  .sb-way__work { font-size: 16px; }
+  .sb-way__word { font-size: 15px; }
+  .sb-k { font-size: 12px; letter-spacing: 1.5px; }
+  .sb-way__men { font-size: 16px; }
+  .sb-bat__top { height: 30px; }
+  .sb-eng { height: 30px; width: 42px; }
+  .sb-seg { height: 38px; font-size: 13px; }
+  .sb-log { top: 62px; }
+}

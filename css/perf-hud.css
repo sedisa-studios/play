@@ -1,0 +1,31 @@
+/* The frame counter and drop recorder (js/perf-hud.js): F3 on a PC, three fingers on a phone. Over everything, small, under the top bar on the right, where no card or button of the game's stands. */
+.perf-hud {
+  position: fixed;
+  right: 8px;
+  top: 110px;
+  z-index: var(--z-splash);
+  max-width: 460px;
+  padding: 6px 10px;
+  background: var(--surface-solid);
+  border: 1px solid var(--accent-gold-border);
+  color: var(--text-main);
+  font: 12px/1.45 var(--font-mono);
+}
+.perf-hud[hidden] { display: none; }
+.perf-hud__line { color: var(--accent-gold-bright); font-size: 14px; white-space: nowrap; }
+.perf-hud__drops { margin: 3px 0 5px; white-space: pre-line; }
+.perf-hud__foot { display: flex; gap: 6px; }
+.perf-hud__parts { flex-wrap: wrap; margin-top: 6px; }
+.perf-hud__btn {
+  flex: 1;
+  padding: 3px 8px;
+  background: transparent;
+  border: 1px solid var(--accent-gold-border);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.perf-hud__copy { position: fixed; left: 0; top: 0; width: 1px; height: 1px; opacity: 0; }
+body.is-touch-build .perf-hud { font-size: 20px; max-width: 760px; }
+body.is-touch-build .perf-hud__line { font-size: 24px; }
+body.is-touch-build .perf-hud__btn { padding: 10px 14px; }

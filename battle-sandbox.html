@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Imperium Invictum — Battle Sandbox</title>
+
+<!-- MUST be the first inline script — campaign-side files guard on this. -->
+<script>window._sandboxMode = true;</script>
+
+<!-- Same fixed wide layout viewport as mobile.html: the battle DOM below is
+     mirrored from index.html and mobile.css tunes it for exactly 1800px, so the
+     touch build must lay this page out the same way. Desktop browsers ignore the
+     viewport tag entirely, so the PC sandbox is unaffected. -->
+<meta name="viewport" content="width=1800, viewport-fit=cover, user-scalable=no">
+<!-- The page opens on the loading screen (below): its wordmark's face (base.css's Cinzel) loads
+     while the stylesheets do, so the first paint has it, as the front door's last frame did. -->
+<script>
+  document.fonts.add(new FontFace('Cinzel', "url('assets/fonts/Cinzel-var.ttf')", { weight: '400 900' }));
+  document.fonts.load("700 1em 'Cinzel'");
+  // (a new player's first battle, first-battle.js: the title hangs in the morning's sky from the first paint)
+  if (new URLSearchParams(location.search).get('first') === '1') document.documentElement.classList.add('is-first-battle');
+</script>
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/mobile.css">
+<link rel="stylesheet" href="css/battle-sandbox.css">
+</head>
+<body>
+
+<!-- The loading screen this page opens on: the veil the front door left on (front-door.js
+     leaveFor, front-door.css). It fades once the field is painted, and comes back over the page
+     on ‹ Title (battle-sandbox-ui.js). First in the body: the page paints once while the script
+     below waits for the stylesheets, and that frame must already be this one. -->
+<div id="loading-screen" class="fd-veil is-titled">
+  <div class="fd-open">
+    <div class="fd-plate">
+      <img class="fd-plate__eagle" src="img/title/eagle.png" alt="">
+      <div class="fd-tab">
+        <img class="fd-tab__stone" src="img/title/tablet.png" alt="">
+        <h1 class="fd-tab__title">Imperivm · Invictvm</h1>
+        <div class="fd-tab__line">Senatvs · Popvlvsqve · Romanvs</div>
+      </div>
+      <div class="fd-plate__sub">The Unconquered Republic</div>
+    </div>
+  </div>
+  <div class="fd-loading"><div id="loading-bar-wrap"><div id="loading-bar"></div></div><div id="loading-phrase">Exercitus Mustratur…</div></div>
+</div>
+<!-- The bar's glint keeps to the wall clock, so it runs on unbroken from one page to the next -->
+<script>
+  document.getElementById('loading-bar').getAnimations().forEach(a => { a.startTime = -(performance.timeOrigin % a.effect.getTiming().duration); });
+</script>
+
+<!-- Touch build flag. This page is shared by both builds, so unlike mobile.html
+     it can't hardcode the class — the front door's Custom Battle links here with
+     ?touch=1 from the mobile build (front-door.js).
+     Must run before the scripts at the end of <body>, which read it at parse time. -->
+<script>
+  if (new URLSearchParams(location.search).get('touch') === '1') {
+    document.body.classList.add('is-touch-build');
+  }
+</script>
+
+<!-- ────────── THE CUSTOM BATTLE SCREEN ──────────
+     One screen (docs/features/Implemented/custom-battle-v2.md): the sides hold who fights and with what, the
+     centre where and when, docked at the bottom, the chosen field painted behind it all as the
+     live preview; the measuring tools fold under Lab. battle-sandbox-ui.js builds it from the
+     config; battle-sandbox.js writes the runs' results into #sbx-batch-results. -->
+<div id="sandbox-config-root">
+  <canvas class="cb__bg" id="cb-bg" aria-hidden="true"></canvas>
+  <div class="cb__shade"></div>
+  <div class="cb-frame">
+    <header class="cb-top" id="cb-top"></header>
+    <div class="cb-body" id="cb-body"></div>
+    <div class="cb-labbox cb-panel" id="cb-lab" hidden>
+      <div id="cb-lab-tools"></div>
+      <div id="sbx-batch-results"></div>
+    </div>
+    <!-- The one open list (an omen, a skill, a preset): last, so it lies over every panel -->
+    <div class="cb-menu" id="cb-menu" hidden></div>
+  </div>
+</div>
+
+<!-- ────────── Hidden stub elements that battle.js dereferences unconditionally ────────── -->
+<div id="maparea" style="display:none"></div>
+<button id="btn-endturn" style="display:none"></button>
+<div id="game" style="display:none"></div>
+
+<!-- ────────── BATTLE DOM — a verbatim copy of index.html's #battlearea (and so
+     mobile.html's). Re-copy it when that changes. Hidden by layout.css until a
+     battle shows it. ────────── -->
+<div id="omen-wheel-root" aria-hidden="true"></div>
+
+<div id="battlearea">
+  <canvas id="bcanvas"></canvas>
+
+  <!-- BATTLE HUD (battle-graphics-v2 Phase 7): floats over the full-window canvas.
+       Land and naval share it; battle-hud.js (II.battle.hud) fills and syncs it. -->
+  <div id="battle-hud" class="bhud">
+    <div class="bhud__top">
+      <div class="bhud__col bhud__col--atk">
+        <div class="bhud__sim">
+          <button class="bhud__btn roman-battle-pause" id="bcmd-pause" title="Pause / Resume">Pause</button>
+          <button class="bhud__btn roman-battle-speed" id="bcmd-speed" title="Cycle speed (Space)">Speed 1x</button>
+          <button class="bhud__btn bhud__btn--retreat roman-battle-retreat" id="bcmd-retreat" title="Retreat (R)">Retreat</button>
+        </div>
+        <section class="bhud__card bhud__card--atk" data-side="atk" aria-label="Attacker">
+          <button class="bhud__card-head" type="button" aria-expanded="true" title="Show / hide details">
+            <span class="bhud__comp" aria-hidden="true"><span class="bhud__comp-seg" data-row="hinf"></span><span class="bhud__comp-seg" data-row="linf"></span><span class="bhud__comp-seg" data-row="cav"></span><span class="bhud__comp-seg" data-row="arc"></span></span>
+            <span class="bhud__kills" title="Enemies slain"><span class="bhud__kills-ico roman-ico roman-ico--gladii" aria-hidden="true"></span><span data-hud="kills">0</span></span>
+          </button>
+          <div class="bhud__card-body">
+            <ul class="bhud__rows" data-hud="rows"></ul>
+            <div class="bhud__orders" id="btac-modifiers"></div>
+            <div class="bhud__omen" id="bhud-omen" hidden><div id="bhud-omen-badge" class="hud-badge"></div></div>
+            <div class="bhud__general" data-hud="general" hidden><span class="bhud__general-name" data-hud="general-name"></span> <span class="bhud__general-meta" data-hud="general-meta"></span></div>
+            <ul class="bhud__bonuses" data-hud="bonuses"></ul>
+          </div>
+        </section>
+      </div>
+
+      <div class="bhud__mid">
+        <div class="bhud__banner">
+          <div class="bhud__sides">
+            <div class="bhud__name bhud__name--atk" data-hud="atk-name">Rome</div>
+            <div class="bhud__morale">
+              <span class="bhud__mor-num" data-hud="atk-morale-num" data-mortip="atk" data-tip>100</span>
+              <div class="bhud__mor-side bhud__mor-side--atk" data-mortip="atk" data-tip>
+                <div class="bhud__mor-track bhud__mor-track--atk"><div class="bhud__mor-fill" data-hud="atk-morale"></div></div>
+                <span class="bhud__band" data-hud="atk-band"></span>
+              </div>
+              <span class="bhud__crest" aria-hidden="true"></span>
+              <div class="bhud__mor-side bhud__mor-side--def" data-mortip="def" data-tip>
+                <div class="bhud__mor-track bhud__mor-track--def"><div class="bhud__mor-fill" data-hud="def-morale"></div></div>
+                <span class="bhud__band" data-hud="def-band"></span>
+              </div>
+              <span class="bhud__mor-num" data-hud="def-morale-num" data-mortip="def" data-tip>100</span>
+            </div>
+            <div class="bhud__name bhud__name--def" data-hud="def-name">Defenders</div>
+          </div>
+          <div class="bhud__mortip" id="bhud-mortip" hidden></div>
+          <ol class="bhud__phases">
+            <li class="bhud__phase" data-phase="advancing">Advance</li>
+            <li class="bhud__phase" data-phase="fighting">Joined</li>
+            <li class="bhud__phase" data-phase="climax">Climax</li>
+            <li class="bhud__phase" data-phase="over">Resolution</li>
+          </ol>
+        </div>
+        <div class="bhud__log" id="battle-log-events" aria-live="polite"></div>
+      </div>
+
+      <div class="bhud__col bhud__col--def">
+        <div class="bhud__chip bhud__field">
+          <div class="bhud__field-name" data-hud="terrain-name">Open Plains</div>
+          <div class="bhud__field-desc" data-hud="terrain-desc">No modifier</div>
+          <div class="bhud__timer" data-hud="timer">0:00</div>
+        </div>
+        <section class="bhud__card bhud__card--def" data-side="def" aria-label="Defender">
+          <button class="bhud__card-head" type="button" aria-expanded="true" title="Show / hide details">
+            <span class="bhud__comp" aria-hidden="true"><span class="bhud__comp-seg" data-row="hinf"></span><span class="bhud__comp-seg" data-row="linf"></span><span class="bhud__comp-seg" data-row="cav"></span><span class="bhud__comp-seg" data-row="arc"></span></span>
+            <span class="bhud__kills" title="Enemies slain"><span class="bhud__kills-ico roman-ico roman-ico--gladii" aria-hidden="true"></span><span data-hud="kills">0</span></span>
+          </button>
+          <div class="bhud__card-body">
+            <ul class="bhud__rows" data-hud="rows"></ul>
+            <ul class="bhud__bonuses" data-hud="bonuses"></ul>
+          </div>
+        </section>
+      </div>
+    </div>
+
+
+    <div class="bhud__dock">
+      <div class="bhud__group" role="group" aria-label="Mentality">
+        <span class="bhud__group-label">Mentality</span>
+        <div class="bhud__seg">
+          <button class="bhud__seg-btn" id="bcmd-defensive">Defensive</button>
+          <button class="bhud__seg-btn active" id="bcmd-balanced">Balanced</button>
+          <button class="bhud__seg-btn" id="bcmd-aggressive">Aggressive</button>
+        </div>
+      </div>
+      <div class="bhud__group" role="group" aria-label="Formation">
+        <span class="bhud__group-label">Formation</span>
+        <div class="bhud__seg">
+          <button class="bhud__seg-btn active" id="bcmd-standard" data-formation="standard">Line</button>
+          <button class="bhud__seg-btn" id="bcmd-wedge" data-formation="wedge">Wedge</button>
+          <button class="bhud__seg-btn" id="bcmd-signature" data-formation="testudo">Testudo</button>
+        </div>
+      </div>
+      <div class="bhud__group" id="bhud-rally" role="group" aria-label="Rally" hidden>
+        <span class="bhud__group-label">Rally</span>
+        <button class="bhud__seg-btn bhud__rally" id="bcmd-rally">Rally · 1</button>
+      </div>
+    </div>
+
+    <div class="bhud__reforming" id="battle-reforming" hidden>Reforming…</div>
+    <button class="bhud__charge" id="battle-charge-btn" hidden><span class="roman-ico roman-ico--gladii" aria-hidden="true"></span>Order the charge!</button>
+  </div>
+</div>
+
+<!-- Battle result card — floats over the live battlefield. Land and naval share it;
+     battle-hud.js fills it (battle-graphics-v2 Phase 7). -->
+<div id="battle-result-overlay" class="brc" hidden>
+  <div class="brc__inner">
+    <header class="brc__banner">
+      <div class="brc__title" data-brc="title">Victory</div>
+      <div class="brc__subtitle" data-brc="subtitle"></div>
+      <div class="brc__honor" data-brc="honor"></div>
+    </header>
+    <div class="brc__sides">
+      <section class="brc__side" data-brc="side-0"><h3 class="brc__side-name"></h3><div class="brc__stats"></div></section>
+      <section class="brc__side" data-brc="side-1"><h3 class="brc__side-name"></h3><div class="brc__stats"></div></section>
+    </div>
+    <div class="brc__tiers" id="brc-tier-wrap" hidden>
+      <div class="brc__tiers-title" id="brc-tier-title"></div>
+      <div class="brc__tiers-sub" id="brc-tier-sub"></div>
+      <div class="brc__tiers-lines" id="brc-tier-lines"></div>
+      <div class="brc__tiers-hint" id="brc-tier-hint"></div>
+    </div>
+    <div class="brc__context" data-brc="context"></div>
+    <div class="brc__actions">
+      <button id="brc-other" class="brc__continue" hidden></button>
+      <button id="brc-continue" class="brc__continue roman-send-btn" data-sfx="none">Continue</button>
+    </div>
+  </div>
+</div>
+
+<!-- ────────── RESULT CARD (shown after battle ends) ────────── -->
+
+<!-- ────────── SCRIPT LOAD ORDER (minimal — campaign UI omitted) ────────── -->
+<script src="js/data-world.js"></script>
+<script src="js/data-units-combat.js"></script>
+<script src="js/data-units-special.js"></script>
+<script src="js/data-unit-tiers.js"></script>
+<script src="js/data-game.js"></script>
+<script src="js/data-standards.js"></script>
+<script src="js/data-weather.js"></script>
+<script src="js/data-politics.js"></script>
+<script src="js/data-siege.js"></script>
+<script src="js/data-flavour.js"></script>
+<script src="js/data-audio.js"></script>
+<script src="js/data-battle-rts.js"></script>
+<script src="js/data-battle-rts-lands.js"></script>
+<script src="js/data-battle-sea.js"></script>
+<script src="js/data-starts.js"></script>
+<script src="js/data.js"></script>
+<script src="js/state.js"></script>
+<script src="js/joined-01.js"></script>
+<script src="js/economy.js"></script>
+<script src="js/treasury-strain.js"></script>
+<script src="js/utils.js"></script>
+<script src="js/embed.js"></script>
+<!-- (its towns’ styles — STYLES, the palettes the country round a battle’s field is built in: battle-rts-country.js) -->
+<script src="js/map-towns.js"></script>
+<script src="js/edition.js"></script>
+<script src="js/flavour.js"></script>
+<script src="js/romanization.js"></script>
+<script src="js/generals.js"></script>
+<script src="js/standards.js"></script>
+<script src="js/troop-trees.js"></script>
+<script src="js/joined-11.js"></script>
+<script src="js/armies.js"></script>
+<script src="js/armies-aboard.js"></script>
+<script src="js/armies-naval.js"></script>
+<script src="js/armies-special.js"></script>
+<script src="js/ai.js"></script>
+<script src="js/difficulty.js"></script>
+<script src="js/ai-battle.js"></script>
+<script src="js/unit-sprites-parts.js"></script>
+<script src="js/unit-sprites-gait.js"></script>
+<script src="js/unit-sprites-parts-cav.js"></script>
+<script src="js/unit-sprites-parts-beasts.js"></script>
+<script src="js/unit-sprites-tiers.js"></script>
+<script src="js/unit-sprites.js"></script>
+<script src="js/joined-18.js"></script>
+<script src="js/data-unit-cards.js"></script>
+<script src="js/joined-19.js"></script>
+<script src="js/battle-spawn.js"></script>
+<script src="js/battle-formation.js"></script>
+<script src="js/joined-20.js"></script>
+<!-- Battle engine v2 (docs/features/Implemented/battle-engine-v2.md): every Simple field battle (§20). -->
+<script src="js/joined-21.js"></script>
+<script src="js/joined-22.js"></script>
+<script src="js/omens.js"></script>
+<script src="js/joined-23.js"></script>
+<!-- The omens in 3D (docs/features/Implemented/omens-3d.md): the stage, the peoples' camps, the scene. -->
+<!-- The camp and its rite dress their figures in the side's kit (omen-camp-art.js, omen-rites-art.js). -->
+<script src="js/map-hosts.js"></script>
+<script src="js/vignette-art.js"></script>
+<script src="js/joined-24.js"></script>
+<script src="js/battle.js"></script>
+<script src="js/battle-vfx.js"></script>
+<script src="js/battle-hud.js"></script>
+<script src="js/joined-25.js"></script>
+<script src="js/intro.js"></script>
+<!-- The custom battle screen draws the dock's own cards and the ? marks. -->
+<script src="js/help-marks.js"></script>
+<script src="js/army-bar.js"></script>
+<script src="js/battle-sandbox.js"></script>
+<script src="js/first-battle.js"></script>
+<script src="js/battle-sandbox-ui.js"></script>
+
+<!-- Touch layer — same trio mobile.html loads, in the same order. Each one
+     self-gates on body.is-touch-build (perf-hud on a 3-finger tap), so on the PC
+     sandbox they are inert. touch-input.js finds no map/minimap here and no-ops;
+     mobile-ui.js contributes its long-press → tooltip bridge. -->
+<script src="js/joined-30.js"></script>
+<script src="js/perf-hud.js"></script>
+
+</body>
+</html>

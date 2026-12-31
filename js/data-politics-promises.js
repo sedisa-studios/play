@@ -1,0 +1,243 @@
+// ─────────────────────────────────────────────────────────────────────────────
+// data-politics-promises.js — what a group in power asks of you, and what keeping or breaking it brings
+// (docs/features/Implemented/politics-promises.md). Pure data; politics-promises.js runs it.
+//   POLITICS_PROMISE_ASKS     by stance: what a group may ask, its goal, how many on its first, second and third promise
+//   POLITICS_PROMISE_REWARDS  by stance: what keeping it may give, as an event's effects (random-events.js _evApply)
+//   POLITICS_PROMISE_COSTS    by stance: what breaking it may cost, the same way
+//   POLITICS_PROMISE_GROUPS   each people's groups: their promise's name, what they lean to, their great reward (kept on
+//                             the third promise), the words of the card when it is kept or broken
+// Effects use the events' keys; `turns` in gold is a share of a turn's income, fixed when the promise is made. Two keys are
+// this file's own: `skill` (a skill for one of its officers) and `resign` (one of its officers leaves your service).
+// ─────────────────────────────────────────────────────────────────────────────
+
+/** Asks: glyph, words for one and for many ({n}), the goal, and the count on promise 1, 2 and 3 of a run. */
+const POLITICS_PROMISE_ASKS = {
+  war: {
+    battles:  { glyph: 'gladii', one: 'Win a battle', many: 'Win {n} battles', goal: 'battles', n: [1, 2, 3] },
+    towns:    { glyph: 'urbs', one: 'Take a town', many: 'Take {n} towns', goal: 'towns', n: [1, 2, 3] },
+    units:    { glyph: 'barracks', one: 'Raise a unit', many: 'Raise {n} units', goal: 'units', n: [2, 3, 4] },
+    camps:    { glyph: 'stable', one: 'Build a barracks, stable or range', many: 'Build {n} barracks, stables or ranges', goal: 'build', kinds: ['barracks', 'stable', 'archery_range'], n: [1, 2, 3] },
+    great:    { glyph: 'gladii', one: 'Beat a great power in battle', many: 'Beat great powers in {n} battles', goal: 'great', n: [1, 2, 3] },
+  },
+  peace: {
+    pact:     { glyph: 'libra', one: 'Make a peace or a pact', many: 'Make {n} peaces or pacts', goal: 'deeds', deeds: ['peaceWhite', 'peaceGains', 'pactSigned'], n: [1, 2, 3] },
+    temples:  { glyph: 'temple', one: 'Build a temple level', many: 'Build {n} temple levels', goal: 'build', kinds: ['temple'], n: [1, 2, 3] },
+    calm:     { glyph: 'hora', one: 'Unrest under 10', many: 'Unrest under 10', goal: 'calm', under: 10, n: [2, 3, 4] },
+    noLoss:   { glyph: 'urbs', one: 'Lose no town', many: 'Lose no town', goal: 'noLoss', n: [2, 3, 4] },
+    courts:   { glyph: 'basilica', one: 'Build a court or waterworks', many: 'Build {n} courts or waterworks', goal: 'build', kinds: ['basilica', 'aqueduct'], n: [1, 2, 3] },
+  },
+  trade: {
+    pacts:    { glyph: 'trade-post', one: 'Sign a trade pact', many: 'Sign {n} trade pacts', goal: 'deeds', deeds: ['tradeSigned'], n: [1, 2, 3] },
+    markets:  { glyph: 'market', one: 'Build a market, harbor or trade post', many: 'Build {n} markets, harbors or trade posts', goal: 'build', kinds: ['market', 'harbor', 'trade_post'], n: [1, 2, 3] },
+    silver:   { glyph: 'aureus', one: 'Raise silver', many: 'Raise silver', goal: 'silver', turns: [1, 1.5, 2], n: [1, 1, 1] },
+    roads:    { glyph: 'road', one: 'Build a road', many: 'Build {n} roads', goal: 'roads', n: [1, 2, 3] },
+    sea:      { glyph: 'navis', one: 'Win a battle at sea', many: 'Win {n} battles at sea', goal: 'sea', n: [1, 2, 3] },
+  },
+  land: {
+    farms:    { glyph: 'farm', one: 'Build a farm or granary', many: 'Build {n} farms or granaries', goal: 'build', kinds: ['farm', 'granary'], n: [1, 2, 3] },
+    client:   { glyph: 'signum', one: 'Gain a client', many: 'Gain {n} clients', goal: 'deeds', deeds: ['subjectGained', 'subjectAdmitted'], n: [1, 2, 3] },
+    towns:    { glyph: 'urbs', one: 'Take a town', many: 'Take {n} towns', goal: 'towns', n: [1, 2, 3] },
+    units:    { glyph: 'barracks', one: 'Raise a unit', many: 'Raise {n} units', goal: 'units', n: [2, 3, 4] },
+    roads:    { glyph: 'road', one: 'Build a road', many: 'Build {n} roads', goal: 'roads', n: [1, 2, 3] },
+  },
+};
+
+// A reward's words, its glyph and its effects; `more` its effects on the second promise of a run (half as big again).
+const _pt = (turns, mods, label) => ({ timed: { turns, mods, label } });
+const POLITICS_PROMISE_REWARDS = {
+  war: {
+    veterans: { glyph: 'vexillum', words: 'A unit of veterans', fx: { veterans: { tier: 2 } }, more: { veterans: { tier: 3 } } },
+    general:  { glyph: 'laurus', words: 'A new general', fx: { general: 'new2', at: 'capital' } },
+    skill:    { glyph: 'laurus', words: 'A skill for an officer', fx: { skill: 1 } },
+    morale:   { glyph: 'vexillum', words: 'Morale +5, 5 turns', fx: _pt(5, { battleMoraleBonus: 5 }, 'morale +5'), more: _pt(5, { battleMoraleBonus: 8 }, 'morale +8') },
+    omen:     { glyph: 'stella', words: 'Good omen, next battle', fx: { omen: 'good' } },
+    band:     { glyph: 'gladius', words: 'A mercenary band, free', fx: { hire: { at: 'capital' } } },
+    weary:    { glyph: 'scutum', words: 'War weariness −5', fx: { we: -5 }, more: { we: -8 } },
+    recruit:  { glyph: 'barracks', words: 'Recruiting −15%, 5 turns', fx: _pt(5, { recruitGoldMult: 0.85 }, 'recruiting −15%'), more: _pt(5, { recruitGoldMult: 0.78 }, 'recruiting −22%') },
+  },
+  peace: {
+    calm:     { glyph: 'torch', words: 'Unrest −8', fx: { unrest: -8 }, more: { unrest: -12 } },
+    quiet:    { glyph: 'torch', words: 'Unrest −2 a turn, 5 turns', fx: _pt(5, { endTurnReduceUnrestExtra: 2 }, 'unrest −2 a turn'), more: _pt(5, { endTurnReduceUnrestExtra: 3 }, 'unrest −3 a turn') },
+    resist:   { glyph: 'torch', words: 'Resistance −20 in a town', fx: { resist: { n: -20, at: 'restless' } }, more: { resist: { n: -30, at: 'restless' } } },
+    loyalty:  { glyph: 'signum', words: 'Subjects’ loyalty +8', fx: { loyalty: 8 }, more: { loyalty: 12 } },
+    temple:   { glyph: 'temple', words: 'A temple level', fx: { building: { n: 1, at: 'capital', id: 'temple' } } },
+    weary:    { glyph: 'scutum', words: 'War weariness −5', fx: { we: -5 }, more: { we: -8 } },
+    income:   { glyph: 'aureus', words: 'City income +5%, 5 turns', fx: _pt(5, { cityIncomeMult: 1.05 }, 'city income +5%'), more: _pt(5, { cityIncomeMult: 1.08 }, 'city income +8%') },
+    town:     { glyph: 'aureus', words: 'A town’s income +3', fx: { income: { n: 3, at: 'richest' } }, more: { income: { n: 5, at: 'richest' } } },
+  },
+  trade: {
+    silver:   { glyph: 'aureus', words: 'Half a turn’s income', fx: { gold: { turns: 0.5 } }, more: { gold: { turns: 0.75 } } },
+    pacts:    { glyph: 'trade-post', words: 'Trade pacts +20%, 5 turns', fx: _pt(5, { tradePactGoldMult: 1.2 }, 'trade pacts +20%'), more: _pt(5, { tradePactGoldMult: 1.3 }, 'trade pacts +30%') },
+    market:   { glyph: 'market', words: 'A market level', fx: { building: { n: 1, at: 'richest', id: 'market' } } },
+    mercs:    { glyph: 'gladius', words: 'Mercenaries −20%, 5 turns', fx: _pt(5, { mercCostMult: 0.8 }, 'mercenaries −20%'), more: _pt(5, { mercCostMult: 0.7 }, 'mercenaries −30%') },
+    town:     { glyph: 'aureus', words: 'A town’s income +4', fx: { income: { n: 4, at: 'richest' } }, more: { income: { n: 6, at: 'richest' } } },
+    harbor:   { glyph: 'harbor', words: 'A harbor level', fx: { building: { n: 1, at: 'port', id: 'harbor' } }, needs: 'port' },
+    roads:    { glyph: 'road', words: '5 Au for each road', fx: { gold: { per: 'road', each: 5 } }, more: { gold: { per: 'road', each: 8 } } },
+    band:     { glyph: 'gladius', words: 'A mercenary band, free', fx: { hire: { at: 'capital' } } },
+  },
+  land: {
+    levies:   { glyph: 'miles', words: '2 levies', fx: { troops: { n: 2, at: 'capital' } }, more: { troops: { n: 3, at: 'capital' } } },
+    farm:     { glyph: 'farm', words: 'A farm level', fx: { building: { n: 1, at: 'capital', id: 'farm' } } },
+    colony:   { glyph: 'colonia', words: 'A {colony}, free', fx: { colony: { at: 'settle' } }, needs: 'settle' },
+    recruit:  { glyph: 'barracks', words: 'Recruiting −15%, 5 turns', fx: _pt(5, { recruitGoldMult: 0.85 }, 'recruiting −15%'), more: _pt(5, { recruitGoldMult: 0.78 }, 'recruiting −22%') },
+    garrison: { glyph: 'miles', words: '2 men on the frontier', fx: { troops: { n: 2, at: 'frontier' } }, more: { troops: { n: 3, at: 'frontier' } } },
+    income:   { glyph: 'aureus', words: 'City income +5%, 5 turns', fx: _pt(5, { cityIncomeMult: 1.05 }, 'city income +5%'), more: _pt(5, { cityIncomeMult: 1.08 }, 'city income +8%') },
+    resist:   { glyph: 'torch', words: 'Resistance −15 in a town', fx: { resist: { n: -15, at: 'restless' } }, more: { resist: { n: -25, at: 'restless' } } },
+    granary:  { glyph: 'granary', words: 'A granary', fx: { building: { n: 1, at: 'capital', id: 'granary' } } },
+  },
+};
+
+const POLITICS_PROMISE_COSTS = {
+  war: {
+    morale:   { glyph: 'vexillum', words: 'Morale −4, 5 turns', fx: _pt(5, { battleMoraleBonus: -4 }, 'morale −4') },
+    weary:    { glyph: 'scutum', words: 'War weariness +6', fx: { we: 6 } },
+    desert:   { glyph: 'miles', words: 'A unit deserts', fx: { desert: { n: 1 } } },
+    resign:   { glyph: 'laurus', words: 'An officer resigns', fx: { resign: 1 } },
+    recruit:  { glyph: 'barracks', words: 'Recruiting +15%, 5 turns', fx: _pt(5, { recruitGoldMult: 1.15 }, 'recruiting +15%') },
+  },
+  peace: {
+    unrest:   { glyph: 'torch', words: 'Unrest +8', fx: { unrest: 8 } },
+    restless: { glyph: 'torch', words: 'Unrest +2 a turn, 5 turns', fx: _pt(5, { endTurnReduceUnrestExtra: -2 }, 'unrest +2 a turn') },
+    resist:   { glyph: 'torch', words: 'Resistance +20 in a town', fx: { resist: { n: 20, at: 'restless' } } },
+    loyalty:  { glyph: 'signum', words: 'Subjects’ loyalty −8', fx: { loyalty: -8 } },
+    income:   { glyph: 'aureus', words: 'City income −5%, 5 turns', fx: _pt(5, { cityIncomeMult: 0.95 }, 'city income −5%') },
+  },
+  trade: {
+    silver:   { glyph: 'nummi', words: 'Lose half a turn’s income', fx: { loss: 0.5 } },
+    pacts:    { glyph: 'trade-post', words: 'Trade pacts −20%, 5 turns', fx: _pt(5, { tradePactGoldMult: 0.8 }, 'trade pacts −20%') },
+    mercs:    { glyph: 'gladius', words: 'Mercenaries +20%, 5 turns', fx: _pt(5, { mercCostMult: 1.2 }, 'mercenaries +20%') },
+    market:   { glyph: 'market', words: 'A market damaged', fx: { building: { n: -1, at: 'richest', id: 'market' } }, needs: 'market' },
+    income:   { glyph: 'aureus', words: 'City income −5%, 5 turns', fx: _pt(5, { cityIncomeMult: 0.95 }, 'city income −5%') },
+  },
+  land: {
+    recruit:  { glyph: 'barracks', words: 'Recruiting +15%, 5 turns', fx: _pt(5, { recruitGoldMult: 1.15 }, 'recruiting +15%') },
+    desert:   { glyph: 'miles', words: 'A unit of levies deserts', fx: { desert: { n: 1 } } },
+    unrest:   { glyph: 'torch', words: 'Unrest +6', fx: { unrest: 6 } },
+    resist:   { glyph: 'torch', words: 'Resistance +15 in a town', fx: { resist: { n: 15, at: 'restless' } } },
+    income:   { glyph: 'aureus', words: 'City income −5%, 5 turns', fx: _pt(5, { cityIncomeMult: 0.95 }, 'city income −5%') },
+  },
+};
+
+// Each group: its promise's name; what it leans to (asks, rewards and costs of its stance's, most of the time); its
+// great reward on the third promise kept (title, words, glyph, effects); its card's words, kept and broken.
+const POLITICS_PROMISE_GROUPS = {
+  // Rome
+  optimates:  { title: 'A triumph for the Republic', asks: ['battles', 'great'], rewards: ['veterans', 'skill'], costs: ['morale', 'weary'],
+    great: { title: 'A Triumph', words: 'A skill; morale +5, 10 turns', glyph: 'laurus', fx: Object.assign({ skill: 'best' }, _pt(10, { battleMoraleBonus: 5 }, 'morale +5')) },
+    kept: ['The Optimates Are Satisfied', 'The Senate votes a thanksgiving, and the Optimates remind the Forum whose promise it was.'],
+    broken: ['The Optimates Turn Away', 'The Optimates were promised a triumph for the Republic. They say from every bench that it never came.'] },
+  populares:  { title: 'Land for the veterans', asks: ['farms'], rewards: ['levies', 'colony'], costs: ['recruit', 'unrest'],
+    great: { title: 'The Agrarian Law', words: 'A {colony} and 3 levies', glyph: 'colonia', fx: { colony: { at: 'settle' }, troops: { n: 3, at: 'capital' } } },
+    kept: ['The Plebs Are Content', 'The tribunes tell the Forum that this time the promise was kept, and the veterans cheer them for it.'],
+    broken: ['The Plebs Were Promised Land', 'The tribunes read out your promise in the Forum, word for word, and then what came of it.'] },
+  equites:    { title: 'Contracts for the publicani', asks: ['pacts', 'markets'], rewards: ['silver', 'pacts'], costs: ['pacts', 'silver'],
+    great: { title: 'The Tax Farms', words: 'A turn’s income; pacts +25%, 10 turns', glyph: 'trade-post', fx: Object.assign({ gold: { turns: 1 } }, _pt(10, { tradePactGoldMult: 1.25 }, 'trade pacts +25%')) },
+    kept: ['The Contracts Are Let', 'The publicani have their contracts, and the treasury its share.'],
+    broken: ['No Contracts', 'The Equites waited on your word all term. Their ships stay in port, and their money with them.'] },
+  pontifices: { title: 'The peace of the gods', asks: ['temples', 'calm'], rewards: ['calm', 'quiet'], costs: ['unrest', 'restless'],
+    great: { title: 'The Great Games', words: 'Unrest −3 a turn, 10 turns', glyph: 'temple', fx: _pt(10, { endTurnReduceUnrestExtra: 3 }, 'unrest −3 a turn') },
+    kept: ['The Peace of the Gods', 'The pontifices declare the gods content, and smoke rises from every altar on the Capitol.'],
+    broken: ['The Gods Are Angry', 'You promised the gods their due. The pontifices read the omens aloud, and they are bad.'] },
+  // Carthage
+  warParty:   { title: 'Carthage fights', asks: ['battles', 'towns'], rewards: ['band', 'veterans'], costs: ['weary', 'morale'],
+    great: { title: 'The Hired Armies', words: '2 mercenary bands, free', glyph: 'gladius', fx: { hire: [{ at: 'capital' }, { at: 'capital' }] } },
+    kept: ['Carthage Fights', 'The War Party has its promise, and opens its own purse for the next campaign.'],
+    broken: ['The War Party Is Shamed', 'The War Party promised the city a war worth the name. Its captains sit silent in the Council.'] },
+  landowners: { title: 'Quiet for the estates', asks: ['pact', 'calm'], rewards: ['income', 'town'], costs: ['unrest', 'income'],
+    great: { title: 'The Libyan Estates', words: 'Farm level in 2 towns', glyph: 'farm', fx: { building: { n: 1, at: 'largest2', id: 'farm' } } },
+    kept: ['The Estates Are Quiet', 'The Landowners got what you swore to them, and the Libyan estates bring in their harvest.'],
+    broken: ['The Landowners Close Their Purses', 'You gave the Landowners your word for their estates. They will not lend the state another shekel this year.'] },
+  merchants:  { title: 'Open sea lanes', asks: ['pacts', 'sea'], rewards: ['harbor', 'silver'], costs: ['silver', 'pacts'],
+    great: { title: 'The Cothon’s Trade', words: 'Harbor level, a turn’s income', glyph: 'harbor', fx: { building: { n: 1, at: 'port', id: 'harbor' }, gold: { turns: 1 } } },
+    kept: ['The Sea Lanes Open', 'The Merchant Houses have their promise, and their ships are already loading in the cothon.'],
+    broken: ['The Merchants Count Their Losses', 'The Merchant Houses traded on your word, and lost. They send the Council the bill.'] },
+  people:     { title: 'Bread and land', asks: ['farms'], rewards: ['levies', 'income'], costs: ['unrest', 'desert'],
+    great: { title: 'The People’s Assembly', words: '3 levies, unrest −8', glyph: 'miles', fx: { troops: { n: 3, at: 'capital' }, unrest: -8 } },
+    kept: ['Bread for the People', 'Grain is shared out in the agora, and the young men come to the levy.'],
+    broken: ['The People Gather', 'The People were promised bread and land. They gather in the agora, and they are not cheering.'] },
+  // the Arverni
+  druids:     { title: 'The groves kept', asks: ['temples', 'calm'], rewards: ['resist', 'calm'], costs: ['restless', 'resist'],
+    great: { title: 'The Gathering Blesses You', words: 'Unrest −3 a turn, 10 turns; good omen', glyph: 'temple', fx: Object.assign({ omen: 'good' }, _pt(10, { endTurnReduceUnrestExtra: 3 }, 'unrest −3 a turn')) },
+    kept: ['The Druids Are Content', 'The druids speak your name at the fires of the gathering, and the chiefs listen.'],
+    broken: ['The Druids Curse the Hall', 'You gave the druids your word before the gods. They say the gods have turned from the hall.'] },
+  nobles:     { title: 'Raids and renown', asks: ['battles'], rewards: ['general', 'morale'], costs: ['resign', 'morale'],
+    great: { title: 'A Champion Rides In', words: 'A general and his men', glyph: 'laurus', fx: { general: 'new2', at: 'capital', troops: { n: 2, at: 'capital' } } },
+    kept: ['Renown for the Nobles', 'The bards sing of it, and a young noble rides in to follow you.'],
+    broken: ['The Nobles Ride Home', 'The nobles were promised renown and got none. One of their men leaves the hall for good.'] },
+  warband:    { title: 'Plunder for the host', asks: ['towns', 'units'], rewards: ['levies', 'recruit'], costs: ['desert', 'unrest'],
+    great: { title: 'The Host Swells', words: '2 veteran units', glyph: 'vexillum', fx: { veterans: [{ tier: 2 }, { tier: 2 }] } },
+    kept: ['The Host Is Paid', 'The warband got what it was promised, and its best men stay with you.'],
+    broken: ['The Warband Goes Home', 'The warband was promised plunder. Some of the young men take their spears and go back to their valleys.'] },
+  tollLords:  { title: 'Open the rivers', asks: ['roads', 'markets'], rewards: ['town', 'roads'], costs: ['pacts', 'income'],
+    great: { title: 'The River Tolls', words: '+5 income in 2 towns for good', glyph: 'road', fx: { income: { n: 5, at: 'largest2' } } },
+    kept: ['The Rivers Are Open', 'The toll lords have their promise, and their boats come down the river full.'],
+    broken: ['The Toll Lords Close the Fords', 'Your word to the toll lords came to nothing. They take their dues where they please.'] },
+  // Egypt
+  treasury:   { title: 'Full granaries', asks: ['farms'], rewards: ['income', 'granary'], costs: ['income', 'recruit'],
+    great: { title: 'The Royal Granaries', words: 'Granary and farm level', glyph: 'granary', fx: { building: [{ n: 1, at: 'capital', id: 'granary' }, { n: 1, at: 'capital', id: 'farm' }] } },
+    kept: ['The Granaries Are Full', 'The dioiketes’ scribes count every measure, and send the surplus to the treasury.'],
+    broken: ['The Scribes Complain', 'The dioiketes was promised full granaries. He writes to the king about it, at length.'] },
+  priests:    { title: 'Gifts for the temples', asks: ['temples'], rewards: ['calm', 'resist'], costs: ['resist', 'unrest'],
+    great: { title: 'A Decree in Three Scripts', words: '2 temple levels, resistance −20', glyph: 'temple', fx: { building: { n: 1, at: 'largest2', id: 'temple' }, resist: { n: -20, at: 'restless' } } },
+    kept: ['The Temples Are Honoured', 'The priests carve the king’s name on the temple gate, in Greek and in Egyptian.'],
+    broken: ['The Priests Are Silent', 'The priests were promised gifts for the gods. In the temples they say nothing of the king at all.'] },
+  cleruchs:   { title: 'Land won by the spear', asks: ['towns', 'battles'], rewards: ['veterans', 'recruit'], costs: ['morale', 'weary'],
+    great: { title: 'The Cleruchs Muster', words: '2 veteran units', glyph: 'vexillum', fx: { veterans: [{ tier: 2 }, { tier: 2 }] } },
+    kept: ['Land Won by the Spear', 'The soldier-settlers got what the king swore to them, and their sons come to the muster.'],
+    broken: ['The Cleruchs Grumble', 'The soldier-settlers were promised land won by the spear. They drill without heart.'] },
+  alexandrians: { title: 'Ships for the Pharos', asks: ['markets', 'sea'], rewards: ['mercs', 'silver'], costs: ['silver', 'mercs'],
+    great: { title: 'The Library and the Pharos', words: '+6 capital income for good', glyph: 'harbor', fx: { income: { n: 6, at: 'capital' } } },
+    kept: ['Alexandria Toasts the King', 'The great city has its promise, and the quays fill with ships.'],
+    broken: ['Alexandria Mocks the King', 'The king gave Alexandria his word. Alexandria makes songs about it.'] },
+  // Macedon
+  phalanx:    { title: 'Lots for the veterans', asks: ['farms', 'units'], rewards: ['levies', 'recruit'], costs: ['recruit', 'desert'],
+    great: { title: 'The Old Phalanx', words: '2 veteran units', glyph: 'vexillum', fx: { veterans: [{ tier: 3 }, { tier: 2 }] } },
+    kept: ['Lots for the Veterans', 'The phalanx has its due, and the veterans’ sons come to the levy.'],
+    broken: ['The Phalanx Murmurs', 'The phalanx was promised its due. The phalanx remembers.'] },
+  companions: { title: 'Ride with the king', asks: ['battles', 'great'], rewards: ['skill', 'general'], costs: ['morale', 'resign'],
+    great: { title: 'A Companion of the King', words: 'A general and his riders', glyph: 'laurus', fx: { general: 'new2', at: 'capital', troops: { n: 2, at: 'capital', unit: 'cavalry' } } },
+    kept: ['The Companions Ride', 'The king kept his word to the Companions, and has seen who served him best.'],
+    broken: ['The Companions Are Bored', 'The king promised them glory at his side. The Companions say Alexander would have kept his word.'] },
+  philosophers: { title: 'The cities left free', asks: ['pact', 'courts'], rewards: ['loyalty', 'resist'], costs: ['loyalty', 'resist'],
+    great: { title: 'A Noble Servitude', words: 'Loyalty +15, resistance −20', glyph: 'signum', fx: { loyalty: 15, resist: { n: -20, at: 'restless' } } },
+    kept: ['The Cities Are Free', 'The philosophers write that the king rules by reason, and keeps his word.'],
+    broken: ['The Philosophers Write', 'The philosophers write that the king rules by the spear alone, and that his word is worth as much.'] },
+  mercenaries: { title: 'Pay day', asks: ['silver', 'markets'], rewards: ['band', 'mercs'], costs: ['mercs', 'silver'],
+    great: { title: 'The Galatians Stay', words: '2 Galatian bands, free', glyph: 'gladius', fx: { hire: [{ at: 'capital', band: 'galatian' }, { at: 'capital', band: 'galatian' }] } },
+    kept: ['Pay Day', 'The pay chests are full, and a Galatian band joins for the honour of it.'],
+    broken: ['No Pay', 'The mercenaries were promised their pay. They sit by their fires and wait.'] },
+  // Parthia
+  suren:      { title: 'Glory for the house', asks: ['battles'], rewards: ['morale', 'veterans'], costs: ['morale', 'weary'],
+    great: { title: 'The Surena’s Cataphracts', words: '2 veteran units; morale +5, 10 turns', glyph: 'vexillum', fx: Object.assign({ veterans: [{ tier: 2 }, { tier: 2 }] }, _pt(10, { battleMoraleBonus: 5 }, 'morale +5')) },
+    kept: ['Glory for the House', 'The House of Suren has its promise, and its banners are hung in the king’s hall.'],
+    broken: ['The House of Suren Sulks', 'The Surena was promised glory and got none. His riders stay in their castles.'] },
+  karen:      { title: 'Safe roads for the caravans', asks: ['roads', 'pacts'], rewards: ['town', 'silver'], costs: ['silver', 'income'],
+    great: { title: 'The Silk Road’s Tolls', words: '+5 income in 2 towns for good', glyph: 'road', fx: { income: { n: 5, at: 'largest2' } } },
+    kept: ['Safe Roads', 'The king kept his word to the House of Karen, and the caravans come through.'],
+    broken: ['The Caravans Turn Back', 'The House of Karen trusted the king’s word, and counts its losses.'] },
+  magi:       { title: 'The fires tended', asks: ['temples', 'calm'], rewards: ['calm', 'quiet'], costs: ['restless', 'unrest'],
+    great: { title: 'The Sacred Fire', words: 'Unrest −3 a turn, 10 turns', glyph: 'temple', fx: _pt(10, { endTurnReduceUnrestExtra: 3 }, 'unrest −3 a turn') },
+    kept: ['The Fires Are Tended', 'The magi bless the king before the sacred fire.'],
+    broken: ['The Magi Turn Away', 'The magi say the king’s word burns as low as their fire. The villages listen.'] },
+  dahae:      { title: 'New pastures', asks: ['towns'], rewards: ['band', 'levies'], costs: ['desert', 'unrest'], own: ['towns', 'units', 'farms'],
+    great: { title: 'The Steppe Rides', words: '2 horse archer bands, free', glyph: 'gladius', fx: { hire: [{ at: 'capital', band: 'scythian' }, { at: 'capital', band: 'scythian' }] } },
+    kept: ['New Pastures', 'The Dahae got what they were promised, and a band rides in to join you.'],
+    broken: ['The Dahae Ride Off', 'The Dahae were promised new pastures. Some of their riders go back to the steppe.'] },
+  // Pontus
+  persians:   { title: 'Horses and glory', asks: ['battles'], rewards: ['veterans', 'morale'], costs: ['weary', 'morale'],
+    great: { title: 'The Satraps’ Horse', words: '2 veteran units', glyph: 'vexillum', fx: { veterans: [{ tier: 2 }, { tier: 2 }] } },
+    kept: ['Horses and Glory', 'The Persian lords ride in from their estates to serve.'],
+    broken: ['The Persian Lords Withdraw', 'The king gave the Persian lords his word and broke it. They go back to their estates.'] },
+  greeks:     { title: 'Free ports', asks: ['pacts', 'markets'], rewards: ['pacts', 'harbor'], costs: ['pacts', 'silver'],
+    great: { title: 'The Euxine Trade', words: 'Harbor level; pacts +25%, 10 turns', glyph: 'harbor', fx: Object.assign({ building: { n: 1, at: 'port', id: 'harbor' } }, _pt(10, { tradePactGoldMult: 1.25 }, 'trade pacts +25%')) },
+    kept: ['Free Ports', 'The Greek cities have their promise, and send their thanks in silver.'],
+    broken: ['The Greek Cities Protest', 'The Greek cities were promised free ports. Their envoys protest at court.'] },
+  templeLords: { title: 'The goddess’s peace', asks: ['temples'], rewards: ['town', 'calm'], costs: ['unrest', 'income'],
+    great: { title: 'The Temple Estates', words: 'Temple level, +4 income for good', glyph: 'temple', fx: { building: { n: 1, at: 'capital', id: 'temple' }, income: { n: 4, at: 'capital' } } },
+    kept: ['The Goddess’s Peace', 'The temple lords have their promise, and pilgrims crowd the goddess’s shrine.'],
+    broken: ['The Temple Lords Withhold', 'The temple lords were promised the goddess’s peace. They keep their silver.'] },
+  hillTribes: { title: 'Land in the valleys', asks: ['farms', 'units'], rewards: ['garrison', 'levies'], costs: ['desert', 'unrest'],
+    great: { title: 'The Hill Levies', words: '3 levies, 2 on the frontier', glyph: 'miles', fx: { troops: [{ n: 3, at: 'capital' }, { n: 2, at: 'frontier' }] } },
+    kept: ['Land in the Valleys', 'The hill clans got what they were promised, and send men to the frontier.'],
+    broken: ['The Hills Grumble', 'The hill clans were promised land in the valleys. They keep their men at home.'] },
+};

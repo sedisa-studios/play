@@ -1,0 +1,1001 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   CAMPAIGN ARMY DOCK — the selected army or fleet (js/army-bar.js)
+   Campaign docks v2 (features/Implemented/campaign-docks-v2.md): one grid for the army, the fleet and the city
+   (city-dock.css) — on the left the head (the general's name, rank and banner; a city's tabs) over
+   the card (his portrait, skills, XP, age and record, his orders and state at its foot; a city's
+   rows); on the right the line over one row of cards. One height, 204 px, whatever it shows; nothing
+   in it scrolls or wraps (army-bar.js fitRow pages what doesn't fit). Marching and fighting are
+   ordered on the map (army-orders.css). 2026-10 campaign UI rework, slice 1; docks v2 2026-12.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* The message bar stands over the dock while one is up (else the dock covers it: bug list P1), in any
+   window; the phone's short window has it at the top under the alert rail instead (style.css,
+   alert-rail.css). Set as the bar's --msg-bottom / --msg-max (topbar.css), which the phone's own
+   place doesn't read. */
+#msgbar               { transition: top 0.18s ease, bottom 0.18s ease; }
+/* On a PC it goes up by sliding: moved by its bottom, the page was laid out and painted anew in every frame of it (2026-12-25) */
+body:not(.is-touch-build) #msgbar { bottom: 50px; translate: 0 calc(50px - var(--msg-bottom, 50px)); transition: translate 0.18s ease; }
+body.show-army-bar #msgbar,
+body.show-city-dock:not(.cd-alone) #msgbar { --msg-bottom: calc(var(--cab-dock-h) * var(--ui-scale, 1) * var(--ui-fit, 1) + 12px); }   /* (the dock's own zoom) */
+/* A sea's card alone stands at the dock's left end (city-dock.css): the bar stays down, no wider
+   than clears the card (twice the room from the window's middle to the card's right edge, less a gap) */
+body.show-city-dock.cd-alone #msgbar {
+  --z: calc(var(--ui-scale, 1) * var(--ui-fit, 1));
+  --msg-max: min(62vw, calc(min(1400px * var(--z), 92vw) - 660px * var(--z) - 24px));
+}
+body.show-city-dock.cd-alone.dock-between #msgbar {
+  --msg-max: min(62vw, calc(min(1400px * var(--z), 100vw - var(--dock-l) - var(--dock-r)) + var(--dock-r) - var(--dock-l) - 660px * var(--z) - 24px));
+}
+/* Battle: never show campaign army UI on top of the battlefield */
+body.battle-fullscreen #campaign-army-dock {
+  display: none !important;
+  visibility: hidden;
+  pointer-events: none;
+}
+/* Suppress auto-shown command sidebar when bar is active,
+   but allow them to be opened manually via recruit button */
+body.show-army-bar:not(.show-popup-chronicle) #log,
+body.show-city-dock:not(.show-popup-chronicle) #log {
+  transform: translateX(calc(100% + 20px));
+}
+
+/* the dock's height: one row of cards and the names under them, the Siege view's tiles as well */
+body.show-army-bar { --cab-dock-h: 204px; }
+
+.campaign-army-dock {
+  --cab-card-h: 100px;
+  --cab-card-gap: 6px;
+  --cab-gen-w: 300px;
+  /* the UI scale (Settings → Display) and the window's fit: a short window shrinks the dock
+     (tokens.css --ui-fit), on every build */
+  --cab-zoom: calc(var(--ui-scale, 1) * var(--ui-fit, 1));
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  z-index: var(--z-army-dock);
+  display: flex;
+  align-items: stretch;
+  /* a zoomed box draws its lengths zoomed too, the window's vw included: divided back, the dock
+     spans 92 % of the window at any zoom (--cab-dock-w: a sea's card alone stands at its left end) */
+  --cab-dock-w: min(1400px, calc(92vw / var(--cab-zoom)));
+  width: var(--cab-dock-w);
+  height: var(--cab-dock-h);
+  box-sizing: border-box;
+  transform: translate(-50%, calc(100% + 16px));
+  /* (its height is not eased: 12 px more as it opened had the whole dock laid out and painted some 40 times on its way up) */
+  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+  font-family: var(--font-serif);
+  color: var(--text-muted);
+  background: var(--tb-pill-bg);
+  border: 1px solid var(--tb-pill-border);
+  border-top-color: var(--tb-pill-top);
+  border-bottom: none;
+  border-radius: 8px 8px 0 0;
+  box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 214, 140, 0.1);
+}
+body.show-army-bar .campaign-army-dock,
+body.show-city-dock .campaign-army-dock {   /* your city in it (city-dock.css) */
+  transform: translate(-50%, 0);
+  pointer-events: auto;
+}
+/* shut, and on its way down: as tall as it was */
+body:not(.show-army-bar):not(.show-city-dock):not(.cd-alone):not(.cab-deploy-mode) .campaign-army-dock { height: 204px; }
+#campaign-army-dock { zoom: var(--cab-zoom); }
+/* What it holds, body.dock-army or .dock-town (city-dock.css), stays on as it goes down: laid out by show-army-bar, a town
+   shut turned into an army's dock on its way, an empty general in it. */
+/* the grid: the head over the card on the left, the line over the cards on the right (the tray's
+   wrapper steps aside, display: contents, so its line and its cards are the grid's own) */
+body.dock-army .campaign-army-dock {
+  display: grid;
+  grid-template-columns: var(--cab-gen-w) minmax(0, 1fr);
+  grid-template-rows: 40px minmax(0, 1fr);
+}
+body.dock-army #cab-tray-wrap { display: contents; }
+#cab-head { display: none; }
+body.dock-army #cab-head { display: block; grid-column: 1; grid-row: 1; }
+body.dock-army #cab-general { grid-column: 1; grid-row: 2; }
+body.dock-army #cab-tabs { grid-column: 2; grid-row: 1; min-width: 0; margin: 0 16px; }
+body.dock-army #cab-tray-cards {
+  grid-column: 2; grid-row: 2;
+  flex-wrap: nowrap; align-content: flex-start; align-items: flex-start;
+  padding: 18px 16px 8px;
+}
+body.dock-army #cab-tray-cards .cd-grp { flex: none; max-width: none; }
+body.dock-army #cab-tray-cards .cd-grp__cards { flex-wrap: nowrap; }
+/* a host not yet scouted: its line and its cards alone */
+body.cab-scout-mode #cab-head,
+body.cab-scout-mode #cab-general { display: none; }
+body.cab-scout-mode #cab-tabs,
+body.cab-scout-mode #cab-tray-cards { grid-column: 1 / -1; }
+/* a general awaiting troops: his head and card alone, as tall as they are */
+body.dock-army.cab-deploy-mode .campaign-army-dock { --cab-gen-w: 400px; grid-template-columns: var(--cab-gen-w); grid-template-rows: auto auto; width: auto; height: auto; }
+body.cab-deploy-mode #cab-tray-wrap { display: none; }
+body.cab-deploy-mode #cab-general::after { display: none; }
+/* Beside the right lane (army-bar.js _fitLanes sets body.dock-between when a full row of cards
+   fits there): centred in the room it leaves — the army list or the city list on the right — so
+   the list runs to the window's foot instead of ending above the dock. */
+body.dock-between {
+  --lane-w: calc((var(--right-nav-width) + var(--right-nav-right) + 8px) * var(--ui-scale, 1));
+  --dock-l: 16px;
+  --dock-r: var(--lane-w);
+}
+body.dock-between:not(.cab-deploy-mode) .campaign-army-dock {
+  left: calc(50% + (var(--dock-l) - var(--dock-r)) / 2 / var(--cab-zoom));
+  --cab-dock-w: min(1400px, calc((100vw - var(--dock-l) - var(--dock-r)) / var(--cab-zoom)));
+  width: var(--cab-dock-w);
+}
+
+/* ── The general's head and card (army-bar-card.js) ── */
+#cab-head { position: relative; min-width: 0; padding: 7px 14px 0 16px; box-sizing: border-box; }
+#cab-head.has-mark { padding-right: 50px; }
+#cab-general {
+  position: relative;
+  display: grid; grid-template-rows: minmax(0, 1fr) auto; align-content: stretch; gap: 9px;
+  min-width: 0;
+  padding: 4px 14px 12px 16px;
+  box-sizing: border-box;
+}
+#cab-general::after {   /* the rule between the halves */
+  content: "";
+  position: absolute; right: 0; top: 6px; bottom: 14px; width: 1px;
+  background: linear-gradient(180deg, transparent, var(--tb-rule), transparent);
+}
+.dk-body { display: flex; align-items: center; gap: 14px; min-height: 0; }
+#cab-portrait-wrap { position: relative; flex: none; }
+#cab-portrait-wrap.is-link { cursor: pointer; }
+#cab-portrait {
+  position: relative;
+  display: flex; align-items: center; justify-content: center;
+  width: 68px; height: 68px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--frame-well);
+  border: 3px solid var(--frame-bronze);
+  box-shadow: 0 0 0 1px var(--panel-bg-deep), 0 4px 12px rgba(0, 0, 0, 0.6);
+  box-sizing: border-box;
+}
+#cab-portrait > .roman-ico { width: 32px; height: 32px; color: var(--accent-bronze-soft); }
+#cab-portrait .cab-portrait-img {
+  position: absolute; inset: 0; z-index: 2;
+  width: 100%; height: 100%;
+  object-fit: cover;
+  object-position: center 20%;
+  image-rendering: pixelated;
+}
+#cab-initials { font: bold 20px var(--font-serif); letter-spacing: 1px; color: var(--text-title); }
+/* his level, on the portrait only */
+#cab-badge {
+  position: absolute; right: -4px; bottom: -2px; z-index: 3;
+  display: flex; align-items: center; justify-content: center;
+  min-width: 22px; height: 22px; padding: 0 5px; box-sizing: border-box;
+  border-radius: 11px;
+  font: bold 11px var(--font-serif);
+  color: var(--accent-gold-bright);
+  background: var(--panel-bg-deep);
+  border: 1px solid var(--accent-gold);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
+}
+/* a skill waits: his level's badge lit gold, as a medal (no ring round him) */
+#cab-portrait-wrap.has-pick #cab-badge {
+  color: var(--panel-bg-deep);
+  background: linear-gradient(180deg, var(--accent-gold-bright), var(--accent-gold));
+  border-color: var(--accent-gold-bright);
+}
+/* his seven places: a skill in its path's colour, one that brings a battle ability ringed in gold, the
+   waiting pick the sun (the profile's mark for a skill to choose) on a gold-rimmed well, breathing; the
+   places still to earn a faint outline; his XP to the next level; his facts */
+.dk-skills { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.dk-track { display: flex; gap: 4px; }
+.dk-slot { flex: none; width: 22px; height: 22px; box-sizing: border-box; border-radius: 4px; }
+.dk-slot .roman-ico { width: 15px; height: 15px; }
+.dk-slot.is-ability { outline: 1px solid var(--accent-gold); outline-offset: 1px; }
+.dk-slot.is-locked { border: 1px dashed var(--accent-bronze-soft); opacity: 0.5; }
+.dk-slot.is-pick {
+  display: flex; align-items: center; justify-content: center; margin: 0; padding: 0;
+  color: var(--accent-gold-bright);
+  background: var(--gen-pick-bg); border: 1px solid var(--accent-gold); cursor: pointer;
+}
+.dk-slot.is-pick .roman-ico { animation: dk-pick-breathe 2.2s ease-in-out infinite; }
+.dk-slot.is-pick:hover { background: var(--tb-hover); }
+@keyframes dk-pick-breathe {
+  0%, 100% { opacity: 0.6; }
+  50%       { opacity: 1; }
+}
+.dk-xp { display: flex; align-items: center; gap: 6px; height: 12px; font-size: 10px; color: var(--text-faint); }
+.dk-xp__bar { flex: 1 1 auto; height: 3px; overflow: hidden; border-radius: 2px; background: var(--cd-meter-bed); }
+.dk-xp__bar i { display: block; width: var(--fill, 0%); height: 100%; background: var(--accent-gold); }
+.dk-facts { display: flex; align-items: center; gap: 4px; font-size: 11px; color: var(--text-faint); white-space: nowrap; }
+.dk-facts .roman-ico { width: 12px; height: 12px; color: var(--tb-glyph); }
+.dk-facts__dot { margin: 0 3px; }
+.dk-facts .ii-q { margin-left: 2px; }
+/* his orders at his foot, one look for all of them; his state at the far end */
+.dk-foot { display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 26px; }
+.dk-foot > .dk-pill { margin-left: auto; }
+.dk-cmds { display: flex; flex-wrap: nowrap; align-items: center; gap: 6px; min-width: 0; }
+.dk-cmds .cab-btn, .cd-rail .cab-btn[data-cmd] { height: 26px; padding: 0 8px; font-size: 12px; }
+.cab-btn[aria-pressed="true"] { color: var(--accent-gold-bright); border-color: var(--accent-gold); box-shadow: 0 0 0 1px var(--accent-gold); }
+.dk-foot > .dk-cmds { flex-wrap: nowrap; }
+body.cab-deploy-mode .dk-foot > .dk-cmds { flex-wrap: wrap; }
+/* his banner (standards.js): in his head, two lines tall; a button that opens its choices on the line */
+.dk-mark { position: absolute; top: 8px; right: 14px; display: inline-flex; margin: 0; padding: 0; border: 0; border-radius: 2px; background: none; }
+button.dk-mark { cursor: pointer; }
+.dk-mark canvas { display: block; image-rendering: pixelated; }
+button.dk-mark:hover { outline: 1px solid var(--accent-gold); outline-offset: 2px; }
+.dk-mark[aria-pressed="true"] { outline: 2px solid var(--accent-gold); outline-offset: 2px; }
+/* the banner's choices on the line: his people's devices, a rule, the dyes */
+.dk-std { gap: 8px; }
+.dk-std__devs, .dk-std__dyes { flex: none; display: flex; gap: 2px; }
+.dk-std__dev { display: flex; margin: 0; padding: 0; border: 1px solid var(--rule-faint); border-radius: 3px; background: none; cursor: pointer; }
+.dk-std__dev canvas { display: block; image-rendering: pixelated; }
+.dk-std__dev[aria-pressed="true"] { border-color: var(--accent-gold); box-shadow: 0 0 0 1px var(--accent-gold); }
+.dk-std__dev[disabled], .dk-std__dye[disabled] { opacity: 0.35; cursor: default; }
+.dk-std__rule { flex: none; width: 1px; height: 20px; background: var(--rule-faint); }
+.dk-std__dye { width: 16px; height: 16px; margin: 0; padding: 0; border: 1px solid var(--rule-faint); border-radius: 3px; background: var(--c); cursor: pointer; }
+.dk-std__dye[aria-pressed="true"] { outline: 2px solid var(--accent-gold); outline-offset: 1px; }
+
+/* the orders' buttons (and the line's, city-dock.css) */
+.cab-cmds { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.cab-cmds__note { flex-basis: 100%; font-size: 11.5px; font-style: italic; line-height: 1.35; color: var(--text-faint); }
+.cab-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  height: 30px; margin: 0; padding: 0 10px; box-sizing: border-box;
+  font: 12px var(--font-serif);
+  color: var(--text-cream);
+  white-space: nowrap;
+  cursor: pointer;
+  background: var(--tb-plate-bg);
+  border: 1px solid var(--tb-plate-border);
+  border-radius: 4px;
+  box-shadow: var(--tb-plate-shine);
+}
+.cab-btn .roman-ico { width: 16px; height: 16px; flex: none; color: var(--tb-glyph); }
+/* its price, when it isn't gold: a glyph and a number */
+.cab-btn__price { display: inline-flex; align-items: center; gap: 3px; margin-left: 8px; } .cab-btn .cab-btn__price .roman-ico { width: 13px; height: 13px; }
+.cab-btn:hover:not([disabled]) { filter: brightness(1.15); }
+.cab-btn[disabled] { opacity: 0.45; cursor: default; }
+.cab-btn--go { background: var(--btn-go-bg); border-color: var(--btn-go-border); color: var(--accent-gold-bright); }
+.cab-btn--go:hover:not([disabled]) { background: var(--btn-go-bg-hover); filter: none; }
+.cab-btn--more { padding: 0 10px; font-size: 16px; letter-spacing: 1px; }
+
+/* ── The force: the tabs and what they hold ── */
+#cab-tray-wrap {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 0 16px 12px;
+  box-sizing: border-box;
+}
+.cab-tabs {
+  flex: none;
+  display: flex; align-items: flex-end; gap: 2px;
+  height: 40px;
+  border-bottom: 1px solid var(--tb-plate-border);
+}
+.cab-tab {
+  display: flex; align-items: center; gap: 7px;
+  margin: 0 0 -1px; padding: 7px 14px 8px;
+  font: 13px var(--font-serif);
+  color: var(--text-muted);
+  cursor: pointer;
+  background: none;
+  border: 1px solid transparent; border-bottom: none;
+  border-radius: 5px 5px 0 0;
+}
+.cab-tab .roman-ico { width: 16px; height: 16px; color: var(--tb-glyph); }
+.cab-tab:hover { color: var(--text-title); }
+.cab-tab[aria-selected="true"] {
+  padding-bottom: 9px;
+  color: var(--text-title);
+  background: var(--tb-hover);
+  border-color: var(--tb-plate-border);
+  box-shadow: inset 0 2px 0 var(--accent-gold);
+}
+.cab-tab i { font-style: normal; font-size: 10.5px; padding: 0 6px; border-radius: 8px; background: rgba(0, 0, 0, 0.35); color: var(--text-faint); }
+/* a host you look at: its name in the strip, and Scout */
+.cab-tabs__title {
+  flex: 1; min-width: 0; align-self: center;
+  display: flex; align-items: center; gap: 7px;
+  font: bold 13px var(--font-serif); letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--text-title);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.cab-tabs__title .roman-ico { width: 16px; height: 16px; color: var(--tb-glyph); }
+.cab-tabs__title i { font-style: italic; font-weight: normal; letter-spacing: 0; text-transform: none; color: var(--text-faint); }
+.cab-tabs .cab-btn { align-self: center; height: 26px; }
+.cab-scout-status { align-self: center; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--fx-gain); }
+
+#cab-tray-cards {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex; flex-wrap: wrap; align-content: center; gap: var(--cab-card-gap);
+  padding-top: 10px;
+  overflow: hidden;
+}
+/* the room left in the army, as one card: a +, and how many when more than one; it opens the offers */
+.cab-slot {
+  flex: none; width: 68px; height: var(--cab-card-h); box-sizing: border-box;
+  border: 1px dashed var(--accent-bronze-deep);
+  border-radius: 3px;
+  opacity: 0.6;
+}
+.cab-slot.dk-plus {
+  position: relative;
+  display: flex; align-items: center; justify-content: center; margin: 0; padding: 0;
+  font: 28px/1 var(--font-serif); color: var(--accent-gold);
+  opacity: 1; background: var(--cd-rail-fact); border: 1px dashed var(--accent-bronze-soft); cursor: pointer;
+}
+.cab-slot.dk-plus i { position: absolute; left: 0; right: 0; bottom: 8px; font: normal 10.5px var(--font-serif); color: var(--text-muted); }
+.cab-slot.dk-plus:hover { border-style: solid; border-color: var(--accent-gold); color: var(--accent-gold-bright); }
+.cab-slot.dk-plus.is-full { color: var(--text-faint); border-color: var(--rule-faint); }
+/* the offers in the row: a card back, the levies, the bands for hire — each card with its name
+   under it, no price and no reason (the picked one's line says them) */
+.cd-card.dk-back { width: 68px; height: var(--cab-card-h); padding: 0; }
+.dk-offers .cab-shelf { flex-wrap: nowrap; align-items: flex-start; gap: var(--cab-card-gap); }
+.dk-offers .cab-shelf--bands { gap: 10px; }
+.dk-offers .cab-shelf__offer { flex: none; width: 72px; gap: 3px; }
+.dk-offers .cab-shelf__offer--band { width: auto; min-width: 72px; cursor: pointer; }
+.dk-offers .cab-shelf__name { max-width: 100%; font-size: 10.5px; white-space: normal; text-align: center; }
+.dk-offers .cab-band__unit { cursor: inherit; }
+.dk-offers .cab-tray__note { margin: 30px 0 0; font-size: 12px; }
+.cab-tray__note { margin: auto; font-size: 13px; font-style: italic; color: var(--text-faint); }
+
+/* the Recruit tab, the army's and a city's (city-dock.js): a shelf — per offer the unit's card,
+   its name, and its price as its button, or why not in the button's place */
+#cab-tray-cards[data-tab="recruit"],
+#cab-tray-cards[data-tab="merc"] { flex-wrap: nowrap; align-items: center; gap: 10px; }
+.cab-shelf { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; }
+.cab-shelf__offer {
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+  width: 96px;
+  cursor: pointer;
+}
+.cab-shelf__art { display: inline-block; }
+.cab-shelf__art .cab-card { margin: 0; cursor: inherit; }
+.cab-shelf__offer.is-sel .cab-card-inner { box-shadow: 0 0 0 2px var(--accent-gold), 0 0 12px rgba(240, 192, 64, 0.55); }
+.cab-shelf__offer.is-off .cab-shelf__art { opacity: 0.45; }
+.cab-shelf__name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; line-height: 1.1; color: var(--text-title); }
+.cab-shelf__offer .cab-btn { height: 22px; padding: 0 9px; font-size: 11px; }
+.cab-shelf__why { display: flex; align-items: center; height: 22px; font-size: 10.5px; font-style: italic; white-space: nowrap; color: var(--text-faint); }
+
+/* the Mercenaries tab (and the market dialog): this turn's bands on the shelf — per band a hired
+   card for each of its lines, side by side, at the tier the offer rolled */
+.cab-shelf--bands { gap: 20px; }
+.cab-shelf__offer--band { width: auto; min-width: 96px; cursor: default; }
+.cab-shelf__offer--band .cab-shelf__art { display: flex; gap: 4px; }
+.cab-band__unit { cursor: pointer; }
+#merc-picker-list { display: flex; justify-content: center; gap: 10px; }
+
+/* ── The dock's card (campaign docks v2, docs/features/Implemented/campaign-docks-v2.md) ──
+   One shape for the left half: a head (who and where: a name, its line) and its rows. The city's is
+   #cd-card (city-dock.js, city-dock-card.js). */
+#cd-card { position: relative; min-width: 0; box-sizing: border-box; }
+#cd-card::after {   /* the rule between the halves, as the general's */
+  content: "";
+  position: absolute; right: 0; top: 14px; bottom: 14px; width: 1px;
+  background: linear-gradient(180deg, transparent, var(--tb-rule), transparent);
+}
+.dk-head { min-width: 0; }
+.dk-name { display: flex; align-items: center; gap: 6px; min-width: 0; height: 22px; }
+.dk-name__t {
+  min-width: 0;
+  font: bold 16px/1.15 var(--font-serif); color: var(--text-title);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+}
+.dk-name > .ii-q { margin-left: 0; }
+.dk-line { display: flex; align-items: center; min-width: 0; margin-top: 3px; }
+.dk-line__t {
+  min-width: 0;
+  font-size: 11px; line-height: 14px; font-style: italic; color: var(--text-faint);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.dk-line__t .fx-q { font-style: italic; }
+/* someone else's city: its owner on the line, its seal before its name */
+.dk-owner { display: inline-flex; align-items: center; gap: 4px; font-style: normal; color: var(--text-muted); }
+.cd-dot { flex: none; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--c, var(--text-faint)); }
+/* a state or a relation as a pill: muted; war red, a cold war amber, a treaty or a client green */
+.dk-pill {
+  flex: none; margin-left: auto; padding: 0 7px;
+  font: 10px/16px var(--font-serif); letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap;
+  color: var(--text-muted); border: 1px solid currentColor; border-radius: 9px;
+}
+.dk-pill--war, .dk-pill--wounded { color: var(--fx-loss); }
+.dk-pill--coldwar { color: var(--fx-warn); }
+.dk-pill--truce, .dk-pill--nap, .dk-pill--trade, .dk-pill--alliance, .dk-pill--client, .dk-pill--ready { color: var(--fx-gain); }
+.dk-pill--acted { color: var(--text-faint); }
+.dk-pill + .ii-q { margin-left: 0; }
+/* the rows: glyph, figure, what it counts, its rate, its ?; a meter under (a tick where a rule starts paying) */
+.dk-ledger { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.dk-row {
+  position: relative;
+  display: grid; grid-template-columns: 14px 34px minmax(0, 1fr) auto 14px; align-items: start; column-gap: 6px;
+  height: 22px;
+  font-size: 11px; color: var(--text-faint); white-space: nowrap;
+}
+.dk-row > * { margin-top: 1px; }
+.dk-row .roman-ico { width: 14px; height: 14px; color: var(--tb-glyph); }
+.dk-row b { font: bold 15px/1 var(--font-serif); color: var(--text-title); text-align: right; }
+.dk-row.is-unknown b { color: var(--text-faint); }
+.dk-row__u { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.dk-row em { font-size: 10.5px; font-style: normal; color: var(--fx-gain); }
+.dk-row em.is-down { color: var(--fx-loss); }
+.dk-row em.is-warn { color: var(--fx-warn); }
+.dk-row em.is-still { font-style: italic; color: var(--text-faint); }
+.dk-row .ii-q { margin: 0; }
+.dk-row__m { position: absolute; left: 20px; right: 20px; bottom: 1px; height: 3px; border-radius: 1px; background: var(--cd-meter-bed); }
+.dk-row__m i { display: block; width: var(--fill, 0%); height: 100%; border-radius: 1px; background: var(--accent-gold); }
+.dk-row__tick { position: absolute; top: -2px; bottom: -2px; left: var(--at, 60%); width: 1px; background: var(--text-cream); }
+/* a city still resisting: its hold, of what, the two-part bar, its state */
+.dk-row--res { grid-template-columns: 14px 34px auto minmax(40px, 1fr) auto 14px; }
+.dk-row--res > .res-tug { align-self: center; margin: 0 2px; }
+/* the province: its name (its three behind it), then its three on the right */
+.dk-row.dk-prov { display: flex; align-items: center; gap: 6px; }
+.dk-row.dk-prov > * { margin-top: 0; }
+.dk-prov__n { color: var(--text-muted); }
+.dk-prov__v { display: inline-flex; align-items: center; gap: 3px; color: var(--text-cream); }
+.dk-prov__v:first-of-type { margin-left: auto; }
+
+/* ── The generals aboard a fleet, on the line (army-bar-card.js aboardHtml) ── */
+.cd-rail__well.dk-aboard { gap: 14px; }
+.dk-aboard__man { display: flex; align-items: center; gap: 7px; min-width: 0; }
+.dk-aboard__man + .dk-aboard__man { padding-left: 14px; border-left: 1px solid var(--rule-faint); }
+.dk-aboard__face {
+  position: relative; flex: none; width: 28px; height: 28px; padding: 0; overflow: hidden; box-sizing: border-box;
+  border: 2px solid var(--frame-bronze); border-radius: 50%; background: var(--frame-well); cursor: pointer;
+}
+.dk-aboard__face img { position: absolute; left: 50%; top: -5px; width: 40px; height: 48px; margin-left: -20px; image-rendering: pixelated; }   /* (the portrait at 1 px an art px, his head) */
+.is-lead > .dk-aboard__face { border-color: var(--accent-gold); }
+.dk-aboard__name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13.5px; color: var(--text-title); }
+.dk-aboard.is-tight .dk-aboard__first,
+.dk-aboard.is-tighter .dk-aboard__long,
+.dk-aboard:not(.is-tighter) .dk-aboard__short { display: none; }
+.cd-rail__well.dk-aboard.is-tighter { gap: 8px; }
+.is-tighter > .dk-aboard__man { gap: 5px; }
+.is-tighter > .dk-aboard__man + .dk-aboard__man { padding-left: 8px; }
+.dk-aboard__lv { flex: none; font: bold 11px var(--font-serif); color: var(--accent-gold); }
+.dk-aboard__lead { flex: none; display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; white-space: nowrap; color: var(--accent-gold-bright); }
+.dk-aboard__lead .roman-ico { width: 13px; height: 13px; }
+.dk-aboard__none { flex: none; font-size: 11.5px; white-space: nowrap; color: var(--text-faint); }
+.cd-rail__well.dk-aboard .cab-btn { margin-left: 2px; }
+
+/* a general's name over his men: never wider than they stand */
+#cab-tray-cards[data-tab="fleet"] .cd-grp__brk { width: 0; min-width: 100%; }
+#cab-tray-cards[data-tab="fleet"] .cd-grp__brk > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+
+/* ── One row of cards (army-bar.js fitRow): a card with its name under it, and the pager ── */
+.dk-named { flex: none; display: inline-flex; flex-direction: column; align-items: center; gap: 3px; width: 68px; }
+.dk-named__n { max-width: 68px; min-height: 12px; font-size: 10.5px; line-height: 1.1; text-align: center; white-space: normal; overflow-wrap: break-word; color: var(--text-title); }
+.dk-named .cd-unit, .dk-named > .cab-card, .dk-named > .cab-slot { margin: 0; }
+#cab-tray-cards [hidden] { display: none; }
+/* a big army, the overlapping row (army-bar.js _fitArmyRow): each card's left edge under the one before it,
+   so every count and strength band shows; the one pointed at or picked comes forward, its name under it */
+#cab-tray-cards.dk-fan .dk-named { position: relative; z-index: calc(50 - var(--i, 0)); }
+#cab-tray-cards.dk-fan .dk-named + .dk-named { margin-left: var(--fan-pull, 0); }
+#cab-tray-cards.dk-fan .dk-named.dk-first { margin-left: 0; }   /* a later page's first card, beside the ‹ */
+#cab-tray-cards.dk-fan .dk-named__n { visibility: hidden; }
+#cab-tray-cards.dk-fan .dk-named:hover,
+#cab-tray-cards.dk-fan .dk-named:has(.cab-card.selected) { z-index: 60; }
+#cab-tray-cards.dk-fan .dk-named:hover .dk-named__n,
+#cab-tray-cards.dk-fan .dk-named:has(.cab-card.selected) .dk-named__n { visibility: visible; }
+.dk-pager {
+  flex: none; align-self: flex-start; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  width: 52px; height: var(--cab-card-h); padding: 0;
+  font: 26px/1 var(--font-serif); color: var(--accent-gold);
+  background: var(--cd-rail-fact); border: 1px solid var(--accent-bronze-soft); border-radius: 3px; cursor: pointer;
+}
+.dk-pager i { font: normal 10.5px var(--font-serif); color: var(--text-muted); }
+.dk-pager:hover { border-color: var(--accent-gold); color: var(--accent-gold-bright); }
+body.dock-town .dk-pager { height: 116px; }
+
+/* ── The army list (the right lane; army-bar.js renderArmyNavigator) ────────────────
+   Each army's facts, for comparing them: its general, place, men, readiness, strength and
+   upkeep — the dock doesn't repeat them. The city list (province-ui.js renderPvNavigator) is
+   the same list of your cities: where each is and what it waits for. The lane's place and width
+   are shared (style.css). */
+#army-nav-sidebar,
+#city-nav-sidebar {
+  position: fixed;
+  z-index: var(--z-map-floating);
+  display: none;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--tb-pill-bg);
+  border: 1px solid var(--tb-pill-border);
+  border-top-color: var(--tb-pill-top);
+  box-shadow: var(--tb-pill-shadow);
+}
+/* With the dock up the list ends above it: the window less the lane's top, the dock as drawn
+   (its height × the window's fit; the list is zoomed by the UI scale itself) and a gap. */
+body.show-army-bar:not(.dock-between) #army-nav-sidebar,
+body.show-city-dock:not(.dock-between) #city-nav-sidebar {
+  --right-nav-max-height: calc((100vh - 8px) / var(--ui-scale, 1) - var(--right-nav-top) - var(--cab-dock-h) * var(--ui-fit, 1) - 8px);
+}
+/* The chronicle, opened over a selected army, takes the lane; the list comes back when it closes. */
+body.show-army-nav:not(.show-popup-chronicle) #army-nav-sidebar {
+  display: flex;
+  animation: army-nav-slide-in 0.18s ease;
+}
+@keyframes army-nav-slide-in {
+  from { opacity: 0; transform: translateX(12px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+#army-navigator,
+#city-navigator { display: flex; flex-direction: column; min-height: 0; }
+#army-navigator-head,
+#city-navigator-head {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 7px 8px;
+  padding: 9px 10px 9px 12px;
+  border-bottom: 1px solid var(--rule-faint);
+}
+#army-navigator-title,
+#city-navigator-title {
+  flex: 1; min-width: 0;
+  display: flex; align-items: center; gap: 7px;
+  font: 700 12px var(--font-serif); letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--accent-gold);
+  white-space: nowrap;
+}
+#army-navigator-title .roman-ico,
+#city-navigator-title .roman-ico { width: 16px; height: 16px; color: var(--tb-glyph); }
+#army-navigator-title i,
+#city-navigator-title i { font-style: normal; letter-spacing: 0; color: var(--text-faint); }
+#army-nav-close,
+#city-nav-close {
+  order: 2; flex: none;
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 22px; height: 22px; margin: 0; padding: 0;
+  font: 11px/1 var(--font-serif);
+  color: var(--tb-glyph);
+  cursor: pointer;
+  background: var(--tb-plate-bg);
+  border: 1px solid var(--tb-plate-border);
+  border-radius: 4px;
+}
+#army-nav-close:hover,
+#city-nav-close:hover { color: var(--accent-gold-soft); border-color: var(--accent-gold-border); }
+/* sort: a row of its own under the name */
+.an-seg { order: 3; flex: 1 0 100%; display: flex; border: 1px solid var(--tb-plate-border); border-radius: 4px; overflow: hidden; }
+.an-seg button { flex: 1; margin: 0; padding: 3px 6px; font: 11px var(--font-serif); color: var(--text-muted); cursor: pointer; background: none; border: none; }
+.an-seg button + button { border-left: 1px solid var(--rule-faint); }
+.an-seg button[aria-pressed="true"] { color: var(--text-title); background: var(--tb-hover); }
+/* The side lists don't scroll (army-bar.js fitList): when their rows don't all fit they go to one
+   line — a name, a state (and an army's power) — and past that they page, ‹ 1 / 2 › in the head. */
+#army-navigator-list,
+#city-navigator-list { min-height: 0; overflow: hidden; }
+#army-navigator-list.is-compact .an-row,
+#city-navigator-list.is-compact .an-row { padding: 5px 12px; }
+#army-navigator-list.is-compact .an-row__who,
+#army-navigator-list.is-compact .an-row__place,
+#army-navigator-list.is-compact .an-row__comp,
+#army-navigator-list.is-compact .an-row__up,
+#city-navigator-list.is-compact .an-row__town,
+#city-navigator-list.is-compact .an-row__place { display: none; }
+#city-navigator-list.is-compact .an-row__txt { flex-direction: row; align-items: center; gap: 8px; }
+#city-navigator-list.is-compact .an-row__name { flex: 1; }
+#city-navigator-list.is-compact .an-row__figs { gap: 8px; }
+#army-navigator-list.is-compact .an-row__side { flex-direction: row-reverse; align-items: center; gap: 8px; }
+.an-pages { order: 1; flex: none; display: flex; align-items: center; gap: 4px; font-size: 11px; color: var(--text-faint); }
+.an-pages[hidden] { display: none; }
+.an-pages i { min-width: 34px; font-style: normal; text-align: center; }
+.an-pages button {
+  width: 20px; height: 20px; margin: 0; padding: 0;
+  font: 13px/1 var(--font-serif);
+  color: var(--tb-glyph);
+  cursor: pointer;
+  background: var(--tb-plate-bg);
+  border: 1px solid var(--tb-plate-border);
+  border-radius: 4px;
+}
+.an-pages button[disabled] { opacity: 0.4; cursor: default; }
+
+.an-row {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--rule-faint);
+  cursor: pointer;
+}
+.an-row:hover,
+.an-row.an-selected { background: var(--tb-hover); }
+.an-row.an-selected { box-shadow: inset 3px 0 0 var(--accent-gold); }
+.an-row__bust {
+  flex: none;
+  display: flex; align-items: center; justify-content: center;
+  width: 40px; height: 40px; box-sizing: border-box;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--frame-well);
+  border: 2px solid var(--frame-bronze);
+}
+.an-row__bust img { width: 100%; height: 100%; object-fit: cover; object-position: center 20%; image-rendering: pixelated; }
+/* a general's banner over his portrait's lower right corner (army-bar-card.js listMark), taking no width from his name */
+.an-row__who { position: relative; flex: none; display: flex; }
+.an-row__mark { position: absolute; right: -6px; bottom: -6px; z-index: 1; display: flex; pointer-events: none; }
+.an-row__mark canvas { display: block; image-rendering: pixelated; }
+.an-row__bust .roman-ico { width: 16px; height: 16px; color: var(--tb-glyph); }
+/* a city's row: its town as the map paints it, in the dock's rounded frame */
+.an-row__town {
+  flex: none;
+  display: flex; align-items: flex-end; justify-content: center;
+  width: 40px; height: 40px; padding-bottom: 5px; box-sizing: border-box;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--frame-town-well);
+  border: 2px solid var(--frame-bronze);
+}
+.an-row__town canvas { width: 80%; height: auto; image-rendering: pixelated; }
+.an-row__town .roman-ico { align-self: center; width: 16px; height: 16px; color: var(--tb-glyph); }
+.an-row__txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+/* a long name or place takes a second line, never cut with "…" (bug list V20) */
+.an-row__name { font: bold 13px var(--font-serif); color: var(--text-title); overflow-wrap: anywhere; }
+.an-row__place { font-size: 11px; font-style: italic; color: var(--text-faint); overflow-wrap: anywhere; }
+.an-row__comp { display: flex; align-items: center; gap: 3px; font-size: 11.5px; color: var(--text-muted); }
+.an-row__comp .roman-ico { width: 16px; height: 16px; margin-left: 4px; color: var(--tb-glyph); }
+.an-row__comp .roman-ico:first-child { margin-left: 0; }
+.an-row__figs { flex: none; gap: 10px; }
+.an-row__figs > span { display: flex; align-items: center; gap: 3px; font-variant-numeric: tabular-nums; }
+.an-row__figs .roman-ico { width: 13px; height: 13px; }
+.an-row__rise, .an-row__rise .roman-ico { color: var(--fx-loss); }
+.an-row__side { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.an-row__status { padding: 0 7px; font-size: 10px; line-height: 15px; letter-spacing: 0.1em; text-transform: uppercase; border: 1px solid currentColor; border-radius: 9px; }
+.an-row__status--ready { color: var(--fx-gain); }
+.an-row__status--spent { color: var(--text-faint); }
+.an-row__status--wounded { color: var(--fx-loss); }   /* its general heals a wound: it holds (generals.js) */
+.an-row__status--busy { color: var(--accent-gold-soft); text-transform: none; letter-spacing: 0; }   /* a city building: "Market · 2 t" */
+.an-row__pow { font-size: 12px; color: var(--text-cream); }
+.an-row__up { font-size: 11px; color: var(--fx-loss); }
+.an-empty { padding: 12px; font-size: 12px; font-style: italic; color: var(--text-faint); }
+
+/* ── Unit cards ── */
+.cab-card { position: relative; width: 68px; flex-shrink: 0; cursor: pointer; user-select: none; }
+.cab-card:hover .cab-card-inner { filter: brightness(1.18); }
+.cab-card.selected .cab-card-inner { box-shadow: 0 0 0 2px var(--accent-gold), 0 0 10px rgba(240,192,64,0.5); }
+.cab-card-inner {
+  position: relative; width: 68px; height: var(--cab-card-h, 100px);
+  border-radius: 3px; overflow: hidden;
+  border: 1px solid #4a3010;
+  box-shadow: inset 0 0 0 1px rgba(255,200,80,0.06);
+  transition: filter 0.12s;
+}
+.cab-card-strip {
+  position: absolute; bottom: 0; left: 0; right: 0; height: 16px;
+  background: rgba(0,0,0,0.85);
+  display: flex; align-items: center; justify-content: center;
+  border-top: 1px solid var(--accent-bronze-deep);
+}
+.cab-card-health {
+  position: absolute; left: 4px; right: 4px; bottom: 17px; height: 4px;
+  background: rgba(0,0,0,0.72);
+  border: 1px solid rgba(0,0,0,0.75);
+  box-shadow: 0 1px 2px rgba(0,0,0,0.65);
+  z-index: 2;
+}
+.cab-card-health__fill {
+  height: 100%;
+  transition: width 0.16s ease;
+}
+.cab-card-health__fill--red { background: #b52a1d; }
+.cab-card-health__fill--orange { background: #d98224; }
+.cab-card-health__fill--green { background: #4f9f3a; }
+.cab-card-strength { font-size: 10px; color: #f0d090; letter-spacing: 1px; font-weight: bold; }
+/* The unit card's picture (unit-sprites-card.js): its frame, plate and tier numeral are in the
+   art, so the box has no border of its own. The count is cut into the plate's right end; the
+   health band sits on the ground just above the plate. */
+.cab-card--art .cab-card-inner { border: 0; border-radius: 0; box-shadow: none; }
+.cab-card-art { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
+.cab-card--art .cab-card-strip { left: auto; right: 6px; bottom: 6px; height: auto; background: none; border: 0; }
+.cab-card--art .cab-card-strength {
+  font: 800 11px/1 'Cinzel', var(--font-serif); letter-spacing: 0.04em;
+  color: var(--card-ink); text-shadow: 0 1px 0 var(--card-ink-lit);
+}
+/* a hired unit's plate is blackened iron (mercenaries-v2.md): its count is cut in light */
+.cab-card--hired .cab-card-strength { color: var(--card-ink-iron); text-shadow: 0 1px 0 var(--card-ink-iron-shade); }
+/* a people's special (unique-units/plan.md): its plate is dark porphyry, its count cut in light as the iron's */
+.cab-card--special .cab-card-strength { color: var(--card-ink-iron); text-shadow: 0 1px 0 var(--card-ink-iron-shade); }
+.cab-card--art .cab-card-health { bottom: 23px; }
+/* A ship's marines when its company is short (naval-v2.md §18), over its hull band when both show. */
+.cab-card--art .cab-card-health--second { bottom: 29px; }
+.cab-card-health__fill--marines { background: var(--card-marines); }
+
+#merc-picker-modal {
+  padding: 20px;
+  box-sizing: border-box;
+}
+
+#merc-picker-modal .merc-picker-modal__dialog {
+  width: min(1040px, 94vw) !important;
+  max-width: min(1040px, 94vw);
+  max-height: 84vh !important;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden !important;
+  box-sizing: border-box;
+  box-shadow:
+    0 0 0 1px rgba(40, 24, 8, 0.9),
+    0 18px 44px rgba(0, 0, 0, 0.72);
+}
+
+#merc-picker-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+@media (max-width: 900px) {
+  #merc-picker-modal .merc-picker-modal__dialog {
+    width: min(680px, 96vw) !important;
+    padding: 18px 18px 16px !important;
+  }
+}
+
+/* a unit or a ship you haven't counted: the card face down (unit-cards-v2.md §8), not a thing to click */
+.cab-card--mystery { cursor: default; }
+.cab-card--mystery:hover .cab-card-inner { filter: none; }
+
+/* ── Army Reorganize Modal ────────────────────────────────────────────────── */
+.army-reorg-modal {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.army-reorg-modal.hidden { display: none; }
+
+.army-reorg-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.65);
+}
+
+.army-reorg-panel {
+  position: relative;
+  background: var(--surface-solid);
+  border: 1px solid var(--accent-gold, #b07820);
+  border-radius: 4px;
+  display: flex;
+  flex-direction: column;
+  width: min(760px, 96vw);
+  max-height: 80vh;
+  overflow: hidden;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.7);
+}
+
+.army-reorg-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--accent-bronze-deep);
+  flex-shrink: 0;
+}
+.army-reorg-header__title {
+  font-size: 11px;
+  letter-spacing: 3px;
+  color: var(--accent-gold, #c09030);
+  font-family: Georgia, serif;
+  flex: 1;
+}
+.army-reorg-header__actions { display: flex; gap: 6px; }
+.army-reorg-close {
+  background: none;
+  border: none;
+  color: #8a6030;
+  font-size: 14px;
+  cursor: pointer;
+  line-height: 1;
+  padding: 0 2px;
+}
+.army-reorg-close:hover { color: #e0b060; }
+
+.army-reorg-body {
+  display: flex;
+  flex-direction: row;
+  gap: 0;
+  overflow: hidden;
+  flex: 1;
+  min-height: 0;
+}
+
+.army-reorg-side {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 8px;
+}
+
+.army-reorg-divider {
+  flex-shrink: 0;
+  width: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #6a4820;
+  font-size: 16px;
+  border-left: 1px solid var(--panel-bg-deep);
+  border-right: 1px solid var(--panel-bg-deep);
+}
+
+.army-reorg-side__hdr {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--accent-bronze-deep);
+  flex-shrink: 0;
+  margin-bottom: 4px;
+}
+.army-reorg-side__name {
+  font-size: 9px;
+  letter-spacing: 2px;
+  color: #8a7040;
+  font-family: Georgia, serif;
+  margin-bottom: 4px;
+  flex-shrink: 0;
+}
+
+.reorg-gen-badge {
+  font-size: 9px;
+  color: var(--accent-bronze-soft);
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.reorg-gen-badge--empty { color: var(--text-dim); }
+
+.reorg-cap {
+  font-size: 9px;
+  color: #88cc88;
+  font-weight: bold;
+  flex-shrink: 0;
+}
+
+.army-reorg-merge-btn {
+  flex-shrink: 0;
+  padding: 2px 7px;
+  font-size: 9px;
+  color: #a8e0d0;
+  background: #0a1a18;
+  border: 1px solid #2a6050;
+  border-radius: 3px;
+  cursor: pointer;
+  font-family: Georgia, serif;
+}
+.army-reorg-merge-btn:hover:not(:disabled) { background: #142820; border-color: #40a080; }
+.army-reorg-merge-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+.army-reorg-side__tray {
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-height: 0;
+}
+.army-reorg-side__tray::-webkit-scrollbar { width: 4px; }
+.army-reorg-side__tray::-webkit-scrollbar-track { background: var(--panel-bg-dark); }
+.army-reorg-side__tray::-webkit-scrollbar-thumb { background: #4a3010; border-radius: 2px; }
+
+.army-reorg-unit-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 3px 6px;
+  border-radius: 2px;
+  background: rgba(24,14,2,1);
+}
+.army-reorg-unit-row:hover { background: rgba(34,20,4,1); }
+
+.reorg-unit-info {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+}
+.reorg-unit-name {
+  font-size: 10px;
+  color: #d8b880;
+  font-family: Georgia, serif;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.reorg-merc-tag {
+  font-size: 8px;
+  color: #a08040;
+  font-style: italic;
+}
+.reorg-unit-tier {
+  font-size: 9px;
+  color: #c8a860;
+  flex-shrink: 0;
+  letter-spacing: -1px;
+}
+.reorg-unit-hp {
+  font-size: 9px;
+  font-weight: bold;
+  flex-shrink: 0;
+}
+.reorg-hp--green { color: #88cc88; }
+.reorg-hp--orange { color: #e09040; }
+.reorg-hp--red { color: #e04040; }
+
+.army-reorg-xfer-btn {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  font-size: 14px;
+  line-height: 22px;
+  text-align: center;
+  color: #a8d8a0;
+  background: #102010;
+  border: 1px solid #306030;
+  border-radius: 3px;
+  cursor: pointer;
+}
+.army-reorg-xfer-btn:hover:not(:disabled) { background: #1c3820; border-color: #60b060; }
+.army-reorg-xfer-btn.disabled,
+.army-reorg-xfer-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+
+.reorg-empty {
+  font-size: 10px;
+  color: var(--text-dim);
+  font-style: italic;
+  padding: 8px 4px;
+  text-align: center;
+}
+
+.army-reorg-gen-xfer-btn {
+  padding: 2px 8px;
+  font-size: 9px;
+  color: var(--accent-gold-soft);
+  background: #1a0e00;
+  border: 1px solid #806020;
+  border-radius: 3px;
+  cursor: pointer;
+  font-family: Georgia, serif;
+}
+.army-reorg-gen-xfer-btn:hover { background: var(--panel-bg-deep); border-color: #c09030; }
+
+.army-reorg-footer {
+  display: flex;
+  justify-content: flex-end;
+  padding: 8px 12px;
+  border-top: 1px solid var(--accent-bronze-deep);
+  flex-shrink: 0;
+}
+.army-reorg-done-btn {
+  padding: 4px 18px;
+  font-size: 10px;
+  letter-spacing: 1px;
+  color: var(--accent-gold-soft);
+  background: var(--panel-bg-deep);
+  border: 1px solid #7a5010;
+  border-radius: 3px;
+  cursor: pointer;
+  font-family: Georgia, serif;
+}
+.army-reorg-done-btn:hover { background: #3a2400; border-color: #c09030; }
+
+/* Send Half sits between the stack count and Merge All. Bronze rather than the
+   merge button's green, so the two aren't mistaken for each other at a glance. */
+.army-reorg-half-btn {
+  color: var(--accent-bronze-soft);
+  background: rgba(26,14,2,0.9);
+  border-color: var(--accent-bronze-dark);
+  margin-right: 4px;
+}
+.army-reorg-half-btn:hover:not(:disabled) {
+  background: rgba(50,28,0,0.9);
+  border-color: var(--accent-gold-border);
+  color: var(--accent-gold-soft);
+}

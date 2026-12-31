@@ -1,0 +1,190 @@
+@import url('./tokens.css');
+@import url('./base.css');
+@import url('./layout.css');
+@import url('./components.css');
+@import url('./screens.css');
+@import url('./front-door.css');
+@import url('./splash.css');
+@import url('./roman-symbols.css');
+@import url('./omens.css');
+@import url('./unit-stat-panel.css');
+@import url('./missions.css');
+@import url('./topbar.css');
+@import url('./alert-rail.css');
+@import url('./region-detail.css');
+@import url('./cinematic.css');
+@import url('./strategy-modal.css');
+@import url('./army-bar.css');
+@import url('./army-orders.css');
+@import url('./city-dock.css');
+@import url('./siege.css');
+@import url('./map-modes.css');
+@import url('./ai-replay.css');
+@import url('./cutscene.css');
+@import url('./generals.css');
+@import url('./dialogs.css');
+@import url('./debug.css');
+@import url('./settlement.css');
+@import url('./realm.css');
+@import url('./diplomacy.css');
+@import url('./diplomacy-sheet.css');
+@import url('./politics.css');
+@import url('./chronicle.css');
+@import url('./events-journal.css');
+@import url('./events-story.css');
+@import url('./event-kinds.css');
+@import url('./battle-hud.css');
+@import url('./battle-rts.css');
+@import url('./battle-sea.css');
+@import url('./siege-battle.css');
+@import url('./tutorial.css');
+@import url('./map3d.css');
+@import url('./perf-hud.css');
+
+/* Hotkey Overlay */
+.hk-row { display:flex; align-items:center; padding:6px 0; gap:14px; font-size:12px; border-bottom:1px dashed rgba(106,72,24,0.25) }
+.hk-row:last-child { border-bottom:none }
+.hk-desc { color:#a89070 }
+
+#bcanvas{display:block;position:absolute;top:0;left:0}
+.panel{background:var(--surface-solid);border:1px solid var(--rule-faint);border-radius:8px;padding:10px}
+.panel h3{color:var(--accent-gold-soft);font-size:13px;margin-bottom:9px;border-bottom:1px solid var(--rule-faint);padding-bottom:4px;letter-spacing:1.5px;text-transform:uppercase}
+.panel p{font-size:12px;color:#c8a860;margin:4px 0;line-height:1.5}
+#tooltip{position:fixed;display:none;background:rgba(10,5,0,0.96);border:1px solid var(--accent-gold-border);border-radius:6px;padding:10px 14px;font-size:14px;color:#d4b060;pointer-events:none;z-index:var(--z-tooltip);max-width:230px}
+
+/* Campaign overlay shell (the topbar's own sizes live in topbar.css) */
+body:not(.battle-fullscreen) #msgbar{font-size:12px}
+
+/* (The mission reward is a Notice on the dialog shell now — dialogs.css.) */
+
+/* Small-height fallback: keep all campaign cards compact */
+@media (max-height: 760px){
+  #topbar{top:8px}
+  body.is-touch-build #msgbar{top:70px;bottom:auto;max-width:58vw}   /* the phone's: a PC window keeps it at the foot (army-bar.css) */
+}
+
+/* The campaign's end screen (#endscreen): screens.css */
+/* Intro/faction/event screen rules moved to screens.css */
+
+/* (The reinforce picker is a dialog now — .ii-modal--dialog + dialogs.css.) */
+
+/* ── RESPONSIVE UI TUNING ───────────────────────────────────────────── */
+@media (max-width:1920px), (max-height:1080px) {
+  #game { grid-template-columns:250px 1fr 250px; grid-template-rows:74px 1fr; }
+  #topbar { height:74px; padding:0 10px; gap:4px; }
+  #sidebar { padding:8px; gap:6px; }
+  .panel { padding:8px; }
+  .panel h3 { font-size:13px; margin-bottom:6px; }
+  .panel p { font-size:12px; line-height:1.35; }
+  .btn { padding:8px 8px; font-size:12px; }
+  #hotkey-hint { bottom:6px; padding:3px 10px; font-size:9px; letter-spacing:.6px; }
+}
+
+@media (max-width:1600px), (max-height:900px) {
+  #game { grid-template-columns:220px 1fr 220px; grid-template-rows:66px 1fr; }
+  #topbar { height:66px; padding:0 8px; }
+  #sidebar { padding:7px; }
+  .btn { padding:7px 7px; font-size:11px; }
+}
+
+/* Campaign UI — map stays bright; only panel cards are opaque.
+   #factions-modal and #pol-overlay left this list in the 2026-08 rework: the
+   shared `.ii-modal` shell is transparent by default, so they no longer need an
+   !important override to stay out of the dimmed group. The army and naval
+   dialogs, the diplomatic dispatch and the tier-unlock notice left it in 2026-10:
+   they wear .ii-modal--dialog, whose backdrop is the --dialog-backdrop token. */
+.mbp-overlay{
+  background:transparent !important;
+  backdrop-filter:none !important;
+}
+
+/* ── The city list (province-ui.js renderPvNavigator): the army list's material and rows
+   (army-bar.css); its place and width are the right-hand lane's (below) ── */
+/* show when a territory is selected */
+body.show-popup-overview #city-nav-sidebar {
+  display: flex;
+  animation: city-nav-slide-in 0.18s ease;
+}
+/* user explicitly hid it → don't show even if territory selected */
+body.city-nav-hidden #city-nav-sidebar {
+  display: none !important;
+}
+@keyframes city-nav-slide-in {
+  from { opacity: 0; transform: translateX(12px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   UI Alignment — normalise panel geometry and borders
+   ══════════════════════════════════════════════════════════════════════ */
+
+/* Overlay canvases for animated map effects (map-fx.js) and the hover (map-hover.js). They must never take the
+   pointer: #mapcanvas below it does all the picking. */
+#map-fx,
+#map-hover {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* A zoom's last preview frame, held over the crisp one and faded out (map-view.js). */
+#map-zoom-fade {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+}
+#map-zoom-fade.is-held { opacity: 1; visibility: visible; }
+#map-zoom-fade.is-fading { visibility: visible; transition: opacity 0.18s ease-out; }
+
+/* Shared right-side navigator lane for City/Army primary panels. */
+:root {
+  --right-nav-top: 96px;
+  --right-nav-right: 16px;
+  --right-nav-width: 278px;
+  --right-nav-gap: 10px;
+  --right-nav-max-height: calc(100vh - 112px);
+}
+
+#city-nav-sidebar,
+#army-nav-sidebar {
+  right: var(--right-nav-right) !important;
+  top: var(--right-nav-top) !important;
+  width: var(--right-nav-width) !important;
+  max-height: var(--right-nav-max-height) !important;
+  border-radius: 8px !important;
+  box-sizing: border-box !important;
+}
+
+#city-nav-sidebar,
+#army-nav-sidebar {
+  bottom: auto !important;
+}
+
+@media (max-height: 720px) {
+  :root {
+    --right-nav-top: 86px;
+    --right-nav-gap: 8px;
+  }
+}
+
+/* Army nav should occupy the same right-side slot and visual language as City nav. The
+   chronicle, when opened, wins the lane over both navigators (Log works with an army selected). */
+body.show-army-nav:not(.show-popup-chronicle) #log,
+body.show-army-nav #city-nav-sidebar {
+  display: none !important;
+}
+/* …and over a selected city's navigator, which refresh() puts back under an open chronicle. */
+body.show-popup-chronicle #city-nav-sidebar {
+  display: none;
+}
+/* With the army dock up (or a city in it), the chronicle ends above it instead of running under it. */
+body.show-army-bar #log,
+body.show-city-dock #log {
+  max-height: calc(100vh - 112px - var(--cab-dock-h) - 8px);
+}

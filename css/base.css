@@ -1,0 +1,24 @@
+/* Global reset + html/body baseline. Design tokens live in tokens.css. */
+
+/* Cinzel — Trajan-style Roman inscription capitals for map country labels.
+   Bundled variable font (assets/fonts, OFL — see Cinzel-OFL.txt) so the
+   no-build offline setup keeps working. Drawn on canvas via --font-display. */
+@font-face{
+  font-family:'Cinzel';
+  src:url('../assets/fonts/Cinzel-var.ttf') format('truetype');
+  font-weight:400 900;
+  font-display:swap;
+}
+/* Manrope — the studio card's wordmark (splash.css). Bundled variable font, OFL (Manrope-OFL.txt). */
+@font-face{
+  font-family:'Manrope';
+  src:url('../assets/fonts/Manrope-var.ttf') format('truetype');
+  font-weight:200 800;
+  font-display:swap;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;background:var(--bg-main);overflow:hidden;font-family:var(--font-serif);color:var(--text-main)}
+/* A game, not a page: no text selection by click, drag or swipe, and no long-press callout on phones.
+   Typed fields stay selectable, and the debug panel too, so its numbers can be copied. */
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea,[contenteditable],.debug-panel{-webkit-user-select:text;user-select:text}

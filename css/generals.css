@@ -1,0 +1,167 @@
+/* ── THE GENERAL'S PAGE (js/generals-ui.js) ────────────────────────────────────
+   docs/features/Implemented/general-wheel.md. The dialog shell (.ii-modal--dialog) round one card: his sheet on
+   the left, his bust with his skills a wheel round it, what is chosen on the right. The wheel has one
+   shape, so the card is scaled to the window (--gen-zoom, fit() in generals-ui.js), never scrolled.
+   Colour means he has it: a learned skill gold, an ability in its path's colour, a bloc that backs him
+   gold; dark is not yet. One set of rules on every build. Also the dock's skill slots (army-bar-card.js). */
+
+#general-profile .gen-card {
+  zoom: var(--gen-zoom, 1);
+  flex: none; width: max-content; max-width: none; max-height: none;
+  padding: 14px 22px 18px;
+  border-top: 3px solid var(--accent-bronze);
+}
+#general-profile .gen-card--theirs { border-top-color: var(--fc); }
+
+/* a path's colour, for whatever wears its class: a wire, a path's name, a modifier, an ability, a slot in the dock */
+.gen-path--warrior, .gen-path--navarch { --path: var(--gen-warrior); }
+.gen-path--commander, .gen-path--helmsman { --path: var(--gen-commander); }
+.gen-path--tactician, .gen-path--pilot { --path: var(--gen-tactician); }
+.gen-path--statesman, .gen-path--quartermaster { --path: var(--gen-statesman); }
+
+/* ── the head: his name, where he is; Dismiss, the pager, Close ── */
+.gen-head { gap: 16px; justify-content: flex-start; }
+.gen-head .ii-modal__title { font-size: 17px; }
+.gen-card--theirs .gen-head .ii-modal__title { color: var(--fl); }
+.gen-place, .gen-state { display: inline-flex; align-items: center; gap: 6px; font: 13px var(--font-serif); }
+.gen-place { margin: 0; padding: 0; border: 0; background: none; cursor: pointer; color: var(--accent-gold-soft); }
+.gen-place .roman-ico { color: var(--accent-bronze-soft); }
+.gen-place:hover:not([disabled]) { color: var(--accent-gold-bright); }
+.gen-place[disabled] { cursor: default; }
+.gen-state { color: var(--text-muted); }
+.gen-state--hurt { color: var(--fx-loss); }   /* he heals; his army holds */
+.gen-head .ii-modal__tools { margin-left: auto; }
+.gen-pager { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-faint); }
+.gen-pager b { font-weight: normal; }
+.gen-pager button { position: relative; width: 24px; height: 24px; padding: 0; border-radius: 4px; border: 1px solid var(--accent-bronze-dark); background: transparent;
+                    color: var(--accent-gold-soft); font: 15px/1 var(--font-serif); cursor: pointer; }
+.gen-pager button::after { content: ""; position: absolute; inset: -8px -5px; }   /* a finger's reach */
+.gen-pager button:hover { border-color: var(--accent-bronze); }
+/* (Georgia's small letters sit low in their line: the word is raised to stand in the middle of the button) */
+.gen-card .btn.ii-modal__btn { display: inline-flex; align-items: center; justify-content: center; line-height: 1; padding: 8px 18px 9px; }
+.btn.gen-dismiss { height: 34px; white-space: nowrap; }
+.btn.gen-dismiss small { margin-left: 6px; font-size: 12px; color: var(--text-muted); }
+
+.gen-body { display: flex; align-items: stretch; gap: 18px; }
+
+/* ── the two sides: heads on a rule, tables of hairlines, tiles; a rule between them and the wheel ── */
+.gen-side { flex: none; box-sizing: border-box; width: 262px; display: flex; flex-direction: column; gap: 18px; }
+.gen-side--sheet { width: 281px; padding-right: 18px; border-right: 1px solid var(--accent-bronze-deep); }
+.gen-side--chosen { width: 281px; padding-left: 18px; border-left: 1px solid var(--accent-bronze-deep); }
+.gen-grp h3 { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0; padding-bottom: 6px; border-bottom: 2px solid var(--accent-bronze);
+              font: 700 13px/1.2 'Cinzel', var(--font-serif); letter-spacing: 1px; text-transform: uppercase; color: var(--accent-gold); }
+.gen-grp h3 .ii-q { flex: none; letter-spacing: 0; text-transform: none; }
+.gen-side--chosen > .gen-grp:first-child h3 { border-bottom-color: var(--path, var(--accent-bronze)); }
+.gen-row { box-sizing: border-box; width: 100%; display: flex; align-items: center; gap: 10px; min-height: 29px; margin: 0; padding: 4px 2px;
+           border: 0; border-bottom: 1px solid var(--gen-hairline); background: none; text-align: left; font: 13.5px/1.25 var(--font-serif); color: var(--text-cream); }
+.gen-row:last-child { border-bottom: 0; }
+.gen-row .roman-ico { flex: none; color: var(--path); }
+.gen-row span:not(.roman-ico) { flex: 1; min-width: 0; }
+.gen-row b { flex: none; font-weight: bold; white-space: nowrap; color: var(--fx-gain); font-variant-numeric: tabular-nums; }
+.gen-facts .gen-row b { color: var(--text-title); }   /* the man's own figures are facts, not gains */
+button.gen-row { cursor: pointer; }
+button.gen-row:hover { background: var(--gen-pick-bg); }
+.gen-none { padding: 7px 2px 0; font-size: 13.5px; color: var(--text-faint); }
+
+/* tiles: abilities square in their path's colour, blocs round in gold; outlined what an unlearned skill would bring; dark what he has not */
+.gen-tiles { display: flex; justify-content: space-between; padding-top: 10px; }
+.gen-tiles--blocs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; }
+.gen-tile, .gen-coin { --tile: var(--path, var(--accent-gold-amber)); display: flex; flex-direction: column; align-items: center; gap: 5px; min-width: 0; margin: 0; padding: 0;
+                       border: 0; background: none; cursor: pointer; font: 11px/1.15 var(--font-serif); color: var(--text-faint); text-align: center; }
+.gen-tile[disabled] { cursor: default; }
+.gen-tile > span { width: min-content; }   /* two words, two lines */
+.gen-tile i, .gen-coin i { position: relative; box-sizing: border-box; display: flex; align-items: center; justify-content: center; width: 40px; height: 40px;
+                           border-radius: 6px; border: 2px solid var(--gen-wire); background: var(--gen-dark); color: var(--gen-locked); }
+.gen-coin i { border-radius: 50%; }
+.gen-tile .roman-ico, .gen-coin .roman-ico { width: 24px; height: 24px; }
+.gen-tile.is-his, .gen-coin.is-his { color: var(--text-title); }
+.gen-tile.is-his i { border-color: var(--tile); background: var(--tile); color: var(--gen-lit); }
+.gen-tile.is-his[disabled] i { color: var(--panel-bg-deep); }   /* Rally, on gold */
+.gen-coin.is-his i { border-color: var(--accent-gold-amber); background: var(--gen-well-open); color: var(--accent-gold-bright); }
+.gen-tile.is-would, .gen-coin.is-would { color: var(--text-cream); }
+.gen-tile.is-would i { border-color: var(--tile); color: var(--tile); }
+.gen-coin.is-would i { border-color: var(--accent-bronze); color: var(--accent-bronze-soft); }
+/* an enemy's character: the four, his filled in its own colour, what it means under them */
+.gen-who--steady { --tile: var(--gen-statesman); }
+.gen-who--bold { --tile: var(--gen-warrior); }
+.gen-who--cautious { --tile: var(--gen-commander); }
+.gen-who--cunning { --tile: var(--gen-tactician); }
+span.gen-coin { cursor: default; }
+span.gen-coin.is-his i { border-color: var(--tile); background: var(--tile); color: var(--gen-lit); }
+.gen-who { margin: 10px 0 0; padding: 0 2px; font-size: 13.5px; line-height: 1.3; color: var(--text-cream); }
+button.gen-tile:not([disabled]):hover i, button.gen-coin:hover i { border-color: var(--accent-gold-bright); }
+.gen-tile small, .gen-coin small { position: absolute; right: -8px; bottom: -5px; padding: 1px 4px; border-radius: 7px; border: 1px solid var(--accent-gold);
+                                   background: var(--panel-bg-deep); font: 10px var(--font-serif); color: var(--accent-gold-bright); }
+.gen-ability { display: flex; align-items: flex-start; gap: 12px; padding-top: 10px; }
+.gen-ability .gen-tile { cursor: default; }
+.gen-ability p { margin: 0; font-size: 13.5px; line-height: 1.4; color: var(--text-muted); }
+.gen-ability p b { display: block; color: var(--text-title); }
+
+/* ── the wheel: everything on it stands at --x, --y (generals-ui.js layout) ── */
+.gen-wheel { position: relative; flex: none; width: 600px; height: 580px; }
+.gen-wheel__lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.gen-wire { fill: none; stroke: var(--gen-wire); stroke-width: 2; }
+.gen-wire.is-way { stroke: var(--text-faint); }
+.gen-wire.is-lit { stroke: var(--path); stroke-width: 3.5; }
+.gen-wire.is-marked { stroke: var(--accent-gold); stroke-width: 3; }
+.gen-ring { fill: none; stroke: var(--gen-wire); stroke-width: 5; }
+.gen-ring.is-full { stroke: var(--accent-gold); }
+.gen-card--theirs .gen-ring { stroke: var(--fc); stroke-width: 3; }
+.gen-pathname, .gen-under, .gen-level { position: absolute; left: var(--x); top: var(--y); transform: translate(-50%, -50%); white-space: nowrap; }
+.gen-pathname { display: flex; align-items: center; gap: 8px; font: 700 13px 'Cinzel', var(--font-serif); letter-spacing: 1.5px; text-transform: uppercase; color: var(--text-cream); }
+.gen-pathname .roman-ico { color: var(--path); }
+
+/* a skill: its mark in a round well, square where it brings an ability; the button is wider, a finger's reach */
+.gen-node { position: absolute; z-index: 1; left: var(--x); top: var(--y); width: 64px; height: 64px; margin: -32px 0 0 -32px; padding: 8px; border: 0; background: none; cursor: pointer; }
+.gen-node i { position: relative; box-sizing: border-box; display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 50%;
+              border: 2px solid var(--accent-bronze); background: var(--gen-well-open); color: var(--text-title); }
+.gen-node .roman-ico { width: 32px; height: 32px; }
+.gen-node--ability { padding: 6px; }
+.gen-node--ability i { width: 52px; height: 52px; border-radius: 7px; }
+.gen-node--ability i::before { content: ""; position: absolute; inset: -7px; border-radius: 11px; border: 1px solid var(--accent-bronze); }
+.gen-node--locked i { border-color: var(--gen-wire); background: var(--gen-dark); color: var(--gen-locked); }
+.gen-node--locked.gen-node--ability i::before { border-color: var(--gen-wire); }
+.gen-node.is-way i { border-color: var(--text-faint); }
+.gen-node--owned i { border-color: var(--accent-gold-amber); background: var(--accent-gold-amber); color: var(--panel-bg-deep); }
+.gen-node--owned.gen-node--ability i::before { border-color: var(--accent-gold-amber); }
+.gen-node.is-pickable i { border-color: var(--accent-gold-bright); border-width: 3px; color: var(--accent-gold-bright); }
+.gen-node.is-pickable.gen-node--ability i::before { inset: -8px; }
+.gen-node:hover i { border-color: var(--accent-gold-bright); }
+.gen-node.is-on i::after { content: ""; position: absolute; inset: -7px; border-radius: 50%; border: 2px solid var(--gen-lit); }
+.gen-node.is-on.gen-node--ability i::after { border-radius: 11px; }
+/* its name, when pointed at or lit from the sides (the chosen one's is on the right): on the side layout() keeps free for it */
+.gen-node > b { position: absolute; width: max-content; padding: 1px 4px; border-radius: 3px; background: var(--gen-dark); pointer-events: none; opacity: 0;
+                font: 11.5px/1.15 var(--font-serif); color: var(--text-cream); text-align: center; }
+.gen-node > b em { display: block; font-style: normal; color: var(--accent-gold); }
+.gen-node--name-u > b { left: 50%; bottom: calc(100% - 2px); transform: translateX(-50%); }
+.gen-node--name-d > b { left: 50%; top: calc(100% - 2px); transform: translateX(-50%); }
+.gen-node--ability.gen-node--name-u > b { bottom: 100%; }
+.gen-node--ability.gen-node--name-d > b { top: 100%; }
+.gen-node--name-l > b { right: calc(100% - 6px); top: 50%; padding: 1px 2px; transform: translateY(-50%); }
+.gen-node--name-r > b { left: calc(100% - 6px); top: 50%; padding: 1px 2px; transform: translateY(-50%); }
+.gen-node--first-u > b { margin-top: -6px; }
+.gen-node--first-d > b { margin-top: 6px; }
+.gen-node--narrow > b { max-width: 94px; text-wrap: balance; }
+.gen-node:hover > b, .gen-node.is-marked > b { opacity: 1; }
+.gen-node:hover, .gen-node.is-on, .gen-node.is-marked { z-index: 2; }
+/* an ability, a modifier or a bloc pointed at: its skills stay, the rest step back */
+.is-marking .gen-node:not(.is-marked) { opacity: 0.28; }
+.is-marking .gen-node.is-marked:not(.gen-node--owned) i { border-color: var(--accent-gold); color: var(--accent-gold-soft); }
+.is-marking .gen-under--pick { visibility: hidden; }
+
+/* his bust, four screen px an art px, his experience round it, his level on that, his age under it */
+.gen-hub { position: absolute; left: var(--x); top: var(--y); width: 160px; height: 160px; margin: -80px 0 0 -80px; padding: 0; border: 0; border-radius: 50%; overflow: hidden; cursor: pointer; background: var(--frame-well); }
+.gen-hub img { display: block; width: 160px; height: 192px; margin-top: -12px; image-rendering: pixelated; }
+.gen-hub[aria-pressed="true"] { outline: 2px solid var(--gen-lit); outline-offset: -2px; }
+.gen-level { box-sizing: border-box; min-width: 34px; height: 24px; padding: 0 8px; display: flex; align-items: center; justify-content: center; pointer-events: none;
+             border-radius: 12px; border: 1px solid var(--accent-gold); background: var(--panel-bg-deep); font: bold 13px var(--font-serif); color: var(--accent-gold-bright); }
+.gen-under { font-size: 13px; color: var(--text-muted); pointer-events: none; }
+.gen-under--pick { color: var(--accent-gold-bright); }
+
+/* ── a skill in the dock's card (army-bar-card.js): its glyph in its path's colour ── */
+.gen-dockskill { display: flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 4px; box-sizing: border-box;
+                 color: var(--accent-gold); border: 1px solid var(--path); background: var(--gen-well); }
+
+/* the dock's portrait opens the page */
+#cab-portrait-wrap.is-link { transition: opacity 0.12s; }
+#cab-portrait-wrap.is-link:hover { opacity: 0.82; }

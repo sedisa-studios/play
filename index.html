@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<script>if (matchMedia('(pointer: coarse)').matches) location.replace('phone.html' + location.search);</script>
+<script>(function () { try { if (/[?&](title|new|open|start|behind)=/.test(location.search) || localStorage.getItem('ii_first_battle')) return; for (var i = 0; i < localStorage.length; i++) if (/^imperium_save_/.test(localStorage.key(i))) return; if (matchMedia('(pointer: coarse)').matches) return; location.replace('battle-sandbox.html?first=1'); } catch (e) { /* no storage: the title */ } })();</script>
+<title>IMPERIUM INVICTUM</title>
+<!-- Back from the custom battle (?title=1, battle-sandbox-ui.js): no studio card and no opening —
+     the loading screen with its bar from the first paint (front-door.css, splash.js, front-door.js).
+     Before the stylesheets: the wordmark's face (base.css's Cinzel) loads while they do, so the
+     first paint has it — once the scripts below start, it would wait for them all. -->
+<script>
+  if (new URLSearchParams(location.search).get('title') === '1') {
+    document.documentElement.classList.add('fd-return');
+    document.fonts.add(new FontFace('Cinzel', "url('assets/fonts/Cinzel-var.ttf')", { weight: '400 900' }));
+    document.fonts.load("700 1em 'Cinzel'");
+  }
+</script>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body class="at-title-screen">
+
+<!-- ▓▓ LOADING SCREEN ▓▓ — the opening on the black (front-door.js), after the studio card:
+     "SedIsa Studios presents", then the wordmark alone in the middle, in the same place — the eagle
+     perched on the stone, the words cut in it (front-door.css). Once the map has painted, the black
+     lifts and the wordmark rises into the title. The bar and phrase show only between pages (back
+     from the custom battle; the veil front-door.js leaves for it on). -->
+<div id="loading-screen">
+  <div class="fd-open">
+    <div class="fd-presents"><div class="fd-presents__by">SedIsa Studios</div><div class="fd-presents__verb">presents</div></div>
+    <div class="fd-plate">
+      <img class="fd-plate__eagle" src="img/title/eagle.png" alt="">
+      <div class="fd-tab">
+        <img class="fd-tab__stone" src="img/title/tablet.png" alt="">
+        <h1 class="fd-tab__title">Imperivm · Invictvm</h1>
+        <div class="fd-tab__line">Senatvs · Popvlvsqve · Romanvs</div>
+      </div>
+      <div class="fd-plate__sub">The Unconquered Republic</div>
+    </div>
+  </div>
+  <div class="fd-loading"><div id="loading-bar-wrap"><div id="loading-bar"></div></div><div id="loading-phrase">Exercitus Mustratur…</div></div>
+</div>
+
+<!-- ▓▓ STUDIO CARD ▓▓ — "SedIsa Studios" over the loading screen at launch (splash.js; splash.css).
+     Its ground paints before any script; splash.js starts it, and the title waits for it. -->
+<div id="studio-splash" class="ss">
+  <canvas class="ss__scene" aria-hidden="true"></canvas>
+  <div class="ss__mark" role="img" aria-label="SedIsa Studios">
+    <div class="ss__word"><span class="ss__box"><span class="ss__win ss__win--sed"><span class="ss__sed">Sed</span></span><span class="ss__dot ss__dot--1"><span class="ss__hop">.</span></span></span><span class="ss__box"><span class="ss__win ss__win--isa"><span class="ss__isa">Isa</span></span><span class="ss__dot ss__dot--2"><span class="ss__hop ss__hop--beat">.</span></span></span></div>
+    <div class="ss__sub">studios</div>
+  </div>
+  <button type="button" class="ss__skip" aria-label="Skip studio intro">Skip<svg class="ss__skip-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 4l4 4-4 4M8.5 4l4 4-4 4"/></svg></button>
+</div>
+<!-- The bar's glint keeps to the wall clock, so it runs on unbroken from one page to the next. After the
+     studio card: it waits for the stylesheets, and the page may paint meanwhile -->
+<script>
+  document.getElementById('loading-bar').getAnimations().forEach(a => { a.startTime = -(performance.timeOrigin % a.effect.getTiming().duration); });
+</script>
+
+
+<div id="game">
+<div id="treasury-strain-banner" class="treasury-strain-banner" hidden role="status" aria-live="polite"></div>
+<div id="topbar">
+  <div class="topbar-left">
+    <div class="tb-realm tstat--tip" id="season-stat">
+      <span class="tb-realm__medal" id="tb-medal" aria-hidden="true"></span>
+      <div>
+        <div class="tb-realm__name" id="tb-realm-name"></div>
+        <div class="tb-realm__when">Turn <b id="t-turn">1</b><span class="tb-realm__dot" aria-hidden="true">·</span><span class="roman-season-icon" id="t-season-icon" data-season="Spring" aria-hidden="true"></span><span id="t-season">Spring</span></div>
+      </div>
+      <div id="season-tooltip" class="tb-tip" hidden>
+        <div id="season-tip-title" class="tb-tip__title"></div>
+        <div id="season-tip-effects" class="tb-tip__rows tb-tip__rows--season"></div>
+      </div>
+    </div>
+    <span class="tb-rule" aria-hidden="true"></span>
+    <div class="tb-stat tstat--tip" id="treasury-stat">
+      <span class="tb-stat__ico roman-ico roman-ico--aureus" aria-hidden="true"></span>
+      <div>
+        <div class="tb-stat__v"><b id="t-gold">380</b><span id="treasury-strain-chip" class="tb-strain" hidden></span></div>
+        <div class="tb-stat__sub" id="t-income-line"><span id="t-income">0</span> a turn</div>
+      </div>
+      <div id="income-breakdown-tip" class="tb-tip tb-tip--wide" hidden>
+        <div class="tb-tip__title"><span class="tb-tip__ico roman-ico roman-ico--denarii-up" aria-hidden="true"></span>Income / turn</div>
+        <div id="income-breakdown-rows" class="tb-tip__rows"></div>
+      </div>
+    </div>
+    <div class="tb-stat" id="tstat-influence" title="Influence">
+      <span class="tb-stat__ico roman-ico roman-ico--laurus" aria-hidden="true"></span>
+      <div>
+        <div class="tb-stat__v"><b id="t-influence">0</b></div>
+        <div class="tb-stat__sub"><span id="t-influence-gain">+0</span> a turn</div>
+      </div>
+    </div>
+    <span class="tb-rule" aria-hidden="true"></span>
+    <div class="tb-stat" id="tstat-regions" title="Provinces held">
+      <span class="tb-stat__ico roman-ico roman-ico--vexillum" aria-hidden="true"></span>
+      <div><div class="tb-stat__v"><b id="t-reg">1</b><span class="tb-stat__of"> / <span id="t-winreg">27</span></span></div><span class="tb-meter tb-meter--win" id="t-reg-meter"></span></div>
+    </div>
+    <div class="tb-stat" id="tstat-unrest" title="Unrest">
+      <span class="tb-stat__ico roman-ico roman-ico--torch" aria-hidden="true"></span>
+      <div><div class="tb-stat__v"><b id="t-unrest">0</b><span class="tb-stat__of">%</span></div><span class="tb-meter" id="t-unrest-meter"></span></div>
+    </div>
+    <div class="tb-stat" id="tstat-exhaust" title="War exhaustion">
+      <span class="tb-stat__ico roman-ico roman-ico--scutum" aria-hidden="true"></span>
+      <div><div class="tb-stat__v"><b id="t-exhaust">0</b><span class="tb-stat__of">%</span></div><span class="tb-meter" id="t-exhaust-meter"></span></div>
+    </div>
+    <div id="alert-rail" class="alert-rail" role="toolbar" aria-label="Outstanding this turn" hidden></div>
+  </div>
+  <div class="topbar-right">
+    <div class="tb-btns">
+      <button class="tbtn tb-order" data-audio="none" id="btn-events" title="Events"><span class="tb-order__g roman-ico roman-ico--rota" aria-hidden="true"></span><span class="tb-order__t">Events</span></button>
+      <button class="tbtn tb-order" data-audio="none" id="btn-missions" title="Missions"><span class="tb-order__g roman-ico roman-ico--laurus" aria-hidden="true"></span><span class="tb-order__t">Missions</span></button>
+      <button class="tbtn tb-order" data-audio="none" id="btn-politics" title="Politics &amp; Senate" hidden><span class="tb-order__g roman-ico roman-ico--capitolium" aria-hidden="true"></span><span class="tb-order__t">Politics</span></button>
+      <button class="tbtn tb-order" data-audio="none" id="btn-diplomacy" title="Diplomacy" aria-expanded="false"><span class="tb-order__g roman-ico roman-ico--caduceus" aria-hidden="true"></span><span class="tb-order__t">Diplomacy</span></button>
+      <button class="tbtn tb-order" data-audio="none" id="btn-strategy" title="Realm (O)"><span class="tb-order__g roman-ico roman-ico--fasces" aria-hidden="true"></span><span class="tb-order__t">Realm</span></button>
+      <button class="tbtn tb-order" data-audio="none" id="btn-mapmode" title="Map mode" aria-haspopup="menu" aria-expanded="false"><span class="tb-order__g roman-ico roman-ico--charta" aria-hidden="true"></span><span class="tb-order__t">Map</span></button>
+      <button class="tbtn tb-order" data-audio="none" id="btn-ui-chronicle" title="Chronicle log (L)"><span class="tb-order__g roman-ico roman-ico--volumen" aria-hidden="true"></span><span class="tb-order__t">Log</span></button>
+      <span class="tb-rule" aria-hidden="true"></span>
+      <button class="tbtn roman-menu-btn" id="btn-savemenu" title="Main menu" aria-label="Main menu"></button>
+      <button class="tbtn tbtn-end roman-send-btn" id="btn-endturn" data-audio="none" title="End turn (Enter)">End Turn</button>
+    </div>
+  </div>
+</div>
+<div id="msgbar">Select a region to begin your conquest</div>
+<div id="maparea">
+  <div id="map-zoom-layer">
+    <canvas id="mapcanvas"></canvas>
+  </div>
+</div>
+
+<!-- Map mode picker menu (dropdown anchored under the topbar 'Map' button) -->
+<div id="map-mode-menu" class="map-mode-menu" role="menu" aria-hidden="true">
+  <div class="map-mode-menu__title"><span class="roman-ico roman-ico--charta" aria-hidden="true"></span>Map</div>
+  <div id="map-mode-menu-list" role="none"></div>
+</div>
+
+<div id="unit-stat-panel-root">
+  <aside id="unit-stat-panel" class="unit-stat-panel" aria-hidden="true">
+    <div id="unit-stat-panel-body"></div>
+  </aside>
+</div>
+<div id="omen-wheel-root" aria-hidden="true"></div>
+
+<div id="battlearea">
+  <canvas id="bcanvas"></canvas>
+
+  <!-- BATTLE HUD (battle-graphics-v2 Phase 7): floats over the full-window canvas.
+       Land and naval share it; battle-hud.js (II.battle.hud) fills and syncs it. -->
+  <div id="battle-hud" class="bhud">
+    <div class="bhud__top">
+      <div class="bhud__col bhud__col--atk">
+        <div class="bhud__sim">
+          <button class="bhud__btn roman-battle-pause" id="bcmd-pause" title="Pause / Resume">Pause</button>
+          <button class="bhud__btn roman-battle-speed" id="bcmd-speed" title="Cycle speed (Space)">Speed 1x</button>
+          <button class="bhud__btn bhud__btn--retreat roman-battle-retreat" id="bcmd-retreat" title="Retreat (R)">Retreat</button>
+        </div>
+        <section class="bhud__card bhud__card--atk" data-side="atk" aria-label="Attacker">
+          <button class="bhud__card-head" type="button" aria-expanded="true" title="Show / hide details">
+            <span class="bhud__comp" aria-hidden="true"><span class="bhud__comp-seg" data-row="hinf"></span><span class="bhud__comp-seg" data-row="linf"></span><span class="bhud__comp-seg" data-row="cav"></span><span class="bhud__comp-seg" data-row="arc"></span></span>
+            <span class="bhud__kills" title="Enemies slain"><span class="bhud__kills-ico roman-ico roman-ico--gladii" aria-hidden="true"></span><span data-hud="kills">0</span></span>
+          </button>
+          <div class="bhud__card-body">
+            <ul class="bhud__rows" data-hud="rows"></ul>
+            <div class="bhud__orders" id="btac-modifiers"></div>
+            <div class="bhud__omen" id="bhud-omen" hidden><div id="bhud-omen-badge" class="hud-badge"></div></div>
+            <div class="bhud__general" data-hud="general" hidden><span class="bhud__general-name" data-hud="general-name"></span> <span class="bhud__general-meta" data-hud="general-meta"></span></div>
+            <ul class="bhud__bonuses" data-hud="bonuses"></ul>
+          </div>
+        </section>
+      </div>
+
+      <div class="bhud__mid">
+        <div class="bhud__banner">
+          <div class="bhud__sides">
+            <div class="bhud__name bhud__name--atk" data-hud="atk-name">Rome</div>
+            <div class="bhud__morale">
+              <span class="bhud__mor-num" data-hud="atk-morale-num" data-mortip="atk" data-tip>100</span>
+              <div class="bhud__mor-side bhud__mor-side--atk" data-mortip="atk" data-tip>
+                <div class="bhud__mor-track bhud__mor-track--atk"><div class="bhud__mor-fill" data-hud="atk-morale"></div></div>
+                <span class="bhud__band" data-hud="atk-band"></span>
+              </div>
+              <span class="bhud__crest" aria-hidden="true"></span>
+              <div class="bhud__mor-side bhud__mor-side--def" data-mortip="def" data-tip>
+                <div class="bhud__mor-track bhud__mor-track--def"><div class="bhud__mor-fill" data-hud="def-morale"></div></div>
+                <span class="bhud__band" data-hud="def-band"></span>
+              </div>
+              <span class="bhud__mor-num" data-hud="def-morale-num" data-mortip="def" data-tip>100</span>
+            </div>
+            <div class="bhud__name bhud__name--def" data-hud="def-name">Defenders</div>
+          </div>
+          <div class="bhud__mortip" id="bhud-mortip" hidden></div>
+          <ol class="bhud__phases">
+            <li class="bhud__phase" data-phase="advancing">Advance</li>
+            <li class="bhud__phase" data-phase="fighting">Joined</li>
+            <li class="bhud__phase" data-phase="climax">Climax</li>
+            <li class="bhud__phase" data-phase="over">Resolution</li>
+          </ol>
+        </div>
+        <div class="bhud__log" id="battle-log-events" aria-live="polite"></div>
+      </div>
+
+      <div class="bhud__col bhud__col--def">
+        <div class="bhud__chip bhud__field">
+          <div class="bhud__field-name" data-hud="terrain-name">Open Plains</div>
+          <div class="bhud__field-desc" data-hud="terrain-desc">No modifier</div>
+          <div class="bhud__timer" data-hud="timer">0:00</div>
+        </div>
+        <section class="bhud__card bhud__card--def" data-side="def" aria-label="Defender">
+          <button class="bhud__card-head" type="button" aria-expanded="true" title="Show / hide details">
+            <span class="bhud__comp" aria-hidden="true"><span class="bhud__comp-seg" data-row="hinf"></span><span class="bhud__comp-seg" data-row="linf"></span><span class="bhud__comp-seg" data-row="cav"></span><span class="bhud__comp-seg" data-row="arc"></span></span>
+            <span class="bhud__kills" title="Enemies slain"><span class="bhud__kills-ico roman-ico roman-ico--gladii" aria-hidden="true"></span><span data-hud="kills">0</span></span>
+          </button>
+          <div class="bhud__card-body">
+            <ul class="bhud__rows" data-hud="rows"></ul>
+            <ul class="bhud__bonuses" data-hud="bonuses"></ul>
+          </div>
+        </section>
+      </div>
+    </div>
+
+
+    <div class="bhud__dock">
+      <div class="bhud__group" role="group" aria-label="Mentality">
+        <span class="bhud__group-label">Mentality</span>
+        <div class="bhud__seg">
+          <button class="bhud__seg-btn" id="bcmd-defensive">Defensive</button>
+          <button class="bhud__seg-btn active" id="bcmd-balanced">Balanced</button>
+          <button class="bhud__seg-btn" id="bcmd-aggressive">Aggressive</button>
+        </div>
+      </div>
+      <div class="bhud__group" role="group" aria-label="Formation">
+        <span class="bhud__group-label">Formation</span>
+        <div class="bhud__seg">
+          <button class="bhud__seg-btn active" id="bcmd-standard" data-formation="standard">Line</button>
+          <button class="bhud__seg-btn" id="bcmd-wedge" data-formation="wedge">Wedge</button>
+          <button class="bhud__seg-btn" id="bcmd-signature" data-formation="testudo">Testudo</button>
+        </div>
+      </div>
+      <div class="bhud__group" id="bhud-rally" role="group" aria-label="Rally" hidden>
+        <span class="bhud__group-label">Rally</span>
+        <button class="bhud__seg-btn bhud__rally" id="bcmd-rally">Rally · 1</button>
+      </div>
+    </div>
+
+    <div class="bhud__reforming" id="battle-reforming" hidden>Reforming…</div>
+    <button class="bhud__charge" id="battle-charge-btn" hidden><span class="roman-ico roman-ico--gladii" aria-hidden="true"></span>Order the charge!</button>
+  </div>
+</div>
+
+<!-- ── City list: your cities — where each is and what it waits for (province-ui.js renderPvNavigator) ── -->
+<div id="city-nav-sidebar" aria-hidden="true">
+  <aside id="city-navigator" aria-label="Your cities">
+    <div id="city-navigator-head">
+      <span id="city-navigator-title"><span class="roman-ico roman-ico--urbs" aria-hidden="true"></span>Cities <i id="city-navigator-count"></i></span>
+      <span id="city-nav-pages" class="an-pages" hidden><button type="button" data-page="-1" aria-label="Previous cities">‹</button><i></i><button type="button" data-page="1" aria-label="Next cities">›</button></span>
+      <span id="city-nav-sort" class="an-seg" role="group" aria-label="Sort the cities"><button type="button" data-sort="name" aria-pressed="true">Name</button><button type="button" data-sort="build" aria-pressed="false">Can build</button><button type="button" data-sort="tier" aria-pressed="false">Tier</button></span>
+      <button id="city-nav-close" type="button" class="roman-pv-close" title="Close">✕</button>
+    </div>
+    <div id="city-navigator-list"></div>
+  </aside>
+</div>
+
+<!-- ── Army Navigation Sidebar — standalone, shows on army selection ── -->
+<div id="army-nav-sidebar" aria-hidden="true">
+  <aside id="army-navigator" aria-label="Army navigator">
+    <div id="army-navigator-head">
+      <span id="army-navigator-title"><span class="roman-ico roman-ico--gladii" aria-hidden="true"></span>Armies <i id="army-navigator-count"></i></span>
+      <span id="army-nav-pages" class="an-pages" hidden><button type="button" data-page="-1" aria-label="Previous armies">‹</button><i></i><button type="button" data-page="1" aria-label="Next armies">›</button></span>
+      <span id="army-nav-sort" class="an-seg" role="group" aria-label="Sort the armies"><button type="button" data-sort="strength" aria-pressed="true">Strength</button><button type="button" data-sort="ready" aria-pressed="false">Ready</button><button type="button" data-sort="location" aria-pressed="false">Place</button></span>
+      <button id="army-nav-close" type="button" class="roman-pv-close" title="Close">✕</button>
+    </div>
+    <div id="army-navigator-list"></div>
+  </aside>
+</div>
+
+  <div id="log" aria-label="Chronicle">
+    <div class="chr-head"><span class="roman-ico roman-ico--volumen" aria-hidden="true"></span><b>Chronicle</b><button type="button" class="chr-x" data-chr-close title="Close" aria-label="Close">✕</button></div>
+    <div class="chr-filters">
+      <button type="button" data-chr-filter="all" aria-pressed="true">All</button>
+      <button type="button" data-chr-filter="war" aria-pressed="false"><span class="roman-ico roman-ico--gladii" aria-hidden="true"></span>War</button>
+      <button type="button" data-chr-filter="realm" aria-pressed="false"><span class="roman-ico roman-ico--urbs" aria-hidden="true"></span>Realm</button>
+      <button type="button" data-chr-filter="diplomacy" aria-pressed="false"><span class="roman-ico roman-ico--caduceus" aria-hidden="true"></span>Diplomacy</button>
+      <button type="button" data-chr-filter="world" aria-pressed="false"><span class="roman-ico roman-ico--charta" aria-hidden="true"></span>World</button>
+    </div>
+    <div id="loglines" class="chr-list"></div>
+  </div>
+</div>
+</div>
+
+<!-- Missions: Conquests (the fronts) and Deeds — missions-ui.js draws it. -->
+<div id="missions-modal" class="ii-modal" role="dialog" aria-modal="true" aria-labelledby="missions-modal-title">
+  <div id="missions-modal-card" class="ii-modal__card ii-modal__card--fit">
+    <div class="ii-modal__head">
+      <span id="missions-modal-title" class="ii-modal__title"><span class="roman-ico roman-ico--laurus ii-modal__glyph" aria-hidden="true"></span>Missions</span>
+      <div class="ii-tabs" role="tablist">
+        <button type="button" role="tab" aria-selected="true" class="btn ii-tabs__tab" data-mis-tab="conquests">Conquests<span class="mis-tab__n" hidden></span></button>
+        <button type="button" role="tab" aria-selected="false" class="btn ii-tabs__tab" data-mis-tab="deeds" hidden>Deeds<span class="mis-tab__n" hidden></span></button>
+      </div>
+      <button id="missions-modal-close" class="btn ii-modal__close" type="button">Close</button>
+    </div>
+    <div class="ii-modal__body">
+      <div id="missions-pane-conquests" class="mis-pane ii-modal__pane"></div>
+      <div id="missions-pane-deeds" class="mis-pane ii-modal__pane" hidden></div>
+    </div>
+  </div>
+</div>
+
+<div id="politics-modal-root"></div>
+
+<!-- Mission reward — a Notice (missions-ui.js); the dialog shell, dialogs.css -->
+<div id="mission-reward-modal" class="ii-modal ii-modal--dialog" role="dialog" aria-modal="true" aria-labelledby="mission-reward-title">
+  <div id="mission-reward-card" class="ii-modal__card ii-modal__card--dialog ii-modal__card--notice dlg-accented">
+    <div class="ii-modal__head">
+      <span id="mission-reward-title" class="ii-modal__title"><span class="roman-ico roman-ico--nummi ii-modal__glyph" aria-hidden="true"></span>Mission Reward Claimed</span>
+    </div>
+    <div id="mission-reward-body" class="ii-modal__body"></div>
+    <div class="ii-modal__actions">
+      <button type="button" id="mission-reward-ok" class="btn ii-modal__btn ii-modal__btn--go" data-dialog-close>Understood</button>
+    </div>
+  </div>
+</div>
+
+<!-- The Realm (was Strategy): Overview and Army — realm-ui.js draws it, modals.js opens it. -->
+<div id="factions-modal" class="ii-modal" role="dialog" aria-modal="true" aria-labelledby="realm-modal-title">
+  <div id="factions-modal-card" class="ii-modal__card ii-modal__card--fit">
+    <div class="ii-modal__head">
+      <span id="realm-modal-title" class="ii-modal__title"><span class="roman-ico roman-ico--fasces ii-modal__glyph" aria-hidden="true"></span>Realm</span>
+      <div class="ii-tabs" role="tablist">
+        <button type="button" role="tab" aria-selected="true" class="btn ii-tabs__tab" data-realm-tab="overview">Overview</button>
+        <button type="button" role="tab" aria-selected="false" class="btn ii-tabs__tab" data-realm-tab="army">Army</button>
+      </div>
+      <button id="factions-modal-close" class="btn ii-modal__close" type="button">Close</button>
+    </div>
+    <div class="ii-modal__body">
+      <div id="factions-tabcontent-overview" class="rlm-pane ii-modal__pane"></div>
+      <div id="factions-tabcontent-army" class="rlm-pane ii-modal__pane" hidden></div>
+    </div>
+  </div>
+</div>
+
+<!-- Diplomacy — its own panel since the nav-panels slice (js/diplomacy-ui.js, css/diplomacy.css):
+     Powers (the list and a dossier) and Clients; the answers waiting sit above both. -->
+<div id="diplomacy-modal" class="ii-modal" role="dialog" aria-modal="true" aria-labelledby="diplomacy-modal-title">
+  <div class="ii-modal__card ii-modal__card--fit">
+    <div class="ii-modal__head">
+      <span id="diplomacy-modal-title" class="ii-modal__title"><span class="roman-ico roman-ico--caduceus ii-modal__glyph" aria-hidden="true"></span>Diplomacy</span>
+      <div class="ii-tabs" role="tablist">
+        <button type="button" role="tab" aria-selected="true" class="btn ii-tabs__tab" data-dip-tab="powers">Powers</button>
+        <button type="button" role="tab" aria-selected="false" class="btn ii-tabs__tab" data-dip-tab="clients">Clients <span id="dip-tab-clients-n" class="dip-tabn" hidden></span></button>
+      </div>
+      <button id="diplomacy-modal-close" class="btn ii-modal__close" type="button">Close</button>
+    </div>
+    <div class="ii-modal__body">
+      <div id="dip-answers"></div>
+      <div id="dip-powers" class="ii-modal__pane">
+        <aside id="dip-list" aria-label="The great powers"></aside>
+        <div id="dip-dossier" role="region" aria-label="The selected power"></div>
+      </div>
+      <div id="dip-clients" class="ii-modal__pane" hidden></div>
+    </div>
+  </div>
+</div>
+
+<!-- ── ARMY & NAVAL DIALOGS ──────────────────────────────────────────────────
+     The shared dialog shell (.ii-modal--dialog, components.css), opened and painted by
+     II.dialog (js/dialogs.js); the parts inside are dialogs.css. 2026-10 campaign UI rework. -->
+
+<!-- Appoint General / Appoint Admiral / Board a Fleet — one pick-one dialog (generals.js, army-ui.js) -->
+<div id="appoint-general-modal" class="ii-modal ii-modal--dialog" role="dialog" aria-modal="true" aria-labelledby="appoint-modal-head">
+  <div class="ii-modal__card ii-modal__card--dialog">
+    <div class="ii-modal__head">
+      <span id="appoint-modal-head" class="ii-modal__title" data-dlg-title>Appoint General</span>
+      <div class="ii-modal__tools">
+        <span class="ii-modal__cost" data-dlg-cost hidden></span>
+        <button type="button" class="btn ii-modal__close" data-dialog-close>Close</button>
+      </div>
+    </div>
+    <p id="appoint-modal-sub" class="ii-modal__lede" data-dlg-lede></p>
+    <div id="appoint-city-list" class="ii-modal__body dlg-list" data-dlg-list></div>
+  </div>
+</div>
+
+<!-- Launch Fleet — the admiral takes ships from the harbour garrison (generals.js) -->
+<div id="fleet-launch-modal" class="ii-modal ii-modal--dialog" role="dialog" aria-modal="true" aria-labelledby="fleet-launch-title">
+  <div class="ii-modal__card ii-modal__card--dialog">
+    <div class="ii-modal__head">
+      <span id="fleet-launch-title" class="ii-modal__title"><span class="roman-ico roman-ico--navis ii-modal__glyph" aria-hidden="true"></span>Launch Fleet</span>
+      <button type="button" class="btn ii-modal__close" data-dialog-close>Close</button>
+    </div>
+    <p class="ii-modal__lede">Choose the ships that put to sea. The rest stay docked in the harbour.</p>
+    <div class="ii-modal__body">
+      <div class="dlg-route" data-dlg-route></div>
+      <div class="dlg-moves">
+        <div id="launch-assault-row" class="dlg-move">
+          <span class="dlg-tile" data-art="galley"><span class="roman-ico roman-ico--navis dlg-tile__badge" aria-hidden="true"></span></span>
+          <div class="dlg-move__main">
+            <div class="dlg-move__head"><span>Assault ships</span><b id="lv-assault">0</b></div>
+            <input type="range" id="launch-assault" class="range-slider" min="0" max="0" value="0" oninput="updateFleetLaunchUI()">
+            <div class="dlg-move__keep">Rams and marines · <span id="lr-assault">0</span> stay docked</div>
+          </div>
+        </div>
+        <div id="launch-missile-row" class="dlg-move">
+          <span class="dlg-tile" data-art="galley"><span class="roman-ico roman-ico--arcus dlg-tile__badge" aria-hidden="true"></span></span>
+          <div class="dlg-move__main">
+            <div class="dlg-move__head"><span>Missile ships</span><b id="lv-missile">0</b></div>
+            <input type="range" id="launch-missile" class="range-slider" min="0" max="0" value="0" oninput="updateFleetLaunchUI()">
+            <div class="dlg-move__keep">Archers and bolts · <span id="lr-missile">0</span> stay docked</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="ii-modal__actions">
+      <button type="button" class="btn ii-modal__btn ii-modal__btn--quiet" data-dialog-close>Cancel</button>
+      <button type="button" id="launch-confirm-btn" class="btn ii-modal__btn ii-modal__btn--go" onclick="confirmFleetLaunch()">Put to Sea</button>
+    </div>
+  </div>
+</div>
+
+<!-- The general's page — his sheet, his skills a wheel round him, what is chosen (generals-ui.js, generals.css) -->
+<div id="general-profile" class="ii-modal ii-modal--dialog" role="dialog" aria-modal="true" aria-labelledby="gen-name">
+  <div id="gen-card" class="ii-modal__card ii-modal__card--dialog gen-card"></div>
+</div>
+
+<!-- Mercenary market — when the army dock's own flyout isn't open (modals.js) -->
+<div id="merc-picker-modal" class="ii-modal ii-modal--dialog" role="dialog" aria-modal="true" aria-labelledby="merc-picker-title">
+  <div class="ii-modal__card ii-modal__card--dialog ii-modal__card--wide merc-picker-modal__dialog">
+    <div class="ii-modal__head">
+      <span id="merc-picker-title" class="ii-modal__title"><span class="roman-ico roman-ico--nummi ii-modal__glyph" aria-hidden="true"></span>Mercenary Market</span>
+      <button type="button" class="btn ii-modal__close" data-dialog-close>Close</button>
+    </div>
+    <p class="ii-modal__lede">Hire a band. The price carries a premium of about 70% and +3 unrest; one band per army per turn, and it does not use the army's action.</p>
+    <div id="merc-picker-list"></div>
+  </div>
+</div>
+
+<!-- Deploy Army — a field army from a city's garrison (modals.js) -->
+<div id="army-deploy-modal" class="ii-modal ii-modal--dialog" role="dialog" aria-modal="true" aria-labelledby="army-deploy-title">
+  <div class="ii-modal__card ii-modal__card--dialog">
+    <div class="ii-modal__head">
+      <span id="army-deploy-title" class="ii-modal__title"><span class="roman-ico roman-ico--vexillum ii-modal__glyph" aria-hidden="true"></span>Deploy Army</span>
+      <button type="button" class="btn ii-modal__close" data-dialog-close>Close</button>
+    </div>
+    <p class="ii-modal__lede">Raise a field army from the garrison. One heavy infantry always stays to hold the city.</p>
+    <div class="ii-modal__body">
+      <div class="dlg-route" data-dlg-route></div>
+      <div class="dlg-moves">
+        <div id="dep-light-row" class="dlg-move" hidden>
+          <span class="dlg-unit" data-art="unit" data-cls="light" data-n="0"><span class="dlg-unit__n">0</span></span>
+          <div class="dlg-move__main">
+            <div class="dlg-move__head"><span>Light Infantry</span><b id="dv-light">0</b></div>
+            <input type="range" id="deploy-light" class="range-slider" min="0" max="0" value="0" oninput="updateDeployUI()">
+            <div class="dlg-move__keep">The garrison keeps <span id="gr-light">—</span></div>
+          </div>
+        </div>
+        <div id="dep-inf-row" class="dlg-move">
+          <span class="dlg-unit" data-art="unit" data-cls="heavy" data-n="0"><span class="dlg-unit__n">0</span></span>
+          <div class="dlg-move__main">
+            <div class="dlg-move__head"><span>Heavy Infantry</span><b id="dv-inf">0</b></div>
+            <input type="range" id="deploy-inf" class="range-slider" min="0" max="0" value="0" oninput="updateDeployUI()">
+            <div class="dlg-move__keep">The garrison keeps <span id="gr-inf">—</span></div>
+          </div>
+        </div>
+        <div id="dep-cav-row" class="dlg-move" hidden>
+          <span class="dlg-unit" data-art="unit" data-cls="cav" data-n="0"><span class="dlg-unit__n">0</span></span>
+          <div class="dlg-move__main">
+            <div class="dlg-move__head"><span>Cavalry</span><b id="dv-cav">0</b></div>
+            <input type="range" id="deploy-cav" class="range-slider" min="0" max="0" value="0" oninput="updateDeployUI()">
+            <div class="dlg-move__keep">The garrison keeps <span id="gr-cav">—</span></div>
+          </div>
+        </div>
+        <div id="dep-arc-row" class="dlg-move" hidden>
+          <span class="dlg-unit" data-art="unit" data-cls="arc" data-n="0"><span class="dlg-unit__n">0</span></span>
+          <div class="dlg-move__main">
+            <div class="dlg-move__head"><span>Archers</span><b id="dv-arc">0</b></div>
+            <input type="range" id="deploy-arc" class="range-slider" min="0" max="0" value="0" oninput="updateDeployUI()">
+            <div class="dlg-move__keep">The garrison keeps <span id="gr-arc">—</span></div>
+          </div>
+        </div>
+      </div>
+      <div id="deploy-summary" class="dlg-summary"></div>
+    </div>
+    <div class="ii-modal__actions">
+      <button type="button" class="btn ii-modal__btn ii-modal__btn--quiet" data-dialog-close>Cancel</button>
+      <button type="button" id="deploy-confirm-btn" class="btn ii-modal__btn ii-modal__btn--go" onclick="confirmDeployArmy()">Deploy</button>
+    </div>
+  </div>
+</div>
+
+<!-- Diplomatic event modal (AI-initiated: tribute demands, peace offers, trade) -->
+<!-- The conquest: four ways to take a city, one table (settlement.js fills it; settlement.css) -->
+<div id="settlement-modal" class="ii-modal ii-modal--dialog occ-modal" role="dialog" aria-modal="true" aria-labelledby="occ-title">
+  <div class="ii-modal__card ii-modal__card--dialog occ-card dlg-accented">
+    <div class="occ-hero" data-occ-hero></div>
+    <div class="occ-table" data-occ-table></div>
+    <div class="ii-modal__actions">
+      <button type="button" class="btn ii-modal__btn ii-modal__btn--go" data-occ-go>Occupy</button>
+    </div>
+  </div>
+</div>
+
+<!-- Diplomatic dispatch — the turn's proposals (locked: they want an answer) and the
+     war confirms that share it (diplomacy.js); the dialog shell, dialogs.css -->
+
+<!-- Transfer Units — army ↔ city, city → city (modals.js) -->
+<div id="transfer-modal" class="ii-modal ii-modal--dialog" role="dialog" aria-modal="true" aria-labelledby="tx-mode-label">
+  <div class="ii-modal__card ii-modal__card--dialog">
+    <div class="ii-modal__head">
+      <span id="tx-mode-label" class="ii-modal__title" data-dlg-title>Transfer Units</span>
+      <button type="button" class="btn ii-modal__close" data-dialog-close>Close</button>
+    </div>
+    <div class="ii-modal__body">
+      <div class="dlg-route" data-dlg-route></div>
+      <div class="dlg-moves">
+        <div id="tx-light-row" class="dlg-move" hidden>
+          <span class="dlg-unit" data-art="unit" data-cls="light" data-n="0"><span class="dlg-unit__n">0</span></span>
+          <div class="dlg-move__main">
+            <div class="dlg-move__head"><span>Light Infantry</span><b id="tv-light">0</b></div>
+            <input type="range" id="tx-light" class="range-slider" min="0" max="0" value="0" oninput="updateTransferUI()">
+            <div class="dlg-move__keep"><span id="tk-light">—</span> stay behind</div>
+          </div>
+        </div>
+        <div id="tx-inf-row" class="dlg-move">
+          <span class="dlg-unit" data-art="unit" data-cls="heavy" data-n="0"><span class="dlg-unit__n">0</span></span>
+          <div class="dlg-move__main">
+            <div class="dlg-move__head"><span>Heavy Infantry</span><b id="tv-inf">0</b></div>
+            <input type="range" id="tx-inf" class="range-slider" min="0" max="0" value="0" oninput="updateTransferUI()">
+            <div class="dlg-move__keep"><span id="tk-inf">—</span> stay behind</div>
+          </div>
+        </div>
+        <div id="tx-cav-row" class="dlg-move" hidden>
+          <span class="dlg-unit" data-art="unit" data-cls="cav" data-n="0"><span class="dlg-unit__n">0</span></span>
+          <div class="dlg-move__main">
+            <div class="dlg-move__head"><span>Cavalry</span><b id="tv-cav">0</b></div>
+            <input type="range" id="tx-cav" class="range-slider" min="0" max="0" value="0" oninput="updateTransferUI()">
+            <div class="dlg-move__keep"><span id="tk-cav">—</span> stay behind</div>
+          </div>
+        </div>
+        <div id="tx-arc-row" class="dlg-move" hidden>
+          <span class="dlg-unit" data-art="unit" data-cls="arc" data-n="0"><span class="dlg-unit__n">0</span></span>
+          <div class="dlg-move__main">
+            <div class="dlg-move__head"><span>Archers</span><b id="tv-arc">0</b></div>
+            <input type="range" id="tx-arc" class="range-slider" min="0" max="0" value="0" oninput="updateTransferUI()">
+            <div class="dlg-move__keep"><span id="tk-arc">—</span> stay behind</div>
+          </div>
+        </div>
+      </div>
+      <div id="tx-summary" class="dlg-summary"></div>
+    </div>
+    <div class="ii-modal__actions">
+      <button type="button" class="btn ii-modal__btn ii-modal__btn--quiet" data-dialog-close>Cancel</button>
+      <button type="button" id="tx-confirm-btn" class="btn ii-modal__btn ii-modal__btn--go" onclick="confirmTransfer()">Transfer</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── HOTKEY HINT<!-- ── HOTKEY HINT ──────────────────────────────────────────────── -->
+<div id="hotkey-hint"><span class="hint-mode hint-mode--map"><span class="hk">Tab</span> Next City  ·  <span class="hk">N</span> Army  ·  <span class="hk">G</span> Centre  ·  <span class="hk">WASD</span> Pan  ·  <span class="hk">Enter</span> End Turn  ·  <span class="hk">H</span> Shortcuts</span><span class="hint-mode hint-mode--army"><span class="hk">N</span> Next Army  ·  <span class="hk">Enter</span> End Turn  ·  <span class="hk">Esc</span> Close</span><button id="hint-dismiss-btn" title="Dismiss hint bar" aria-label="Dismiss hint bar">&times;</button></div>
+
+<div id="tooltip"></div>
+
+<!-- Battle result card — floats over the live battlefield. Land and naval share it;
+     battle-hud.js fills it (battle-graphics-v2 Phase 7). -->
+<div id="battle-result-overlay" class="brc" hidden>
+  <div class="brc__inner">
+    <header class="brc__banner">
+      <div class="brc__title" data-brc="title">Victory</div>
+      <div class="brc__subtitle" data-brc="subtitle"></div>
+      <div class="brc__honor" data-brc="honor"></div>
+    </header>
+    <div class="brc__sides">
+      <section class="brc__side" data-brc="side-0"><h3 class="brc__side-name"></h3><div class="brc__stats"></div></section>
+      <section class="brc__side" data-brc="side-1"><h3 class="brc__side-name"></h3><div class="brc__stats"></div></section>
+    </div>
+    <div class="brc__tiers" id="brc-tier-wrap" hidden>
+      <div class="brc__tiers-title" id="brc-tier-title"></div>
+      <div class="brc__tiers-sub" id="brc-tier-sub"></div>
+      <div class="brc__tiers-lines" id="brc-tier-lines"></div>
+      <div class="brc__tiers-hint" id="brc-tier-hint"></div>
+    </div>
+    <div class="brc__context" data-brc="context"></div>
+    <button id="brc-continue" class="brc__continue roman-send-btn" data-sfx="none">Continue</button>
+  </div>
+</div>
+
+<!-- The End Turn check — the alert rail's list, one last chance to act (endturn.js) -->
+<div id="idle-warning-modal" class="ii-modal ii-modal--dialog" role="dialog" aria-modal="true" aria-labelledby="idle-warning-title">
+  <div class="ii-modal__card ii-modal__card--dialog ii-modal__card--narrow">
+    <div class="ii-modal__head">
+      <span id="idle-warning-title" class="ii-modal__title roman-modal-warn-title">End Turn?</span>
+    </div>
+    <div id="idle-warning-content" class="ii-modal__body"></div>
+    <div class="ii-modal__actions">
+      <button id="idle-warn-cancel" type="button" class="btn ii-modal__btn ii-modal__btn--quiet" data-audio="none" data-dialog-close>Stay</button>
+      <button id="idle-warn-confirm" type="button" class="btn ii-modal__btn ii-modal__btn--go" data-audio="none">End Turn</button>
+    </div>
+  </div>
+</div>
+<!-- The campaign's end (endturn-screen.js fills it; screens.css) -->
+<div id="endscreen" role="dialog" aria-modal="true" aria-label="The campaign's end"></div>
+
+<div id="eventscreen"><div id="eventbox"></div></div>
+
+<!-- Welcome — a Notice once per campaign, over the turn's own pop-ups (intro.js); the dialog shell, dialogs.css -->
+<div id="welcome-modal" class="ii-modal ii-modal--dialog ii-modal--top ii-modal--rise" role="dialog" aria-modal="true" aria-labelledby="welcome-faction-title">
+  <div id="welcome-card" class="ii-modal__card ii-modal__card--dialog ii-modal__card--notice dlg-accented">
+    <div class="notice__hero">
+      <span id="welcome-emblem" class="notice__emblem" hidden></span>
+      <div>
+        <div id="welcome-to" class="notice__eyebrow"></div>
+        <div id="welcome-faction-title" class="notice__title notice__title--accent"></div>
+      </div>
+    </div>
+    <div class="ii-modal__body">
+      <blockquote id="welcome-letter" class="notice__quote notice__letter"></blockquote>
+      <div id="welcome-from" class="notice__from"></div>
+    </div>
+    <div class="ii-modal__actions notice__foot">
+      <strong id="welcome-goal" class="notice__goal"></strong>
+      <button type="button" id="welcome-close-btn" class="btn ii-modal__btn ii-modal__btn--go" onclick="closeWelcomePopup()"></button>
+    </div>
+  </div>
+</div>
+
+
+<script src="js/data-world.js"></script>
+<script src="js/data-starts.js"></script>
+<script src="js/data-units-combat.js"></script>
+<script src="js/data-units-special.js"></script>
+<script src="js/data-unit-tiers.js"></script>
+<script src="js/data-game.js"></script>
+<script src="js/data-standards.js"></script>
+<script src="js/data-weather.js"></script>
+<script src="js/data-politics.js"></script>
+<script src="js/data-politics-events.js"></script>
+<script src="js/data-politics-promises.js"></script>
+<script src="js/data-events.js"></script>
+<script src="js/data-events-crises.js"></script>
+<script src="js/data-events-history.js"></script>
+<script src="js/data-events-subjects.js"></script>
+<script src="js/data-event-kinds.js"></script>
+<script src="js/data-siege.js"></script>
+<script src="js/data-flavour.js"></script>
+<script src="js/data-tutorial.js"></script>
+<script src="js/data-audio.js"></script>
+<script src="js/data-battle-rts.js"></script>
+<script src="js/data-battle-rts-lands.js"></script>
+<script src="js/data-battle-sea.js"></script>
+<script src="js/data.js"></script>
+<script src="assets/region-shapesv9.js"></script>
+<script src="assets/water-shapesv4.js"></script>
+<script src="assets/water-names-v2.js"></script>
+<script src="assets/region-borders-v2.js"></script>
+<script src="assets/map-ground-v4.js"></script>
+<script src="assets/road-routes-v4.js"></script>
+<script src="js/data-table-art.js"></script>
+<script src="js/state.js"></script>
+<script src="js/joined-01.js"></script>
+<script src="js/diplomacy.js"></script>
+<script src="js/diplomacy-subjects.js"></script>
+<script src="js/diplomacy-peoples.js"></script>
+<script src="js/diplomacy-influence.js"></script>
+<script src="js/diplomacy-coalition.js"></script>
+<script src="js/ai-strategy.js"></script>
+<script src="js/economy.js"></script>
+<script src="js/treasury-strain.js"></script>
+<script src="js/utils.js"></script>
+<script src="js/embed.js"></script>
+<script src="js/edition.js"></script>
+<script src="js/graphics.js"></script>
+<script src="js/flavour.js"></script>
+<script src="js/romanization.js"></script>
+<script src="js/settlement.js"></script>
+<script src="js/war-record.js"></script>
+<script src="js/topbar.js"></script>
+<script src="js/joined-02.js"></script>
+<script src="js/map-towns.js"></script>
+<script src="js/map-hosts.js"></script>
+<script src="js/joined-03.js"></script>
+<script src="js/map-view.js"></script>
+<script src="js/joined-04.js"></script>
+<script src="js/map-territory.js"></script>
+<script src="js/map-city-labels.js"></script>
+<script src="js/map-markers.js"></script>
+<script src="js/map-hover.js"></script>
+<script src="js/map.js"></script>
+<script src="js/nav-input.js"></script>
+<script src="js/map-picking.js"></script>
+<script src="js/map-modes.js"></script>
+<script src="js/map-fog.js"></script>
+<script src="js/joined-05.js"></script>
+<script src="js/map-labels.js"></script>
+<script src="js/map-water-zones.js"></script>
+<script src="js/joined-06.js"></script>
+<!-- The 3D campaign map, PC only (docs/features/Implemented/campaign-map-3d-port.md): on unless Settings › Graphics says 2D (map3d-view.js) -->
+<script src="js/joined-07.js"></script>
+<script src="js/sidebar.js"></script>
+<script src="js/panel-fit.js"></script>
+<script src="js/diplomacy-ui.js"></script>
+<script src="js/joined-08.js"></script>
+<script src="js/actions.js"></script>
+<script src="js/effect-chips.js"></script>
+<script src="js/dialogs.js"></script>
+<script src="js/dialogs-move.js"></script>
+<script src="js/panel-rehearsal.js"></script>
+<script src="js/help-marks.js"></script>
+<script src="js/joined-09.js"></script>
+<script src="js/random-events.js"></script>
+<script src="js/joined-10.js"></script>
+<script src="js/generals.js"></script>
+<script src="js/standards.js"></script>
+<script src="js/generals-ui.js"></script>
+<script src="js/troop-trees.js"></script>
+<script src="js/joined-11.js"></script>
+<script src="js/armies.js"></script>
+<script src="js/armies-aboard.js"></script>
+<script src="js/armies-naval.js"></script>
+<script src="js/armies-special.js"></script>
+<script src="js/joined-12.js"></script>
+<script src="js/opening.js"></script>
+<script src="js/campaign-starts.js"></script>
+<script src="js/veterancy.js"></script>
+<script src="js/army-ui.js"></script>
+<script src="js/armies-naval-hired.js"></script>
+<script src="js/modals.js"></script>
+<script src="js/joined-13.js"></script>
+<script src="js/ai.js"></script>
+<script src="js/ai-invasion.js"></script>
+<script src="js/ai-coalition.js"></script>
+<script src="js/joined-14.js"></script>
+<script src="js/difficulty.js"></script>
+<script src="js/ai-battle.js"></script>
+<script src="js/ai-replay.js"></script>
+<script src="js/joined-15.js"></script>
+<script src="js/vignette-art.js"></script>
+<script src="js/cutscene.js"></script>
+<script src="js/joined-16.js"></script>
+<script src="js/endturn.js"></script>
+<script src="js/joined-17.js"></script>
+<script src="js/main-menu.js"></script>
+<script src="js/unit-sprites-parts.js"></script>
+<script src="js/unit-sprites-gait.js"></script>
+<script src="js/unit-sprites-parts-cav.js"></script>
+<script src="js/unit-sprites-parts-beasts.js"></script>
+<script src="js/unit-sprites-tiers.js"></script>
+<script src="js/unit-sprites.js"></script>
+<script src="js/joined-18.js"></script>
+<script src="js/data-unit-cards.js"></script>
+<script src="js/joined-19.js"></script>
+<script src="js/battle-spawn.js"></script>
+<script src="js/battle-formation.js"></script>
+<script src="js/joined-20.js"></script>
+<!-- Battle engine v2 (docs/features/Implemented/battle-engine-v2.md): every field battle; a storm is its own battle (siege-battle.js). -->
+<script src="js/joined-21.js"></script>
+<!-- Battle V3 (docs/features/battle-v3-campaign-link.md): a campaign in Advanced fights its field battles in it, in 3D where the device can; the list is the battle sandbox's. -->
+<script src="js/joined-22.js"></script>
+<script src="js/battle-mode.js"></script>
+<script src="js/omens.js"></script>
+<script src="js/joined-23.js"></script>
+<!-- The omens in 3D (docs/features/Implemented/omens-3d.md): the stage, the peoples' camps, the scene, the sea. (Not in mobile.html: the phone keeps the 2D ones.) -->
+<script src="js/joined-24.js"></script>
+<script src="js/battle.js"></script>
+<script src="js/battle-vfx.js"></script>
+<script src="js/battle-hud.js"></script>
+<script src="js/joined-25.js"></script>
+<script src="js/intro.js"></script>
+<script src="js/help-text.js"></script>
+<script src="js/espionage.js"></script>
+<script src="js/province.js"></script>
+<script src="js/province-ui.js"></script>
+<script src="js/missions-data.js"></script>
+<script src="js/data-mission-art.js"></script>
+<script src="js/data-event-art.js"></script>
+<script src="js/missions-engine.js"></script>
+<script src="js/missions-art.js"></script>
+<script src="js/missions-ui.js"></script>
+<script src="js/joined-26.js"></script>
+<!-- Campaign army dock: the selected army or fleet (army-bar.js) — its general's head and card
+     (army-bar-card.js) on the left, the line and its cards on the right. A city (city-dock.js) shows
+     its card (#cd-card: city-dock-card.js) in the general's place, its tabs over it. -->
+<div id="campaign-army-dock" class="campaign-army-dock">
+  <div id="cab-head" class="dk-head dk-head--top"></div>
+  <div id="cab-general" class="dk-card"></div>
+  <div id="cd-card" class="dk-card"></div>
+  <div id="cab-tray-wrap">
+    <div id="cab-tabs" class="cab-tabs" role="tablist"></div>
+    <div id="cab-tray-cards"></div>
+  </div>
+</div>
+
+<script src="js/army-bar.js"></script>
+<script src="js/joined-27.js"></script>
+<script src="js/tutorial-ui.js"></script>
+<script src="js/tutorial.js"></script>
+<script src="js/perf-hud.js"></script>
+<!-- The front door (the title, the faction stage, the fall into the campaign): last, over every
+     game script — it lifts the loading screen. -->
+<script src="js/joined-28.js"></script>
+<script src="js/map3d-title.js"></script>
+<script src="js/joined-29.js"></script>
+</body>
+</html>

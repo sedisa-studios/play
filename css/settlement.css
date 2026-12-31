@@ -1,0 +1,118 @@
+/* ── The conquest: four ways to take a city (settlement.js) — docs/features/Implemented/occupation-rework.md ──────
+   A Notice that asks: the dialog shell (components.css .ii-modal--dialog), locked — it wants an answer, so
+   no Esc and no click outside. It waits, unseen but holding the clicks, while the map plays the capture
+   (.map-fx-waiting), then rises in beside the town (--occ-dx, set by settlement.js). The town and whose
+   it was; the four ways as the columns of one table, each row's word once at its left with its rule behind
+   the ?. A column is chosen (Occupy to start); the verb at the foot is its name. A fit card: it zooms with
+   the window, as the nav panels do. One set of rules on every build. */
+.occ-card {
+  --panel-z: var(--panel-zoom, var(--ui-fit, 1));
+  zoom: var(--panel-z);
+  width: min(var(--occ-w), calc(94vw / var(--panel-z)));   /* drawn: --occ-w × the zoom, never past the window */
+  translate: var(--occ-dx, 0) 0;
+  transition: opacity 0.4s ease, transform 0.4s ease;
+}
+.occ-modal.map-fx-waiting .occ-card { opacity: 0; transform: translateY(12px); pointer-events: none; }
+
+/* the town, in the city dock's frame, and whose it was */
+.occ-hero { display: flex; align-items: center; gap: 16px; margin-bottom: 14px; flex-shrink: 0; }
+.occ-town {
+  position: relative; flex: none; width: 76px; height: 76px; box-sizing: border-box;
+  display: flex; align-items: flex-end; justify-content: center; padding-bottom: 9px;
+  border: 3px solid var(--frame-bronze); border-radius: 10px; background: var(--frame-town-well);
+  box-shadow: 0 0 0 1px var(--panel-bg-deep), 0 4px 12px rgba(0, 0, 0, 0.6);
+}
+.occ-town canvas { width: 75%; height: auto; image-rendering: pixelated; }
+.occ-town .roman-ico { align-self: center; width: 32px; height: 32px; color: var(--accent-bronze-soft); }
+.occ-town.is-patch { padding: 0; overflow: hidden; }
+.occ-town.is-patch canvas { width: 100%; height: 100%; }
+.occ-town.is-patch::after { content: ""; position: absolute; inset: 0; border-radius: 7px; box-shadow: var(--frame-town-inset); pointer-events: none; }
+.occ-from { display: flex; align-items: center; gap: 7px; margin-top: 4px; font-size: 13px; font-style: italic; color: var(--text-muted); }
+.occ-seal { flex: none; width: 12px; height: 12px; border-radius: 50%; background: var(--c); box-shadow: inset 0 0 0 2px var(--l); }
+
+/* the table: the words' column, then the four ways; each row one height across */
+.occ-table { display: grid; grid-template-columns: 142px repeat(4, minmax(0, 1fr)); gap: 8px; }
+/* a fifth way, when a subject's army helped take it; and admission's two columns (diplomacy-ui-sheet.js) */
+.occ-modal--five .occ-card { --occ-w: 1010px; } .occ-modal--five .occ-table { grid-template-columns: 142px repeat(5, minmax(0, 1fr)); }
+.occ-modal--two .occ-card { --occ-w: 600px; } .occ-modal--two .occ-table { grid-template-columns: 130px repeat(2, minmax(0, 1fr)); }
+.occ-modal--two .occ-pol { cursor: default; opacity: 0.8; } .occ-modal--two .occ-pol.is-on { opacity: 1; border-color: var(--accent-gold); background: rgba(60, 40, 0, 0.42); box-shadow: inset 0 0 0 1px var(--accent-gold), 0 0 12px var(--dip-lit); }
+.occ-modal--two .occ-town .dip-medal { align-self: center; width: 56px; height: 56px; }
+.occ-keys, .occ-pol { display: flex; flex-direction: column; min-width: 0; }
+.occ-c--head { height: 78px; }
+.occ-c--gold { height: 44px; }
+.occ-c--settle { height: 78px; }
+.occ-c--unrest { height: 54px; }
+.occ-c--assim { height: 50px; }
+.occ-c--city { height: 56px; }
+.occ-k { display: flex; align-items: center; gap: 7px; border-top: 1px solid var(--rule-faint); font-size: 12.5px; color: var(--text-muted); }
+.occ-k.occ-c--head { border-top: none; }
+.occ-k .roman-ico { flex: none; color: var(--tb-glyph); }
+.occ-k .ii-q { margin-left: 0; }
+/* the Resistance row's word, and under it what its marks are */
+.occ-k--stack { flex-direction: column; align-items: flex-start; justify-content: center; gap: 4px; }
+.occ-k__w { display: flex; align-items: center; gap: 7px; }
+.occ-key { display: flex; flex-direction: column; gap: 3px; padding-left: 2px; font-size: 11.5px; color: var(--text-muted); }
+.occ-key span { display: flex; align-items: center; gap: 6px; }
+.occ-key .res-mark { width: 9px; height: 11px; }
+
+/* what a city resists, a mark a soldier's worth (a small shield); your soldiers under them */
+.res-marks { display: inline-flex; flex-direction: column; gap: 3px; }
+.res-marks__row { display: flex; align-items: center; gap: 3px; }
+.res-mark { flex: none; width: 11px; height: 14px; box-sizing: border-box; border-radius: 2px 2px 6px 6px; }
+.res-mark--last { background: var(--res-lasting); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.5); }
+.res-mark--anger { background-color: var(--res-them); background-image: var(--res-anger-lines); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.45); }
+.res-mark--none { visibility: hidden; }
+.res-mark--you { background: var(--order-tug-you); box-shadow: inset 0 0 0 1px rgba(60, 30, 0, 0.6); }
+.res-mark--gap { border: 1px dashed var(--fx-loss); }
+.res-marks__more { margin-left: 2px; font-size: 11px; color: var(--accent-gold-soft); }
+
+/* a way: the whole column the button */
+.occ-pol {
+  margin: 0; padding: 0 8px; cursor: pointer; text-align: center;
+  font: 12px/1.2 var(--font-serif); color: var(--text-muted);
+  border: 1px solid var(--accent-bronze-deep); border-radius: 6px; background: rgba(0, 0, 0, 0.28);
+  transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+}
+.occ-pol:hover:not([disabled]),
+.occ-pol:focus-visible { border-color: var(--accent-bronze); background: rgba(60, 40, 0, 0.35); outline: none; }
+.occ-pol[aria-pressed="true"] { border-color: var(--accent-gold); background: rgba(60, 40, 0, 0.42); box-shadow: inset 0 0 0 1px var(--accent-gold), 0 0 12px var(--dip-lit); }
+.occ-pol[disabled] { cursor: default; opacity: 0.55; }
+.occ-pol .occ-c { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; border-top: 1px solid var(--rule-faint); }
+.occ-pol .occ-c--head { border-top: none; gap: 6px; }
+.occ-pol__g {
+  display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; flex: none; border-radius: 50%;
+  border: 1px solid var(--accent-bronze-dark); background: rgba(0, 0, 0, 0.4); color: var(--accent-bronze-soft);
+}
+.occ-pol__g .roman-ico { width: 32px; height: 32px; }
+.occ-pol__name { max-width: 100%; font-size: 14px; color: var(--text-title); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.occ-pol[aria-pressed="true"] .occ-pol__g { color: var(--accent-gold-bright); border-color: var(--accent-gold); }
+.occ-pol[aria-pressed="true"] .occ-pol__name { color: var(--accent-gold-bright); }
+
+/* a figure, its unit after it; a second line under it */
+.occ-v { display: inline-flex; align-items: baseline; gap: 5px; }
+.occ-v b { font: bold 18px/1 var(--font-serif); color: var(--text-title); font-variant-numeric: tabular-nums; }
+.occ-v .roman-ico { align-self: center; color: var(--accent-gold); }
+.occ-v--s b { font-size: 14px; }
+.occ-u { font-size: 11px; color: var(--text-faint); white-space: nowrap; }
+.occ-alt { max-width: 100%; font-size: 11px; line-height: 1.25; color: var(--text-faint); }
+.occ-alt.is-held { color: var(--fx-gain); }
+.occ-c--settle .occ-alt { font-size: 12px; }
+.occ-alt.is-warn { color: var(--fx-warn); }
+.occ-alt.is-loss { color: var(--fx-loss); }
+.occ-none { font-size: 16px; font-weight: normal; color: var(--text-dim); }
+.occ-who { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text-title); }
+.occ-v--gain b { color: var(--fx-gain); }
+.occ-tone--warn .occ-v b, .occ-tone--warn .occ-u { color: var(--fx-warn); }
+.occ-tone--loss .occ-v b, .occ-tone--loss .occ-u { color: var(--fx-loss); }
+.occ-v.is-short b, .occ-v.is-short .occ-u { color: var(--fx-loss); }
+
+/* a meter: where it stands, what this adds; the realm's unrest lines as ticks (the topbar's 30 and 60,
+   revolts past 70). Resistance: the part the garrison alone holds in bronze, the rest in its tone. */
+.occ-meter { position: relative; align-self: stretch; height: 4px; margin: 0 4px; border-radius: 2px; background: var(--occ-track); }
+.occ-meter__now { position: absolute; left: 0; top: 0; bottom: 0; width: var(--now); border-radius: 2px 0 0 2px; background: var(--accent-bronze-soft); }
+.occ-meter__add { position: absolute; left: var(--now); top: 0; bottom: 0; width: var(--add); background: var(--fx-warn); }
+.occ-tone--loss .occ-meter__add,
+.occ-meter--res.is-loss .occ-meter__add { background: var(--fx-loss); }
+.occ-meter--gain .occ-meter__now { background: var(--accent-gold); }
+.occ-meter--gain .occ-meter__add { background: var(--fx-gain); }
+.occ-tick { position: absolute; top: -2px; bottom: -2px; left: var(--at); width: 1px; background: var(--text-faint); }

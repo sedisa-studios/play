@@ -1,0 +1,99 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   A SIEGE IN THE ARMY'S DOCK — the Siege view (js/siege-ui.js; docs/features/Implemented/siege-v2.md §10,
+   mock-up siege-v2/mockups/siege-card.html; the pictures: siege-ui-v2.md §8; fitted to campaign docks v2 —
+   the dock's one height, one row, choices on the line). A tile each for the gate, the two stretches of wall
+   and the battery — its place and its work, what stands, what is building; a tile is a button, its works on
+   the line when picked — then the city, its men, walls and food, when the storm would be ready, the orders.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+#cab-tray-cards[data-tab="siege"],
+#cab-tray-cards[data-tab="city-siege"] { display: flex; flex-wrap: nowrap; align-items: stretch; padding-top: 8px; padding-bottom: 8px; }
+.sg { flex: 1 1 auto; min-width: 0; display: flex; gap: 12px; }
+.sg__tiles { flex: none; display: flex; gap: 8px; }
+
+.sg-tile {
+  position: relative; flex: none; display: flex; flex-direction: column; align-items: center; gap: 2px;
+  width: 132px; height: 100%; box-sizing: border-box; margin: 0; padding: 5px 6px 6px; text-align: center;
+  font: 12.5px var(--font-serif); color: var(--text-muted);
+  border: 1px solid var(--accent-bronze-deep); border-radius: 7px; background: var(--sg-tile-fill);
+}
+button.sg-tile { cursor: pointer; }
+button.sg-tile:hover { border-color: var(--accent-bronze-soft); filter: brightness(1.1); }
+.sg-tile--ready { border-color: var(--accent-gold); box-shadow: inset 0 0 0 1px var(--sg-ready-ring); }
+.sg-tile[aria-pressed="true"] { border-color: var(--accent-gold); box-shadow: 0 0 0 2px var(--accent-gold); }
+.sg-tile__k { font-size: 10.5px; letter-spacing: 2px; text-transform: uppercase; color: var(--text-faint); }
+/* its place and its work (siege-ui-art.js), one art pixel a pixel, fading in only if it had to be baked */
+.sg-tile__pic { position: relative; flex: none; width: 118px; height: 64px; margin: 1px 0 2px; overflow: hidden; background: var(--sg-well); box-shadow: 0 0 0 1px var(--sb-btn-edge), 0 0 0 2px var(--accent-bronze-dark); }
+.sg-tile__pic canvas { display: block; width: 118px; height: 64px; image-rendering: pixelated; }
+.sg-tile__pic canvas.is-fresh { animation: sg-pic-in 0.2s ease-out; }
+.sg-tile__pic::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 9px var(--sb-vignette); pointer-events: none; }
+.sg-tile--ready .sg-tile__pic { box-shadow: 0 0 0 1px var(--sb-btn-edge), 0 0 0 2px var(--accent-gold); }
+.sg-tile b { font-weight: normal; font-size: 13.5px; line-height: 1.15; color: var(--text-title); }
+.sg-pips { display: flex; gap: 3px; }
+.sg-pips u { width: 13px; height: 6px; background: var(--accent-gold-soft); text-decoration: none; }
+.sg-pips u.off { background: var(--sg-pip-off); }
+.sg-tile__state { font-size: 11.5px; }
+.sg-tile__state.is-ready { color: var(--accent-gold-soft); }
+@keyframes sg-pic-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .sg-tile__pic canvas.is-fresh { animation: none; } }
+
+/* a picked tile's works on the line (siege-ui.js pickHtml): each its glyph, its name, when it would stand
+   (or what a change throws away); the one building lit */
+.sg-rail .sg-opt small { margin-left: 2px; font-size: 10.5px; color: var(--text-faint); }
+.sg-rail .sg-opt small em { font-style: normal; color: var(--sg-loss); }
+.sg-rail .sg-opt.is-on { color: var(--accent-gold-bright); border-color: var(--accent-gold); }
+.sg-rail.is-tight .sg-opt .roman-ico, .sg-rail.is-tighter .cd-rail__name { display: none; }
+
+/* the city (it stands on the map above): its men, its walls and food, the storm's readiness, the orders */
+.sg-city {
+  flex: 1 0 260px; min-width: 260px; display: flex; flex-direction: column; gap: 5px;
+  padding-left: 12px; border-left: 1px solid var(--rule-faint); font-size: 12px; color: var(--text-muted);
+}
+.sg-city__top { display: flex; align-items: baseline; gap: 8px; white-space: nowrap; }
+.sg-city__top b { font-size: 15px; font-weight: normal; color: var(--accent-gold-soft); }
+.sg-meter { display: grid; grid-template-columns: auto 120px auto; justify-content: start; gap: 8px; align-items: center; }
+.sg-meter .roman-ico { width: 15px; height: 15px; color: var(--tb-glyph); }
+.sg-meter b, .sg-ready b { font-weight: normal; color: var(--text-title); }
+.sg-bar { position: relative; height: 6px; border: 1px solid var(--accent-bronze-deep); background: var(--sg-well); }
+.sg-bar i { position: absolute; left: 0; top: 0; bottom: 0; width: var(--v, 100%); background: var(--accent-gold-soft); }
+.sg-bar--food i { background: var(--sg-food); }
+.sg-meter.is-out, .sg-meter.is-out b { color: var(--sg-loss); }
+.sg-ready { display: flex; align-items: center; gap: 8px; }
+.sg-odds { padding: 1px 9px; border-radius: 9px; border: 1px solid var(--accent-bronze-dark); font-size: 12.5px; color: var(--text-muted); }
+.sg-odds--good { border-color: var(--sg-good-edge); color: var(--sg-good); }
+.sg-odds--even { border-color: var(--accent-bronze); color: var(--accent-gold-soft); }
+.sg-odds--bad { border-color: var(--sg-loss-edge); color: var(--sg-loss); }
+.sg-orders { display: flex; align-items: center; gap: 6px; margin-top: auto; }
+.sg-orders .map-order__btn { flex: none; padding: 5px 12px; }
+.sg-orders__out { margin-left: auto; }
+
+/* a city of yours besieged (the city dock's Siege tab): their works, red; your food, men and walls; Relieve */
+.sg-tile--foe { border-color: var(--sg-loss-edge); }
+.sg-tile--foe .sg-tile__pic { box-shadow: 0 0 0 1px var(--sb-btn-edge), 0 0 0 2px var(--sg-loss-edge); }
+.sg-tile--foe.sg-tile--ready { border-color: var(--sg-loss); box-shadow: inset 0 0 0 1px var(--sg-loss-edge); }
+.sg-tile--foe .sg-tile__state.is-ready { color: var(--sg-loss); }
+.sg-tile--foe .sg-pips u { background: var(--sg-loss); }
+.sg-tile--foe .sg-pips u.off { background: var(--sg-pip-off); }
+/* your barricades: a chip a street — barred (gold), building, yours to bar */
+.sg-bars { gap: 6px; }
+.sg-barr { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; cursor: pointer; font: inherit; font-size: 12px; color: var(--text-muted); background: var(--sg-tile-fill); border: 1px solid var(--accent-bronze-deep); border-radius: 9px; }
+.sg-barr .roman-ico { width: 14px; height: 14px; color: var(--tb-glyph); }
+.sg-barr b { font-weight: normal; color: var(--text-title); }
+.sg-barr__s:empty { display: none; }
+.sg-barr:hover:not([disabled]) { border-color: var(--accent-gold); }
+.sg-barr[disabled] { cursor: default; }
+.sg-barr.is-built { border-color: var(--accent-gold); }
+.sg-barr.is-built .roman-ico, .sg-barr.is-built .sg-barr__s { color: var(--accent-gold-soft); }
+.sg-barr.is-on .sg-barr__s { color: var(--accent-gold-soft); }
+/* the besieger's view: the garrison's barricades, red */
+.sg-barred, .sg-barred .roman-ico { color: var(--sg-loss); }
+.sg-relief { display: flex; flex-direction: column; gap: 4px; }
+.sg-relief__k { font-size: 10.5px; letter-spacing: 2px; text-transform: uppercase; color: var(--text-faint); }
+.sg-relief__none { color: var(--text-faint); }
+.sg-relief__more { margin-left: 8px; font-style: normal; letter-spacing: 0; text-transform: none; color: var(--text-faint); }
+.sg-relieve { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 8px; min-width: 0; }
+.sg-relieve .roman-ico { flex: none; width: 16px; height: 16px; color: var(--tb-glyph); }
+.sg-relieve b { flex: 1 0 auto; white-space: nowrap; font-weight: normal; color: var(--text-title); }   /* (its buttons wrap under it in a narrow column) */
+.sg-relieve .map-order__btn { flex: none; padding: 3px 10px; }
+.sg-relieve.is-far { color: var(--text-faint); }
+.sg-relieve.is-far b { color: var(--text-muted); }

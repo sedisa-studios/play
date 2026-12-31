@@ -1,0 +1,335 @@
+/* ============================================================================
+ * mobile.css — overrides for the mobile/tablet landscape build (mobile.html).
+ *
+ * Loaded AFTER css/style.css and all its @imports, so these rules win on
+ * cascade order. Everything is scoped under body.is-touch-build: mobile.html
+ * hardcodes that class, and battle-sandbox.html (which loads this file in BOTH
+ * builds, since it's a single shared page) sets it only when launched with
+ * ?touch=1. index.html neither loads this file nor carries the class.
+ *
+ * Foundation scope: touch-gesture hygiene, finger-sized targets, and just
+ * enough layout reclaim for ~820px+ landscape. Deep per-screen reflow is
+ * deferred (see docs / plan).
+ * ==========================================================================*/
+
+/* ── Gesture hygiene ──────────────────────────────────────────────────────
+   Canvases handle their own pan/pinch in js/touch-input.js, so the browser
+   must not steal those gestures for scroll/zoom. Kill tap highlight, text
+   selection, and the iOS touch callout across the build. */
+body.is-touch-build { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body.is-touch-build * { -webkit-tap-highlight-color: transparent; }
+body.is-touch-build #mapcanvas,
+body.is-touch-build #bcanvas {
+  touch-action: none;
+  -webkit-user-select: none; user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* Keyboard-only hint bar is meaningless on touch. */
+body.is-touch-build #hotkey-hint { display: none !important; }
+
+/* ── Finger-sized touch targets (Apple/Android want ≥44px) ────────────────
+   Bump the controls used in the core loop. Padding grows; min-height enforces
+   the floor without disturbing each control's own colour/border styling. */
+body.is-touch-build .tbtn {
+  min-height: 44px; padding: 10px 16px; font-size: 14px;
+}
+body.is-touch-build .btn {
+  min-height: 44px;
+}
+/* Close buttons keep their desktop plate and get a finger-sized hit area round it, an invisible
+   ::after (the lists' 22px plate: 44px; a panel's Close or ✕: ~44px, short of the pager beside
+   the general's ✕). Grown plates stood as big empty boxes beside 12px titles. */
+body.is-touch-build #city-nav-close,
+body.is-touch-build #army-nav-close,
+body.is-touch-build .btn.ii-modal__close {
+  position: relative; min-width: 0; min-height: 0;
+}
+body.is-touch-build #city-nav-close::after,
+body.is-touch-build #army-nav-close::after { content: ''; position: absolute; inset: -11px; }
+body.is-touch-build .btn.ii-modal__close::after { content: ''; position: absolute; inset: -6px; }
+
+/* Below ~1000px, shed the lowest-priority stat (War Exhaustion) so the rest
+   of the topbar fits without overlap. Tablets ≥1000px keep everything. Its tip's
+   rows move under unrest's (topbar.js). */
+@media (max-width: 1000px) {
+  body.is-touch-build #tstat-exhaust { display: none; }
+  body.is-touch-build .tb-tip__part--exhaust { display: block; }
+}
+
+/* #game is height:100vh. On the WebView `vh` over-reports vs the actually-visible
+   area, so #battlearea (inset:0) and anything pinned to its bottom (the battle
+   tactical bar) land just below the fold, which also stretches the page. Size the
+   container to the *dynamic* viewport (current visible height) on touch so the
+   bottom bar stays on-screen. battle.js reads clientHeight from this, so its
+   canvas math stays correct. */
+body.is-touch-build #game { height: 100dvh; }
+
+/* (The campaign's end fits a phone's short window by itself, screens.css; the front door — loading, title,
+   faction stage — by --ui-fit and --fd-k, front-door.css.) */
+/* The pop-up scales with the UI scale here rather than the window's fit; it still
+   opens under the bars and fits what is left (screens.css, --ev-z). */
+body.is-touch-build #eventbox { --ev-z: var(--panel-zoom, var(--ui-scale, 1)); }
+
+/* ── Centered modal overlays: make them scroll on short landscape screens ──
+   Most modals are position:fixed; align-items:center; justify-content:center
+   with NO scroll, so on a ~400px-tall phone a tall card is clipped and its
+   action button (e.g. "March Forth", "Start") falls below the screen edge and
+   is unreachable. On short viewports, top-align them and let the overlay
+   scroll so the buttons are always reachable. (Tablets ≥640px tall keep the
+   centered look.) */
+@media (max-height: 640px) {
+  body.is-touch-build #welcome-modal,
+  body.is-touch-build #appoint-general-modal,
+  body.is-touch-build #merc-picker-modal,
+  body.is-touch-build #army-deploy-modal,
+  body.is-touch-build #transfer-modal,
+  body.is-touch-build #idle-warning-modal,
+  body.is-touch-build #mission-reward-modal {
+    align-items: flex-start !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch;
+    padding-top: 12px !important;
+    padding-bottom: 12px !important;
+  }
+}
+
+/* ── Message bar: hidden on touch, but for what a tap brought ─────────────────
+   The floating msgbar pill would sit over the map and repeat what is shown
+   elsewhere, so the mobile build hides it — save for a moment after the
+   player's own tap brought a line to it: a refusal, a hint (topbar.js
+   _flashOnPhone, bug list P1). Opacity, not colour, for the fade. */
+body.is-touch-build #msgbar {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.4s ease, visibility 0s linear 0.4s;
+}
+body.is-touch-build #msgbar.is-flash { opacity: 1; visibility: visible; transition: opacity 0.15s ease; }
+
+/* ════════════════════════════════════════════════════════════════════════════
+ * PHASE B — compact design system
+ * Readability floor for the smallest info-bearing text, a touch-target floor
+ * for common interactive controls, and the reusable mobile-sheet utility that
+ * dense panels/modals opt into in later phases. Decorative uppercase micro-
+ * labels are intentionally left alone.
+ * ══════════════════════════════════════════════════════════════════════════ */
+
+/* Readability floor — nudge the tiniest content text up a touch. */
+body.is-touch-build .text-micro { font-size: 10.5px; }
+body.is-touch-build .text-small { font-size: 11px; }
+body.is-touch-build .fccap,
+body.is-touch-build .fcst { font-size: 10px; }
+
+/* Touch-target floor for common interactive controls (≥44px / fat checkboxes). */
+body.is-touch-build select { min-height: 40px; }
+body.is-touch-build input[type="checkbox"] { width: 22px; height: 22px; }
+body.is-touch-build .ev-answer,
+body.is-touch-build .ii-tabs__tab,
+body.is-touch-build .intro-footer-link {
+  min-height: 44px;
+}
+
+/* Effect chips: nudged up to the readability floor. They are informational, not
+   interactive, so no touch-target minimum applies — but a 10px chip carrying
+   the numbers a decision turns on is too small to read on a phone. */
+
+/* ════════════════════════════════════════════════════════════════════════════
+ * PHASE C — campaign loop surfaces
+ * ══════════════════════════════════════════════════════════════════════════ */
+
+/* Global "zoom out" is now handled by the fixed-width viewport in mobile.html
+   (the game lays out as a compact desktop and scales to the screen), so no
+   per-panel zoom is needed here — that would double-shrink. The desktop layout
+   gets its expected room in the wide virtual viewport, which resolves the
+   panel overlaps. */
+
+/* ════════════════════════════════════════════════════════════════════════════
+ * MAIN MAP — the topbar (mobile)
+ * The PC topbar and its alert rail as they are (topbar.css, alert-rail.css): the
+ * 1800-px layout gives them their room. Only the pills' outer ends keep clear of a
+ * rounded screen corner (--safe-corner; #topbar zooms with the UI scale), and a
+ * figure lights while it is pressed (every figure opens its tip on a tap:
+ * setupTopbarStatTaps adds m-has-tip).
+ * ══════════════════════════════════════════════════════════════════════════ */
+body.is-touch-build #topbar {
+  left: max(18px, calc(var(--safe-corner) / var(--ui-scale, 1)));
+  right: max(18px, calc(var(--safe-corner) / var(--ui-scale, 1)));
+}
+body.is-touch-build .m-has-tip:active { background: var(--tb-hover); }
+/* The two a thumb reaches for most, the menu and End Turn, a size up for a finger; the pills
+   grow to hold them, and the rail and the panels under them start that much lower (8 or 10
+   from the top + the pill + 6). */
+body.is-touch-build { --tb-h: 58px; --alert-rail-top: 74px; }
+@media (max-height: 760px) { body.is-touch-build { --alert-rail-top: 72px; } }
+body.is-touch-build #topbar #btn-savemenu { width: 46px; height: 46px; }
+body.is-touch-build #btn-savemenu.roman-menu-btn::before { width: 32px; height: 32px; }
+body.is-touch-build #topbar .tbtn-end { height: 46px; padding: 0 18px 0 20px; font-size: 14.5px; }
+body.is-touch-build .tbtn-end.roman-send-btn::after { width: 16px; height: 16px; }
+
+/* ════════════════════════════════════════════════════════════════════════════
+ * THE DOCKS (mobile)
+ * The army dock, the city dock and the two lists have no rules of their own here: the 1800-px
+ * layout gives the PC dock its room, and it fits the window by height like every build
+ * (army-bar.css, --ui-fit).
+ * ══════════════════════════════════════════════════════════════════════════ */
+
+/* ════════════════════════════════════════════════════════════════════════════
+ * BIG MODALS — fit the screen (mobile)
+ * UI scale comes from the shared components.css whitelist; these rules only
+ * cap size and handle touch layout.
+ * ══════════════════════════════════════════════════════════════════════════ */
+/* ── Nav panels: Missions / Politics / Strategy ────────────────────────────
+   2026-08 CSS rework. These were three separate patched blocks, each with
+   !important to beat an inline style, and each landing somewhere different:
+   Missions centred at 86vh, Politics centred at 96vh (~2vh of breathing room),
+   Strategy anchored to the BOTTOM as a sheet. Now they share `.ii-modal`, so one
+   rule sizes all three and they centre identically.
+
+   Why the bottom-sheet is gone: it existed because the phone's URL bar hid the
+   top of a 100vh overlay, pushing tall tabs' headers off-screen. Sizing the
+   overlay in `svh` (the *visible* viewport) solves that at the root, so the
+   panels can be properly centred — which is what this rework was asked for.
+   No !important needed: the inline styles those rules fought are deleted.
+   (2026-10: the nav panels now open under the bars and take their height in svh
+   from components.css, on every build; this keeps the dialogs to the visible viewport.
+   Every card is now a --fit panel or a --dialog, sized the same on every build: the
+   touch-only width (1180px) and height (860px) that were left here only ever caught the
+   dialogs, stretching each to a full-screen box on mobile alone.) */
+body.is-touch-build .ii-modal--dialog {
+  height: 100svh;
+}
+
+/* ── In-loop action popups ── scroll caps for long lists. */
+body.is-touch-build #appoint-general-modal > div,
+body.is-touch-build #merc-picker-modal > div {
+  max-height: 88svh !important;
+}
+
+/* Region panel — lean & narrower. */
+
+/* ── Battle ──────────────────────────────────────────────────────────────────
+   The HUD scales itself for touch (battle-hud.css, --bhud-touch-zoom). */
+
+/* Augury: the layout is omens.css's, for every screen; touch only makes it smaller
+   (the selectors here outrank omens.css, so no !important). */
+body.is-touch-build #omen-wheel-root.omen-wheel-overlay {
+  padding: 18px 96px;
+}
+
+body.is-touch-build #omen-wheel-root .omen-wheel-modal-inner {
+  gap: 8px;
+  max-height: calc(100vh - 28px);
+}
+
+body.is-touch-build #omen-wheel-root .omen-wheel-modal-head {
+  margin-bottom: 6px;
+}
+
+body.is-touch-build #omen-wheel-root .omen-wheel-eyebrow {
+  margin-bottom: 4px;
+  font-size: 9px;
+  letter-spacing: 0.28em;
+}
+
+body.is-touch-build #omen-wheel-root .omen-wheel-title {
+  margin-bottom: 5px;
+  font-size: 25px;
+  letter-spacing: 0.16em;
+}
+
+body.is-touch-build #omen-wheel-root .omen-wheel-subtitle {
+  font-size: 10.5px;
+  line-height: 1.35;
+}
+
+body.is-touch-build #omen-wheel-root .omen-no-augury-inner {
+  gap: 10px;
+}
+
+body.is-touch-build #omen-wheel-root .omen-no-augury-card {
+  max-width: 370px;
+  padding: 16px 18px 15px;
+  border-radius: 6px;
+}
+
+body.is-touch-build #omen-wheel-root .omen-no-augury-lead {
+  margin-bottom: 9px;
+  font-size: 12.5px;
+  line-height: 1.42;
+}
+
+body.is-touch-build #omen-wheel-root .omen-no-augury-note {
+  margin-bottom: 13px;
+  padding-top: 9px;
+  font-size: 10px;
+  line-height: 1.35;
+}
+
+body.is-touch-build #omen-wheel-root .omen-no-augury-accept {
+  min-height: 42px;
+  padding: 10px 14px;
+  font-size: 10.5px;
+  letter-spacing: 1.8px;
+}
+
+body.is-touch-build #omen-wheel-root .wheel {
+  --wheel-size: min(360px, min(62vw, 56vh));
+}
+
+body.is-touch-build #omen-wheel-root .wheel-slice {
+  --wheel-slice-box: 42px;
+}
+
+body.is-touch-build #omen-wheel-root .wheel-pointer {
+  top: -6px;
+}
+
+body.is-touch-build #omen-wheel-root .wheel-caption {
+  margin-top: 12px;
+  gap: 7px;
+}
+
+body.is-touch-build #omen-wheel-root .wheel-caption .btn {
+  min-height: 40px;
+  padding: 9px 18px;
+  font-size: 11px;
+}
+
+body.is-touch-build #omen-wheel-root .wheel-caption .note {
+  font-size: 9.5px;
+}
+
+body.is-touch-build #omen-wheel-root .omen-result-card {
+  width: min(390px, 78vw);
+  padding: 14px 16px 13px;
+}
+
+body.is-touch-build #omen-wheel-root .omen-result-icon-well {
+  flex-basis: 42px;
+  width: 42px;
+  height: 42px;
+}
+
+body.is-touch-build #omen-wheel-root .omen-result-title {
+  font-size: 13px;
+}
+
+body.is-touch-build #omen-wheel-root .omen-result-flavour {
+  margin-bottom: 7px;
+  font-size: 10.5px;
+  line-height: 1.38;
+}
+
+body.is-touch-build #omen-wheel-root .omen-result-mech {
+  padding-top: 7px;
+  font-size: 10px;
+  line-height: 1.35;
+}
+
+body.is-touch-build #omen-wheel-root .omen-accept-btn {
+  min-height: 40px;
+  margin-top: 10px;
+  padding: 9px 12px;
+  font-size: 10.5px;
+}

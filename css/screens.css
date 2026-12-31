@@ -1,0 +1,497 @@
+/* ── THE POP-UP: every event, council pop-up and dispatch on one card (random-events.js showEventPopup;
+   events-v2.md §8.12–8.13). A in a tall window: the plate (seal, speaker, title; in its corner what the card
+   is about when no picture holds it, or the sender's page), the banner in a bronze frame, the story, what holds
+   while it is up, then the answers as bronze bars, their effects a ledger in groups (II.fx). B under 900 px
+   tall, for a card with a picture or one too long for one column (.ev-card--spread): the same plate across the
+   top, the story on the left, the answers beside it. One markup; the window's height switches it. ── */
+@keyframes ev-enter {
+  from { opacity: 0; transform: translateY(14px) scale(0.97); }
+  to   { opacity: 1; transform: translateY(0)    scale(1);    }
+}
+/* It opens under the bars, as the panels do (components.css): under the topbar's pills, and under the alert
+   rail's last row while it has chips (events-v2.md §6.5); centred in what is left. */
+#eventscreen {
+  --panel-top: var(--alert-rail-top);
+  display: none;
+  position: fixed; inset: 0;
+  padding: var(--panel-top) 16px 16px;
+  background: var(--dialog-backdrop);
+  z-index: var(--z-event-modal);
+  align-items: center;
+  justify-content: center;
+}
+body.has-alerts #eventscreen { --panel-top: calc(var(--alert-rail-top) + var(--alert-rows) * (var(--alert-chip-h) + var(--alert-gap))); }
+/* --ev-z: its zoom, the window's fit (the touch build's: its UI scale, mobile.css), or less when even then it
+   would not fit (--panel-zoom, random-events.js _evFit); every length the window gives it divided back by it. */
+#eventbox {
+  --ev-z: var(--panel-zoom, var(--ui-fit, 1));
+  zoom: var(--ev-z);
+  max-height: calc((100svh - var(--panel-top) - 16px) / var(--ev-z));
+  animation: ev-enter 0.22s ease-out;
+}
+#eventbox.ev-card { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; width: 660px; padding: 0 22px 20px; overflow-y: auto; }
+/* No scrollbar drawn on the card: it fits; in a window too small even for that it still scrolls by wheel
+   and touch. */
+#eventbox { scrollbar-width: none; }
+#eventbox::-webkit-scrollbar { display: none; }
+
+/* The plate: the speaker's seal (a power's medal, a general's bust), the speaker, the title engraved as the
+   map's names are; its corner; a journal copy's strip at its foot (its turn, the way back). */
+/* The corner is never narrower than its widest tag: a long title wraps rather than folding a town's name. */
+.ev-plate { display: grid; grid-template-columns: minmax(52px, 1fr) auto minmax(min-content, 1fr); align-items: center; gap: 10px; margin: 0 -22px;
+  padding: 12px 18px 11px; text-align: center; background: var(--tb-plate-bg); border-bottom: 1px solid var(--tb-plate-border); box-shadow: var(--tb-plate-shine); }
+.ev-plate > .notice__emblem { justify-self: start; width: 52px; height: 52px; }
+.ev-plate .ev-emblem.ev-emblem--seal .roman-ico { width: 28px; height: 28px; }
+.ev-eyebrow { font-size: 10px; letter-spacing: 3px; text-transform: uppercase; color: var(--text-faint); }
+.ev-title { margin: 2px 0 0; font: 700 23px/1.15 'Cinzel', var(--font-serif); letter-spacing: 0.03em; color: var(--dlg-accent, var(--accent-gold-soft)); }
+.ev-sub { margin-top: 3px; font-size: 13px; font-style: italic; color: var(--text-muted); }
+.ev-corner { justify-self: end; align-self: start; display: flex; flex-direction: column; align-items: flex-end; gap: 5px; min-width: 0; }
+.btn.ev-link { width: auto; margin: 0; padding: 4px 10px; font-size: 12px; white-space: nowrap; }
+.ev-journal { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 9px -18px -11px; padding: 5px 18px 6px;
+  font-size: 11.5px; color: var(--text-faint); border-top: 1px solid var(--tb-plate-border); }
+.ev-back { max-width: 320px; margin: 0; padding: 0; font: 12px var(--font-serif); color: var(--accent-gold-soft); background: none; border: none;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+button.ev-back { cursor: pointer; }
+button.ev-back:hover { text-decoration: underline; }
+/* The emblem. */
+.ev-emblem .roman-ico { width: 100%; height: 100%; color: var(--dlg-accent, var(--accent-bronze-soft)); }
+/* The general it is about, in the emblem's place: his bust, round as the dock's. */
+.ev-emblem--bust { overflow: hidden; box-sizing: border-box; border-radius: 50%; border: 2px solid var(--frame-bronze); background: var(--frame-well); }
+.ev-emblem--bust img { object-fit: cover; object-position: center 20%; image-rendering: pixelated; }
+/* A speaker's glyph is a seal, on every pop-up: round, in the sender's colour (events-v2.md §6.5). */
+.ev-emblem--seal { display: flex; align-items: center; justify-content: center; box-sizing: border-box; border-radius: 50%;
+  background: radial-gradient(circle at 50% 40%, var(--panel-bg-deep), var(--surface-solid) 70%); border: 2px solid var(--dlg-accent, var(--accent-bronze)); }
+.ev-emblem.ev-emblem--seal .roman-ico { width: 36px; height: 36px; }
+
+/* What it is about (its town, its man): plates on the picture's corner, or in the plate's corner. */
+.ev-tags { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+.ev-tag { display: inline-flex; flex-direction: column; margin: 0; padding: 3px 10px 4px; text-align: left; line-height: 1.25;
+  font: 12px var(--font-serif); color: var(--text-title); background: var(--surface-solid); border: 1px solid var(--accent-bronze-dark); border-radius: 4px; }
+.ev-tag small { font-size: 10.5px; color: var(--text-faint); }
+.ev-tag > * { white-space: nowrap; }
+button.ev-tag { cursor: pointer; }
+button.ev-tag:hover { border-color: var(--accent-gold); }
+/* The picture: the banner whole (270 × 72, drawn at 2×) in a bronze frame. */
+.ev-pic { position: relative; margin: 14px 0 0; line-height: 0; border: 2px solid var(--frame-bronze); border-radius: 3px; box-shadow: var(--frame-town-inset), var(--modal-shadow); }
+.ev-pic img { display: block; width: 100%; aspect-ratio: 270 / 72; image-rendering: pixelated; border-radius: 1px; }
+/* a painted picture (1224 × 326, the same shape) is drawn smooth */
+.ev-pic--painted img { image-rendering: auto; }
+.ev-pic .ev-tags { position: absolute; left: 8px; bottom: 8px; justify-content: flex-start; }
+.ev-text { margin: 12px 0 0; font-size: 13.5px; line-height: 1.75; color: var(--text-muted); }
+/* A longer list of what it is about (the towns risen): rows under the story, each a way to go and look. */
+.ev-rows { display: flex; flex-direction: column; gap: 5px; margin-top: 10px; }
+.ev-row {
+  display: flex; align-items: center; gap: 12px; width: 100%; margin: 0; padding: 7px 12px; border-radius: 5px; cursor: pointer; text-align: left;
+  font: 13px var(--font-serif); color: var(--text-cream); background: var(--dip-card-bg); border: 1px solid var(--dip-card-border);
+}
+.ev-row:hover { border-color: var(--accent-gold); background: var(--panel-bg-mid); }
+span.ev-row { cursor: default; }
+span.ev-row:hover { border-color: var(--dip-card-border); background: var(--dip-card-bg); }
+.ev-row__t { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 10px; }
+.ev-row__t b { font-size: 14px; color: var(--text-title); }
+.ev-row__t small { font-size: 11.5px; color: var(--text-faint); }
+.ev-row__v { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.ev-row__v .roman-ico { width: 16px; height: 16px; color: var(--accent-bronze-soft); }
+/* What holds while it is up (the empty treasury's strain): a box of its own between the story and the answers. */
+.ev-hold { display: flex; align-items: baseline; gap: 12px; margin-top: 12px; padding: 7px 12px 8px; box-sizing: border-box;
+  background: var(--panel-bg-deep); border: 1px solid var(--rule-faint); border-left: 2px solid var(--fx-loss); border-radius: 4px; }
+.ev-hold__k { flex: none; font-size: 11px; letter-spacing: 0.5px; color: var(--text-faint); white-space: nowrap; }
+.ev-hold .fx-rows { flex-direction: row; flex-wrap: wrap; gap: 1px 18px; }
+.ev-hold .fx-row { font-size: 12px; gap: 5px; }
+.ev-hold .fx-row .roman-ico { width: 14px; height: 14px; }
+.ev-hold .fx-row__name { flex: none; }
+.ev-also { margin-top: 10px; }
+
+/* The answers: bronze bars (the topbar's plates' metal), each its words and its price, what it needs, or a goal's
+   clock. On a PC what one does is its card beside the event as you point at it (.fx-hover); on the phone every
+   answer is a column instead (.ev-cols; event-answer-effects.md). The council's sitting (politics-ui-appoint.js)
+   answers the same way. */
+.ev-answers { display: flex; flex-direction: column; gap: 6px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--rule-faint); }
+/* A card with no story (a war's card): the answers straight under the plate. */
+.ev-plate + .ev-answers { padding-top: 0; border-top: 0; }
+.ev-answer { display: flex; flex-direction: column; gap: 5px; width: 100%; box-sizing: border-box; margin: 0; padding: 9px 14px 10px; text-align: left; cursor: pointer;
+  font: 13px var(--font-serif); color: var(--text-cream); background: var(--tb-plate-bg); border: 1px solid var(--tb-plate-border); border-radius: 5px; box-shadow: var(--tb-plate-shine); }
+.ev-answer:hover:not(:disabled) { border-color: var(--accent-gold); filter: brightness(1.12); }
+.ev-answer--danger { border-color: var(--btn-danger-border); }
+.ev-answer:disabled { opacity: 0.5; cursor: default; }
+.ev-answer__hd { display: flex; align-items: baseline; gap: 10px; width: 100%; }
+.ev-answer__hd b { font-size: 14.5px; color: var(--text-title); }
+.ev-answer__hd em, .ev-clock { margin-left: auto; font-style: normal; font-size: 12px; color: var(--accent-gold-soft); white-space: nowrap; }
+.ev-answer__hd em.ev-need { color: var(--dip-war); }
+.ev-clock { display: inline-flex; align-items: center; gap: 4px; }
+.ev-clock .roman-ico { width: 14px; height: 14px; }
+.ev-quote { font-size: 11.5px; font-style: italic; line-height: 1.5; color: var(--text-faint); }
+/* A goal's line (its words, its clock), over its two endings: in A's card and in a column. */
+.ev-goal { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--accent-gold-soft); }
+.ev-goal .roman-ico { width: 14px; height: 14px; }
+/* A notice: one bar, carrying what it does. */
+.ev-answer--ok { align-items: center; }
+.ev-answer--ok .ev-answer__hd { justify-content: center; }
+.ev-answer--ok .fx-ledger, .ev-did .fx-ledger, .ev-did.fx-ledger { grid-template-columns: repeat(auto-fit, minmax(160px, max-content)); }
+.ev-answer--ok .fx-ledger { justify-content: center; text-align: left; }
+.ev-answers > .ev-did { margin: 0; }
+/* A few effects (one or two groups) beside the word, on one line, a rule between. */
+.ev-answer--ok.ev-answer--inline { flex-direction: row; justify-content: center; align-items: center; gap: 18px; }
+.ev-answer--inline .ev-answer__hd { width: auto; }
+.ev-answer--ok.ev-answer--inline .fx-ledger { display: flex; width: auto; gap: 22px; padding-left: 18px; border-left: 1px solid var(--tb-plate-border); }
+.ev-answer--inline .fx-grp { min-width: 110px; }
+.ev-answer--inline .fx-row__name { margin-right: 8px; }
+/* The way out of an act you asked for (Cancel, Stand down): a quiet bar, its word alone. */
+.ev-answer--quiet { align-items: center; justify-content: center; padding: 7px 14px; background: none; box-shadow: none; border-color: var(--rule-faint); }
+.ev-answer--quiet .ev-answer__hd { justify-content: center; }
+.ev-answer--quiet .ev-answer__hd b { font-size: 13.5px; color: var(--text-muted); }
+/* A bar you can point at but not take (barred, or a journal copy's): its card still opens. */
+.ev-answer.is-shut { opacity: 0.5; cursor: default; }
+/* A journal copy (events-journal.js): nothing to answer, yours lit; Back. */
+.ev-past .ev-answer:disabled { opacity: 0.45; }
+.ev-past .ev-answer.is-taken { opacity: 1; border-color: var(--accent-gold); box-shadow: inset 0 0 0 1px var(--accent-gold); }
+
+/* A, the PC: the card of the answer under the pointer, beside the event or the sitting (II.fx.hoverCard places it,
+   at the dialog's zoom, over every dialog) — the topbar tips' look. Nothing in it can be pointed at, so each row's details are written
+   out: today's number and the new one, the rule under the row. */
+.fx-hover { position: fixed; z-index: var(--z-help); width: 340px; box-sizing: border-box; display: flex; flex-direction: column; gap: 8px;
+  padding: 10px 14px 12px; font-family: var(--font-serif); color: var(--text-muted); pointer-events: none;
+  background: var(--surface-solid); border: 1px solid var(--tip-border); border-top-color: var(--tb-pill-top); border-radius: 6px; box-shadow: var(--tip-shadow); }
+.fx-hover[hidden] { display: none; }
+.fx-hover__t { display: flex; align-items: baseline; gap: 10px; padding-bottom: 5px; border-bottom: 1px solid var(--tip-rule); }
+.fx-hover__t b { font-size: 13px; color: var(--accent-gold-warm); }
+.fx-hover__t em { margin-left: auto; font-style: normal; font-size: 12px; color: var(--accent-gold-soft); white-space: nowrap; }
+.fx-hover__t em.ev-need { color: var(--dip-war); }
+.fx-hover .fx-ledger--tone { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+.fx-hover__none { font-size: 12px; color: var(--text-faint); }
+.fx-hover .ev-quote { padding-top: 5px; border-top: 1px solid var(--tip-rule); }
+
+/* C, the phone: every answer a column — its words and price on a bronze head, its gains, then its costs, a goal's
+   line and two endings at its foot; a column holding a goal's table takes more of the width. One button across the
+   card answers for the one picked, its words the answer's quote. A card of one answer: no head, the column is
+   what the button does. */
+#eventbox.ev-card.ev-card--cols { width: 720px; }
+.ev-cols { display: flex; gap: 8px; align-items: stretch; }
+.ev-col { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; cursor: pointer;
+  background: var(--panel-bg-deep); border: 1px solid var(--tb-plate-border); border-radius: 5px; }
+.ev-col--goal { flex-grow: 1.45; }
+.ev-col:only-child { cursor: default; }
+.ev-col:hover, .ev-col:focus-visible { border-color: var(--accent-gold); outline: none; }
+.ev-col--danger { border-color: var(--btn-danger-border); }
+.ev-col.is-picked, .ev-past .ev-col.is-taken { border-color: var(--accent-gold); box-shadow: inset 0 0 0 1px var(--accent-gold); }
+.ev-past .ev-col { cursor: default; }
+.ev-past .ev-col:not(.is-taken) { opacity: 0.6; }
+.ev-col__hd { display: flex; align-items: center; min-height: 44px; box-sizing: border-box; padding: 8px 12px 7px;
+  background: var(--tb-plate-bg); border-bottom: 1px solid var(--tb-plate-border); border-radius: 4px 4px 0 0; box-shadow: var(--tb-plate-shine); }
+.ev-col.is-picked .ev-col__hd { filter: brightness(1.15); }
+.ev-col__hd .ev-answer__hd { flex-direction: column; align-items: flex-start; gap: 2px; }
+.ev-col__hd .ev-answer__hd b { font-size: 14px; line-height: 1.25; }
+.ev-col__hd .ev-answer__hd :is(em, .ev-clock, .ev-took) { margin-left: 0; }
+.ev-col__bd { display: flex; flex-direction: column; gap: 7px; padding: 8px 12px 10px; }
+.ev-col:not(:only-child) .fx-ledger--tone { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+.ev-col__none { font-size: 12px; color: var(--text-faint); }
+.btn.ev-confirm { width: 100%; min-height: 44px; margin: 2px 0 0; white-space: normal; }
+/* A goal's two endings in A's card and in a column: bare (no box in a box), the names taking what is left, a
+   rule above when effects come first; in a narrow column its heads closer. */
+:is(.fx-hover, .ev-col) .fx-oc { width: 100%; grid-template-columns: minmax(0, 1fr) auto auto; padding: 0; background: none; border: 0; border-radius: 0; }
+:is(.fx-hover, .ev-col) .fx-ledger:not(:empty) + .fx-oc { padding-top: 6px; border-top: 1px solid var(--rule-faint); }
+.ev-col:not(:only-child) .fx-oc { column-gap: 8px; }
+.ev-col:not(:only-child) .fx-oc__k { letter-spacing: 0.4px; }
+.ev-took { display: inline-flex; align-items: center; gap: 4px; margin-left: auto; font-size: 11.5px; color: var(--accent-gold-soft); white-space: nowrap; }
+.ev-took .roman-ico { width: 13px; height: 13px; }
+.ev-answer__hd :is(em, .ev-clock) + .ev-took { margin-left: 12px; }
+#eventbox > .ii-modal__actions { margin-top: 14px; }
+
+/* B: the plate across the top, the story's column on the left, the answers beside it. */
+@media (max-height: 900px) {
+  #eventbox.ev-card--spread { width: min(1080px, 94vw / var(--ev-z)); grid-template-columns: 520px minmax(0, 1fr); grid-template-rows: auto auto auto auto auto 1fr; column-gap: 20px; }
+  #eventbox.ev-card--spread.ev-card--noart { width: min(940px, 94vw / var(--ev-z)); grid-template-columns: 400px minmax(0, 1fr); }
+  #eventbox.ev-card--spread > .ev-plate, #eventbox.ev-card--spread > .ii-modal__actions { grid-column: 1 / -1; }
+  #eventbox.ev-card--spread > .ev-pic { grid-column: 1; grid-row: 2; }
+  #eventbox.ev-card--spread > .ev-text { grid-column: 1; grid-row: 3; }
+  #eventbox.ev-card--spread > .ev-rows { grid-column: 1; grid-row: 4; }
+  #eventbox.ev-card--spread > .ev-hold, #eventbox.ev-card--spread > .ev-also { grid-column: 1; grid-row: 5; align-self: start; }
+  #eventbox.ev-card--spread > .ev-answers { grid-column: 2; grid-row: 2 / -1; padding-top: 0; border-top: 0; }
+  /* C spread: the picture and the story share the top row, the columns take the card's whole width under them. */
+  #eventbox.ev-card--spread.ev-card--cols { width: min(1120px, 94vw / var(--ev-z)); grid-template-columns: 420px minmax(0, 1fr); grid-template-rows: none; }
+  #eventbox.ev-card--spread.ev-card--cols > .ev-text { grid-column: 2; grid-row: 2; align-self: center; }
+  #eventbox.ev-card--spread.ev-card--cols.ev-card--noart > .ev-text { grid-column: 1 / -1; }
+  #eventbox.ev-card--spread.ev-card--cols > :is(.ev-rows, .ev-hold, .ev-also, .ev-answers) { grid-column: 1 / -1; grid-row: auto; }
+  #eventbox.ev-card--spread.ev-card--cols > .ev-answers { padding-top: 14px; border-top: 1px solid var(--rule-faint); }
+}
+
+/* ── What a choice does (II.fx): a ledger, one row each, what changes on the left and by how much on the
+   right, under the price on the card's head. Tone comes from the sign of the value, never from the
+   choice's `type` field. ───────────────── */
+.fx-rows { display: flex; flex-direction: column; gap: 2px; width: 100%; }
+.fx-rows:empty { display: none; }
+.fx-row { display: flex; align-items: center; gap: 8px; font: 12.5px/1.4 var(--font-serif); color: var(--text-muted); }
+.fx-row .roman-ico { width: 16px; height: 16px; flex: none; color: var(--accent-bronze-soft); }
+.fx-row__name { flex: 1; min-width: 0; }
+.fx-row > b { font-weight: normal; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.fx-row--good > b, .fx-row--good.fx-row--word .fx-row__name { color: var(--fx-gain); }
+.fx-row--bad > b, .fx-row--bad.fx-row--word .fx-row__name { color: var(--fx-loss); }
+.fx-row[title] { cursor: help; }
+
+/* The ledger: an action's effects in groups, side by side, each under a caption saying where they land — the
+   realm, a town or a man by name, the army, abroad, the council (II.fx.ledger; events-v2.md §8.13). */
+.fx-ledger { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 5px 22px; width: 100%; }
+.fx-ledger:empty { display: none; }
+.fx-ledger--none { display: block; font-size: 12px; color: var(--text-faint); }
+.fx-grp { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.fx-grp__k, .fx-oc__k { font-size: 9.5px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--text-faint); }
+.fx-grp .fx-row { align-items: flex-start; font-size: 12px; gap: 6px; }
+.fx-grp .fx-row .roman-ico { width: 14px; height: 14px; }
+.fx-grp .fx-row__name { line-height: 1.35; }
+/* A phrase for a value (effect-chips.js): on its own line under the name, past the icon and its gap. */
+.fx-grp .fx-row--phrase { flex-wrap: wrap; row-gap: 0; }
+.fx-grp .fx-row--phrase > b { flex-basis: 100%; box-sizing: border-box; padding-left: 20px; white-space: normal; line-height: 1.35; }
+/* An event's answers (event-answer-effects.md): Gains, then Costs, side by side (a measure each, so a value stays
+   near its name), what is neither under both. A rich row: where it lands after its name, today's number and the
+   new one (A's card), a lasting effect's term as a clock tag after its value, a condition under it, and a dotted
+   name whose details open in the ? bubble (help-marks.js .fx-q). */
+.fx-ledger--tone { grid-template-columns: repeat(2, minmax(0, 300px)); justify-content: space-between; }
+.fx-ledger--tone > .fx-grp--other { grid-column: 1 / -1; }
+.fx-grp__k--good { color: var(--fx-gain); opacity: 0.85; }
+.fx-grp__k--bad { color: var(--fx-loss); opacity: 0.85; }
+.fx-row--rich { flex-wrap: wrap; column-gap: 6px; row-gap: 0; }
+.fx-at { margin-left: 5px; font-size: 10.5px; color: var(--text-faint); }
+.fx-from { font-size: 10.5px; color: var(--text-faint); white-space: nowrap; }
+.fx-term { display: inline-flex; align-items: center; gap: 2px; font-size: 10.5px; color: var(--accent-gold-soft); white-space: nowrap; }
+.fx-row .fx-term .roman-ico { width: 11px; height: 11px; color: var(--accent-gold-soft); }
+.fx-row__if { flex-basis: 100%; box-sizing: border-box; padding-left: 20px; font-size: 10.5px; font-style: italic; line-height: 1.35; color: var(--text-faint); }
+.fx-q { text-decoration: underline dotted var(--text-faint); text-underline-offset: 3px; cursor: help; }
+.fx-q:focus-visible { outline: 1px solid var(--accent-gold); outline-offset: 1px; }
+/* Two outcomes as one table (II.fx.outcomes: a goal's in time and too late, a vote's carried and refused): what
+   it moves in rows, a value column for each. */
+.fx-oc { display: grid; grid-template-columns: minmax(150px, max-content) 84px 84px; gap: 1px 14px; align-items: center; width: fit-content; max-width: 100%;
+  box-sizing: border-box; padding: 6px 10px 7px; background: var(--panel-bg-deep); border: 1px solid var(--rule-faint); border-radius: 4px; font-size: 12px; }
+.fx-oc:empty { display: none; }
+.fx-oc__k { text-align: right; }
+.fx-oc__n { display: flex; align-items: center; gap: 6px; min-width: 0; color: var(--text-muted); }
+.fx-oc__n .roman-ico { width: 14px; height: 14px; flex: none; color: var(--accent-bronze-soft); }
+.fx-oc__at { font-size: 11px; color: var(--text-faint); }
+.fx-oc__v { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--text-muted); }
+.fx-oc__v.fx-row--good { color: var(--fx-gain); }
+.fx-oc__v.fx-row--bad { color: var(--fx-loss); }
+
+/* ── How to Play — a page of the Main Menu (main-menu.js) ──────────────────────
+   Its topics sit in the menu's rail; these are the text's own styles. */
+.howto-detail { overflow-y: auto; padding-right: 8px; }
+.howto-pane { display: none; }
+.howto-pane.is-active { display: block; }
+.howto-pane h5 {
+  font-family: var(--font-serif); font-size: 15px; font-weight: bold;
+  color: var(--accent-gold-warm); margin: 0 0 10px;
+}
+.howto-pane p {
+  font-family: var(--font-serif); font-size: 12px; line-height: 1.85;
+  color: var(--text-muted); margin: 0;
+}
+.howto-pane p b { color: var(--accent-gold-soft); }
+/* Sub-headings keep a long pane scannable. */
+.howto-sub {
+  display: block; margin: 16px 0 5px;
+  font-family: var(--font-serif); font-size: 10px; letter-spacing: 2px;
+  text-transform: uppercase; color: var(--accent-bronze-soft);
+}
+.howto-pane p > .howto-sub:first-child { margin-top: 0; }
+/* "Where to find it" — the commonest failure is not knowing which screen. */
+.howto-where {
+  display: block; margin-top: 14px; padding-top: 9px;
+  border-top: 1px solid var(--rule-faint);
+  font-size: 10px; letter-spacing: 0.5px; font-style: italic;
+  color: var(--text-brown);
+}
+body.is-touch-build .howto-pane p { font-size: 13px; }
+
+/* ── The campaign's end (endturn-screen.js; docs/features/Implemented/campaign-end-screen.md) ─────────
+   After the people's own scene, over the map as the campaign left it (its HUD hidden: body.fd-hud-off). The
+   title's stone plate (front-door.css) with the people's own words, "Your campaign" (its numbers and chronicle)
+   and "Play again as…" (the seven on their banners). A loss is the same screen in ash and blood: the map greyed
+   and darkened, the stone dimmed, the eagle gone. The left panel is given the right one's height and its
+   chronicle keeps what fits (endturn-screen.js fit()), so the two end level at any window. */
+#endscreen {
+  --ce-accent: var(--accent-gold-bright);
+  --ce-accent-soft: var(--accent-gold-soft);
+  --ce-rule: var(--accent-gold-border);
+  --ce-glow: var(--end-win-glow);
+  display: none; position: fixed; inset: 0; z-index: var(--z-modal); overflow: hidden;
+  flex-direction: column; align-items: center; justify-content: center;
+  padding: calc(18px * var(--ui-fit)) 32px calc(22px * var(--ui-fit)); box-sizing: border-box;
+  background:
+    radial-gradient(ellipse 46% 30% at 50% 14%, var(--ce-glow), transparent 70%),
+    radial-gradient(ellipse 70% 64% at 50% 50%, rgba(10,6,0,0.10), rgba(10,6,0,0.42) 72%, rgba(6,3,0,0.72) 100%),
+    linear-gradient(rgba(6,3,0,0.45), rgba(6,3,0,0) 26%, rgba(6,3,0,0) 74%, rgba(6,3,0,0.55));
+  color: var(--text-main); font-family: var(--font-serif);
+}
+#endscreen.ce--loss {
+  --ce-accent: var(--end-loss-accent); --ce-accent-soft: var(--end-loss-accent-soft);
+  --ce-rule: var(--end-loss-rule); --ce-glow: var(--end-loss-glow);
+  backdrop-filter: grayscale(0.85) brightness(0.62);
+}
+#endscreen.ce--loss .fd-plate__eagle { visibility: hidden; }
+#endscreen.ce--loss .fd-tab__stone { filter: saturate(0.35) brightness(0.72); }
+#endscreen.ce--loss .fd-panel { border-top-color: var(--end-loss-rule); }
+
+#endscreen .fd-plate { animation: ce-down 0.9s cubic-bezier(.3,.7,.3,1) both; }
+#endscreen .fd-tab__title { white-space: nowrap; }
+.ce-msg {
+  margin-top: calc(12px * var(--ui-fit)); max-width: 900px; text-align: center;
+  font: italic calc(17px * var(--ui-fit))/1.35 var(--font-serif); color: var(--text-title);
+  -webkit-text-stroke: 4px var(--fd-stroke); paint-order: stroke fill;
+  animation: ce-up 0.8s cubic-bezier(.3,.7,.3,1) 0.15s both;
+}
+
+.ce-body {
+  display: grid; grid-template-columns: minmax(0, 520px) minmax(0, 880px); gap: 22px; align-items: start;
+  margin-top: calc(16px * var(--ui-fit)); min-height: 0;
+}
+.ce-panel { padding: 16px 18px; display: flex; flex-direction: column; min-height: 0; animation: ce-up 0.8s cubic-bezier(.3,.7,.3,1) both; }
+.ce-panel--you { animation-delay: 0.25s; overflow: hidden; }
+.ce-panel--next { animation-delay: 0.45s; }
+.ce-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding-bottom: 10px; margin-bottom: 12px; border-bottom: 1px solid var(--rule-faint); }
+.ce-head__t { margin: 0; font: 700 20px/1 'Cinzel', var(--font-serif); letter-spacing: 0.06em; color: var(--text-title); text-shadow: 0 2px 0 rgba(0,0,0,0.6); }
+.ce-head__k { font: 700 11px/1 var(--font-serif); letter-spacing: 2px; text-transform: uppercase; color: var(--ce-accent-soft); opacity: 0.9; white-space: nowrap; }
+
+/* Your campaign: four great numbers, the rest small, then the chronicle */
+.ce-big { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.ce-big__c {
+  display: grid; grid-template-columns: 34px 1fr; column-gap: 10px; align-items: center; padding: 10px 12px; border-radius: 7px;
+  background: linear-gradient(rgba(240,192,64,0.07), rgba(240,192,64,0.02)); border: 1px solid var(--accent-bronze-deep);
+}
+.ce-big__c .roman-ico { grid-row: 1 / 3; width: 32px; height: 32px; }
+.ce-big__n { font: 700 30px/1 'Cinzel', var(--font-serif); color: var(--ce-accent); text-shadow: 0 2px 0 rgba(0,0,0,0.7); font-variant-numeric: tabular-nums; }
+.ce-big__l { font: bold 10.5px/1.2 var(--font-serif); letter-spacing: 1.6px; text-transform: uppercase; color: var(--text-muted); margin-top: 3px; }
+.ce-small { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 22px; margin: 12px 2px 0; }
+.ce-small__r { display: flex; justify-content: space-between; font-size: 13px; color: var(--accent-bronze-soft); }
+.ce-small__r b { color: var(--text-cream); font-variant-numeric: tabular-nums; }
+
+/* the chronicle: as much of the campaign as fits, the slightest moments giving way first */
+.ce-chron { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--rule-faint); min-height: 0; overflow: hidden; flex: 1 1 auto; display: flex; flex-direction: column; }
+.ce-chron__list { position: relative; margin-top: 8px; padding-left: 4px; flex: 1 1 auto; display: flex; flex-direction: column; justify-content: space-between; }
+.ce-chron__list::before { content: ""; position: absolute; left: 22px; top: 6px; bottom: 6px; width: 1px; background: linear-gradient(var(--ce-rule), transparent); }
+.ce-chron__e { position: relative; display: grid; grid-template-columns: 38px 1fr; align-items: center; gap: 8px; padding: 3px 0; font-size: 13.5px; color: var(--text-cream); }
+.ce-chron__e[hidden], .ce-chron[hidden] { display: none; }
+.ce-chron__t {
+  justify-self: center; z-index: 1; min-width: 34px; padding: 2px 0; border-radius: 9px; text-align: center;
+  font: bold 10.5px/1.2 var(--font-serif); color: var(--ce-accent); background: var(--surface-solid); border: 1px solid var(--ce-rule);
+}
+.ce-chron__e--big { color: var(--text-title); font-weight: bold; }
+
+/* Play again as…: the seven on their banners, the one just played first and marked */
+.ce-peoples { display: flex; flex-direction: column; gap: 6px; }
+.ce-p {
+  display: grid; grid-template-columns: minmax(0, 640px) minmax(190px, 1fr); align-items: center; gap: 14px; padding: 0; cursor: pointer;
+  background: none; border: 0; color: inherit; font: inherit; text-align: left; animation: ce-in 0.6s cubic-bezier(.3,.7,.3,1) both;
+}
+.ce-p__ban {
+  position: relative; width: 100%; height: 48px; border-radius: 4px; overflow: hidden;
+  /* never wider than it is painted (640×48 at 1×): a narrower row crops it from the left, the standard kept */
+  background: var(--ban) right 0 top 0 / 640px 48px no-repeat; image-rendering: pixelated;
+  box-shadow: 0 0 0 1px rgba(0,0,0,0.6), 0 0 0 2px var(--accent-bronze-deep);
+  transition: box-shadow 0.15s ease, transform 0.15s ease;
+}
+.ce-p__ban::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(8,4,0,0.88) 0, rgba(8,4,0,0.72) 55%, rgba(8,4,0,0.35) 80%, rgba(8,4,0,0) 90%); }
+.ce-p__txt { position: absolute; left: 12px; top: 0; bottom: 0; right: 70px; display: flex; flex-direction: column; justify-content: center; gap: 3px; }
+.ce-p__name { display: flex; align-items: center; gap: 8px; font: 700 15px/1 'Cinzel', var(--font-serif); letter-spacing: 0.06em; color: var(--fl); text-shadow: 0 2px 0 rgba(0,0,0,0.85); }
+.ce-p__hook { font-size: 12.5px; line-height: 1.15; color: var(--text-cream); text-shadow: 0 1px 0 rgba(0,0,0,0.9); white-space: nowrap; }
+.ce-p__side { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.ce-p__v { font-size: 12.5px; line-height: 1; color: var(--text-cream); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ce-p__k { font: bold 9.5px/1 var(--font-serif); letter-spacing: 1.2px; text-transform: uppercase; color: var(--text-faint); margin-right: 6px; }
+.ce-p:hover .ce-p__ban, .ce-p:focus-visible .ce-p__ban { box-shadow: 0 0 0 1px rgba(0,0,0,0.6), 0 0 0 2px var(--accent-gold); transform: translateX(3px); }
+.ce-p--played .ce-p__ban { box-shadow: 0 0 0 1px rgba(0,0,0,0.6), 0 0 0 2px var(--ce-accent); }
+.ce-p__tag {
+  font: bold 9.5px/1 var(--font-serif); letter-spacing: 1.4px; text-transform: uppercase; color: var(--ce-accent);
+  padding: 2px 6px; border-radius: 3px; border: 1px solid var(--ce-rule); background: rgba(10,5,0,0.7); text-shadow: none;
+}
+
+.ce-go { display: flex; gap: 12px; margin-top: 16px; }
+.ce-go .fd-begin { flex: 1; min-height: 56px; font-size: 19px; }
+.ce-go .fd-begin__k { font-size: 11px; }
+.ce-menu {
+  flex: 0 0 150px; cursor: pointer; border-radius: 7px; border: 1px solid var(--accent-bronze-dark);
+  background: rgba(20,10,0,0.6); color: var(--text-muted); font: 700 13px/1 'Cinzel', var(--font-serif); letter-spacing: 0.1em; text-transform: uppercase;
+}
+.ce-menu:hover { color: var(--text-title); border-color: var(--accent-gold-border); }
+
+/* the demo's end (edition.js): what the full game adds, over its banners */
+.ce-pillars { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
+.ce-pillar { display: grid; grid-template-columns: 34px 1fr; column-gap: 10px; align-items: center; }
+.ce-pillar .roman-ico { grid-row: 1 / 3; width: 32px; height: 32px; }
+.ce-pillar__t { font: 700 14px/1.1 'Cinzel', var(--font-serif); letter-spacing: 0.04em; color: var(--accent-gold-bright); }
+.ce-pillar__l { font-size: 12.5px; line-height: 1.3; color: var(--text-muted); margin-top: 2px; }
+
+@keyframes ce-down { from { opacity: 0; transform: translateY(-24px); } }
+@keyframes ce-up { from { opacity: 0; transform: translateY(18px); } }
+@keyframes ce-in { from { opacity: 0; transform: translateX(-16px); } }
+
+@media (max-width: 1500px) {
+  .ce-body { grid-template-columns: minmax(0, 400px) minmax(0, 760px); }
+}
+@media (max-height: 800px) {
+  #endscreen { --fd-k: 1; }
+  .ce-msg { margin-top: 6px; font-size: 14px; }
+  .ce-body { margin-top: 10px; }
+  .ce-peoples { gap: 5px; }
+  .ce-go { margin-top: 10px; }
+  .ce-go .fd-begin { min-height: 48px; }
+  .ce-big__n { font-size: 24px; }
+  .ce-pillar__l { display: none; }
+}
+/* a short window (a phone held landscape): no eagle, the small numbers and the hooks gone, the people just played left
+   to the plate, the other six three by two */
+@media (max-height: 560px) {
+  #endscreen { padding-top: 6px; padding-bottom: 8px; }
+  #endscreen .fd-plate__eagle, #endscreen .fd-plate__sub { display: none; }
+  .ce-msg { font-size: 12.5px; margin-top: 4px; }
+  .ce-body { margin-top: 6px; gap: 12px; grid-template-columns: minmax(0, 360px) minmax(0, 1fr); width: 100%; max-width: 1340px; }
+  .ce-panel { padding: 8px 12px; }
+  .ce-head { padding-bottom: 6px; margin-bottom: 8px; }
+  .ce-head__t { font-size: 15px; }
+  .ce-small, .ce-pillars { display: none; }
+  .ce-big { gap: 6px; }
+  .ce-big__c { padding: 5px 8px; }
+  .ce-big__n { font-size: 20px; }
+  .ce-chron { margin-top: 8px; padding-top: 8px; }
+  .ce-chron__e { font-size: 12.5px; padding: 1px 0; }
+  .ce-peoples { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 8px; }
+  .ce-p { grid-template-columns: 1fr; }
+  .ce-p__side, .ce-p__hook, .ce-p--played { display: none; }
+  .ce-go { margin-top: 8px; }
+  .ce-go .fd-begin { min-height: 44px; font-size: 15px; }
+}
+
+/* ── About panel ─────────────────────────────────────────────────────────────
+   Was four <p> with inline styles and no spacing between them, so it read as a
+   single block. Now: a lede, a set-apart credit, the technical note, and a
+   quiet footer tip. */
+.mm-about {
+  font-family: var(--font-serif); font-size: 12px; line-height: 1.7;
+  color: var(--text-muted);
+}
+.mm-about p { margin: 0 0 14px; }
+.about-lede { color: var(--text-muted); }
+.about-lede b { color: var(--accent-gold-warm); }
+.about-credit {
+  margin: 0 0 14px;
+  padding: 10px 0 10px 12px;
+  border-left: 2px solid var(--accent-gold-border);
+  background: rgba(50,28,0,0.28);
+}
+.about-credit__by {
+  font-size: 13px; font-weight: bold; letter-spacing: 0.5px;
+  color: var(--accent-gold-soft);
+}
+.about-credit__role {
+  font-size: 11px; color: var(--text-parchment); margin-top: 3px;
+}
+.about-tech { font-size: 11px; color: var(--text-faint); }
+.about-tip {
+  margin: 0 !important;
+  padding-top: 10px;
+  border-top: 1px solid var(--rule-faint);
+  font-size: 10px; letter-spacing: 0.5px; color: var(--text-brown);
+}
+.about-tip b { color: var(--accent-bronze-soft); }
+/* Two names in the credit block — the second gets a hairline above it so they
+   read as a pair rather than a run-on. */
+.about-credit__by--second {
+  margin-top: 9px; padding-top: 9px;
+  border-top: 1px solid rgba(139,105,20,0.28);
+}

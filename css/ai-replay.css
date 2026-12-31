@@ -1,0 +1,130 @@
+/* ── AI Turn Replay card ─────────────────────────────────────────────────────
+   Positioned bottom-left, above the army bar. Slides in from the left for
+   each faction's action card during the post-turn AI replay sequence.
+   ─────────────────────────────────────────────────────────────────────────── */
+
+#ai-replay-overlay {
+  position: fixed;
+  inset: 0;                   /* full-screen: blocks all map hover + click */
+  z-index: var(--z-modal);
+  pointer-events: auto;       /* intercept everything behind the overlay */
+  display: flex;
+  align-items: flex-end;
+  padding: 0 0 120px 16px;    /* card sits bottom-left, above the army bar */
+}
+
+#ai-replay-card {
+  pointer-events: auto;
+  width: 300px;
+  background: rgba(12,6,0,0.72);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(106,74,24,0.45);
+  border-left: 4px solid #888;        /* overridden inline per faction colour */
+  border-radius: 3px;
+  box-shadow: 0 8px 28px rgba(0,0,0,0.5);
+  padding: var(--space-sm) var(--space-md);
+
+  transform: translateX(-330px);
+  opacity: 0;
+  transition: transform 0.28s ease-out, opacity 0.2s ease-out;
+}
+
+#ai-replay-card.is-visible {
+  transform: translateX(0);
+  opacity: 1;
+}
+
+/* A town of yours attacked (live-defence.js): the card waits on its defence card — its own buttons step
+   back — and the whole replay steps aside while its battle, or its result card, is up. */
+#ai-replay-card.is-deciding #ai-replay-footer button { visibility: hidden; }
+#ai-replay-overlay.is-away { display: none; }
+
+/* ── Header ─────────────────────────────────────────────────────────────── */
+
+#ai-replay-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding-bottom: var(--space-xs);
+  border-bottom: 1px solid var(--accent-bronze-dark);
+  margin-bottom: var(--space-xs);
+}
+
+#ai-replay-faction-name {
+  font-family: var(--font-serif);
+  font-size: 1.05em;
+  font-weight: 600;
+  color: var(--accent-gold);   /* also overridden inline per faction */
+  letter-spacing: 0.02em;
+}
+
+.ai-replay-label {
+  font-size: 0.7em;
+  color: var(--text-brown);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+/* ── Event list ──────────────────────────────────────────────────────────── */
+
+#ai-replay-events {
+  list-style: none;
+  margin: 0;
+  padding: var(--space-xs) 0 var(--space-sm) 0;
+  font-size: 0.82em;
+  color: var(--text-muted);
+  line-height: 1.65;
+  max-height: 140px;
+  overflow-y: auto;
+}
+
+#ai-replay-events li + li {
+  border-top: 1px solid rgba(106,74,24,0.25);
+  padding-top: 2px;
+}
+
+.ai-replay-ev__ico { margin-right: 6px; vertical-align: -3px; }
+
+.ai-replay-ev--urgent {
+  color: var(--accent-gold-soft) !important;
+  font-weight: 600;
+}
+
+.ai-replay-ev--repelled {
+  color: var(--text-muted);
+  opacity: 0.75;
+}
+
+/* ── Footer ──────────────────────────────────────────────────────────────── */
+
+#ai-replay-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-xs);
+  padding-top: var(--space-xs);
+  border-top: 1px solid var(--accent-bronze-dark);
+}
+
+#ai-replay-progress {
+  font-size: 0.7em;
+  color: var(--text-brown);
+  margin-right: auto;
+}
+
+#ai-replay-footer button {
+  font-size: 0.72em;
+  padding: 2px 7px;
+  cursor: pointer;
+  background: transparent;
+  border: 1px solid var(--accent-gold-border);
+  color: var(--accent-gold-soft);
+  border-radius: 2px;
+  font-family: inherit;
+  transition: background 0.12s;
+}
+
+#ai-replay-footer button:hover {
+  background: rgba(200,160,60,0.15);
+}

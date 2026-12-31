@@ -1,0 +1,73 @@
+/* The unit stat sheet (unit-stat-panel.js), campaign docks v2: a short sheet standing on the dock's top
+   edge over its left half — the dock's material, its scale (the window's fit) — its foot 8 px above the
+   dock. unit-stat-panel.js sets --sheet-x / --sheet-y from the dock as drawn. The front door places it
+   beside its roster (front-door.css). */
+#unit-stat-panel-root {
+  position: fixed;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 0;
+  z-index: var(--z-unit-stat-panel);
+  pointer-events: none;
+}
+
+.unit-stat-panel {
+  position: fixed;
+  left: var(--sheet-x, 16px);
+  bottom: var(--sheet-y, 16px);
+  width: 300px;
+  box-sizing: border-box;
+  padding: 10px 12px 11px;
+  transform: scale(var(--ui-fit, 1));
+  transform-origin: 0 100%;
+  font: 11px var(--font-serif);
+  color: var(--text-faint);
+  background: var(--tb-pill-bg);
+  border: 1px solid var(--tb-pill-border);
+  border-top-color: var(--tb-pill-top);
+  border-radius: 8px;
+  box-shadow: var(--tb-pill-shadow);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.16s ease, visibility 0s linear 0.16s;
+  pointer-events: auto;
+}
+body.show-unit-stat-panel .unit-stat-panel { opacity: 1; visibility: visible; transition: opacity 0.16s ease; }
+#unit-stat-panel-body { display: flex; flex-direction: column; gap: 8px; }
+
+/* its head: the unit's card at half size (its numbers are the sheet's), its name (its lore behind the
+   ?) and what it is */
+.usp-head { display: flex; align-items: center; gap: 10px; }
+.usp-card { flex: none; width: 34px; height: 50px; overflow: hidden; }
+.usp-card .cab-card, .usp-card .cab-card-inner { width: 34px; height: 50px; cursor: default; }
+.usp-card .cab-card:hover .cab-card-inner { filter: none; }
+.usp-card .cab-card-strip, .usp-card .cab-card-health { display: none; }
+.usp-head__txt { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.usp-title { display: flex; align-items: center; gap: 4px; font: bold 15px/1.2 var(--font-serif); color: var(--text-title); }
+.usp-title .ii-q { flex: none; }
+.usp-sub { font-size: 11px; font-style: italic; color: var(--text-faint); }
+
+/* its six numbers, 3 × 2 */
+.usp-six { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+.usp-six__c {
+  display: grid; grid-template-columns: 14px auto; grid-template-rows: auto auto; column-gap: 5px; align-items: center;
+  min-width: 0; padding: 4px 6px; background: var(--cd-rail-well); border: 1px solid var(--rule-faint); border-radius: 4px;
+}
+.usp-six__c .roman-ico { width: 14px; height: 14px; color: var(--tb-glyph); }
+.usp-six__c b { font: bold 15px/1.1 var(--font-serif); color: var(--text-title); white-space: nowrap; }
+.usp-six__c i { grid-column: 1 / -1; font-style: normal; font-size: 10px; }
+
+/* a row: its glyph, its words (figures bold), its ? at the far end */
+.usp-row { display: flex; align-items: center; gap: 8px; min-width: 0; white-space: nowrap; }
+.usp-row > .roman-ico { flex: none; width: 13px; height: 13px; color: var(--tb-glyph); }
+.usp-row b { font: bold 13px var(--font-serif); color: var(--text-title); }
+.usp-row > .ii-q { margin-left: auto; }
+.usp-row__k { color: var(--text-muted); }
+.usp-bar { flex: 1 1 auto; min-width: 50px; height: 3px; overflow: hidden; border-radius: 2px; background: var(--cd-meter-bed); }
+.usp-bar i { display: block; width: var(--fill, 0%); height: 100%; background: var(--accent-gold); }
+.usp-held { font-style: italic; color: var(--fx-warn); }
+/* a special's or a ship's traits: each its glyph, its name, its ? */
+.usp-row--traits { flex-wrap: wrap; gap: 4px 12px; white-space: normal; }
+.usp-trait { display: inline-flex; align-items: center; gap: 4px; color: var(--text-cream); }
+.usp-trait .roman-ico { width: 14px; height: 14px; color: var(--accent-gold-soft); }

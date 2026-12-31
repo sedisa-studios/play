@@ -1,0 +1,56 @@
+/* ── REGION DETAIL PANEL ─────────────────────────── */
+#detailpanel{margin-top:0}
+.drow{display:flex;justify-content:space-between;align-items:center;padding:4px 0;border-bottom:1px solid rgba(58,40,8,0.35)}
+.drow:last-child{border-bottom:none}
+.dlabel{font-size:12px;color:var(--text-faint);flex:1;min-width:0}
+.dvalue{font-size:12px;color:var(--accent-gold-soft);font-weight:bold;text-align:right;margin-left:8px}
+.dvalue.good{color:#88dd88}.dvalue.bad{color:#ff7755}.dvalue.warn{color:#ffaa44}
+/* Section header — visible warm-brown label with bottom divider, pv nav sub style */
+.dsep{font-size:10px;color:var(--text-faint);letter-spacing:1.3px;margin:8px 0 3px;padding-bottom:4px;border-bottom:1px solid rgba(58,40,8,0.65);text-transform:uppercase}
+.dbar-bg{height:5px;background:rgba(255,255,255,0.08);border-radius:3px;flex:1;margin-left:8px;overflow:hidden;min-width:40px}
+/* ── ATTACK TARGET PICKER ──────────────────────────────────────── */
+
+/* ── HOTKEY HINT BAR ────────────────────────────────────────── */
+#hotkey-hint {
+  position: fixed;
+  bottom: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(10,5,0,0.62);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(80,50,10,0.4);
+  border-radius: 5px;
+  padding: 4px 16px;
+  font-family: Georgia, serif;
+  font-size: 11px;
+  color: #6a4a20;
+  pointer-events: none;
+  letter-spacing: 1px;
+  z-index: 50;
+  white-space: nowrap;
+}
+#hotkey-hint .hk { color: #b8880a; }
+
+/* Mode-aware hint strip */
+.hint-mode { display: none; }
+.hint-mode--map { display: inline; }
+body.mode-army .hint-mode--map  { display: none; }
+body.mode-army .hint-mode--army { display: inline; }
+
+/* Phase 5: hint dismiss */
+body.hint-dismissed #hotkey-hint { display: none; }
+#hint-dismiss-btn {
+  background: none;
+  border: none;
+  color: #6a4a20;
+  cursor: pointer;
+  font-size: 13px;
+  padding: 0 0 0 10px;
+  line-height: 1;
+  pointer-events: auto;
+  opacity: 0.5;
+  vertical-align: middle;
+}
+#hint-dismiss-btn:hover { opacity: 1; color: #b8880a; }
+

@@ -1,0 +1,249 @@
+/* ── DIPLOMACY — the panel (js/diplomacy-ui.js, diplomacy-ui-clients.js) ─────────
+   Campaign UI rework, the nav-panels slice. The .ii-modal shell (components.css) opens it under
+   the bars; its card fits any window (.ii-modal__card--fit, panel-fit.js). One set of rules for
+   both builds. */
+
+#diplomacy-modal .ii-modal__head { gap: 16px; }
+#diplomacy-modal .ii-modal__head .ii-tabs { margin: 0 auto 0 12px; }   /* the tabs share the title's row: a row's height back for the content */
+#diplomacy-modal .ii-modal__title { display: flex; align-items: center; }
+#diplomacy-modal .ii-modal__glyph { width: 16px; height: 16px; color: var(--accent-gold); }
+.dip-tabn { margin-left: 5px; padding: 0 6px; border-radius: 8px; font-size: 10.5px; color: var(--accent-gold-bright); background: var(--btn-danger-border); }
+.dip-tabn[hidden] { display: none; }
+#dip-powers { min-height: 0; display: grid; grid-template-columns: 288px minmax(0, 1fr); gap: 16px; }
+
+/* ── the shared parts ── */
+.dip-k { display: flex; align-items: baseline; gap: 10px; margin: 14px 0 7px; padding-bottom: 4px; border-bottom: 1px solid var(--rule-faint);
+         font-size: 10.5px; letter-spacing: 2px; text-transform: uppercase; color: var(--accent-bronze-soft); }
+.dip-k:first-child { margin-top: 0; }
+.dip-k > span:first-child { display: flex; align-items: center; }
+.dip-k > :not(:first-child) { margin-left: auto; letter-spacing: 0.5px; text-transform: none; font-size: 12px; }
+.dip-k em { font-style: normal; color: var(--text-faint); }
+.dip-k .ii-q, .dip-dos__id .ii-q, .dip-answer__t .ii-q { margin-left: 6px; }
+.dip-row { display: flex; align-items: center; gap: 8px; padding: 3px 0; font-size: 13px; color: var(--text-muted); }
+.dip-row > span { flex: 1; display: flex; align-items: center; gap: 8px; }
+.dip-row > b { font-weight: normal; color: var(--text-cream); font-variant-numeric: tabular-nums; }
+.dip-row i { font-style: normal; color: var(--text-faint); }
+.dip-row .roman-ico { width: 16px; height: 16px; flex: none; color: var(--accent-bronze-soft); }
+.dip-row.is-unknown { opacity: 0.55; }
+.dip-row--none { color: var(--text-faint); }
+.dip-pos { color: var(--fx-gain); }
+.dip-neg { color: var(--fx-loss); }
+.dip-row > b.dip-pos, .dip-k b.dip-pos { color: var(--fx-gain); }
+.dip-row > b.dip-neg, .dip-k b.dip-neg { color: var(--fx-loss); }
+.dip-none { display: flex; align-items: center; padding: 6px 0; font-size: 12.5px; color: var(--text-faint); }
+.dip-hist div { display: flex; gap: 9px; padding: 2px 0; font-size: 12.5px; color: var(--text-parchment); }
+.dip-hist i { font-style: normal; min-width: 26px; color: var(--text-faint); }
+
+/* The medallion (II.heraldry) is pixel art: 32 in rows, 64 in the head — no other size. */
+.dip-medal { width: 32px; height: 32px; flex: none; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.7)); }
+.dip-medal--lg { width: 64px; height: 64px; }
+.dip-seal { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; flex: none; border-radius: 50%;
+            background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.18), rgba(0, 0, 0, 0.35)), var(--fc);
+            border: 2px solid var(--surface-solid); box-shadow: 0 0 0 1px var(--accent-bronze-soft), 0 1px 3px rgba(0, 0, 0, 0.6); }
+.dip-seal .roman-ico { width: 16px; height: 16px; color: var(--surface-solid); }
+.dip-seal.dip-medal--lg .roman-ico { width: 32px; height: 32px; }
+.dip-seal.dip-medal--lg { width: 64px; height: 64px; }
+
+.dip-btn { display: inline-flex; align-items: center; gap: 7px; margin: 0; padding: 7px 12px; border-radius: 4px; cursor: pointer; white-space: nowrap; text-align: left;
+           font: 13px var(--font-serif); color: var(--accent-gold-soft); background: linear-gradient(180deg, var(--panel-bg-btn), var(--panel-bg-dark));
+           border: 1px solid var(--accent-bronze); box-shadow: inset 0 1px 0 rgba(255, 210, 140, 0.15); }
+.dip-btn .roman-ico { width: 16px; height: 16px; flex: none; }
+.dip-btn > span { display: flex; flex-direction: column; line-height: 1.2; }
+.dip-btn small { font-size: 10.5px; color: var(--text-faint); white-space: normal; }
+.dip-btn em { font-style: normal; font-size: 11.5px; color: var(--text-faint); padding-left: 7px; border-left: 1px solid var(--rule-faint); }
+.dip-btn:hover:not([disabled]) { border-color: var(--accent-gold); }
+.dip-btn--go { border-color: var(--btn-go-border); background: var(--btn-go-bg); color: var(--accent-gold-bright); }
+.dip-btn--go:hover:not([disabled]) { background: var(--btn-go-bg-hover); }
+.dip-btn--red { border-color: var(--btn-danger-border); color: var(--btn-danger-text); background: linear-gradient(180deg, rgba(90, 24, 10, 0.95), rgba(40, 10, 2, 0.95)); }
+.dip-btn--quiet { background: transparent; border-color: var(--accent-bronze-dark); color: var(--text-muted); }
+.dip-btn[disabled] { opacity: 0.55; cursor: default; }
+.dip-btn[disabled] small { color: var(--dip-war); }
+.dip-select { margin-top: 3px; padding: 2px 4px; font: 12px var(--font-serif); color: var(--text-cream); background: var(--panel-bg-dark); border: 1px solid var(--accent-bronze-dark); border-radius: 3px; }
+
+.dip-meter { position: relative; display: inline-block; width: 64px; height: 5px; flex: none; border-radius: 3px; vertical-align: middle;
+             background: rgba(0, 0, 0, 0.55); box-shadow: 0 0 0 1px var(--dip-card-border); }
+.dip-meter i { position: absolute; left: 0; top: 0; bottom: 0; width: var(--fill); border-radius: 3px; background: var(--accent-bronze-soft); }
+.dip-meter b { position: absolute; top: -3px; bottom: -3px; left: var(--tick); width: 2px; margin-left: -1px; background: var(--text-cream); }
+.dip-meter.is-ok i { background: var(--fx-gain); }
+.dip-meter.is-bad i { background: var(--fx-loss); }
+
+/* ── the answers waiting, above both tabs ── */
+#dip-answers { flex: none; display: flex; flex-direction: column; gap: 6px; }
+#dip-answers:not(:empty) { margin-bottom: 10px; }
+.dip-answer { display: flex; align-items: center; gap: 14px; padding: 7px 12px; border-radius: 5px; border: 1px solid var(--fc, var(--accent-bronze)); border-left-width: 4px;
+              background: linear-gradient(90deg, color-mix(in srgb, var(--fc, var(--accent-bronze)) 22%, transparent), var(--dip-card-bg) 60%); }
+.dip-answer__g { width: 16px; height: 16px; color: var(--accent-gold); }
+.dip-answer__t { flex: 1; min-width: 0; }
+.dip-answer__t b { display: flex; align-items: center; font-size: 14px; color: var(--fl, var(--text-title)); }
+.dip-answer__t > span { font-size: 12px; color: var(--text-faint); }
+.dip-answer__acts { display: flex; gap: 6px; }
+
+/* ── Powers: the list ── */
+#dip-list { display: flex; flex-direction: column; gap: 2px; min-height: 0; overflow-y: auto; }
+.dip-pows__hd { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; padding: 0 4px 8px;
+                font-size: 12px; color: var(--text-muted); border-bottom: 1px solid var(--rule-faint); }
+.dip-coal, .dip-envs { display: flex; align-items: center; gap: 6px; }
+.dip-coal > .roman-ico { width: 16px; height: 16px; color: var(--fx-loss); }
+.dip-coal.is-hot { color: var(--dip-war); }
+.dip-envs > .roman-ico { width: 16px; height: 16px; color: var(--accent-gold); }
+.dip-pips { display: inline-flex; gap: 3px; }
+.dip-pips i { width: 8px; height: 8px; border-radius: 50%; background: rgba(0, 0, 0, 0.5); box-shadow: 0 0 0 1px var(--accent-bronze); }
+.dip-pips i.is-on { background: var(--fx-loss); }
+.dip-env { width: 11px; height: 15px; border-radius: 2px; background: var(--accent-bronze-dark); box-shadow: 0 0 0 1px var(--accent-bronze); }
+.dip-env.is-idle { background: var(--accent-gold); box-shadow: 0 0 0 1px var(--accent-gold), 0 0 8px var(--dip-lit); }
+.dip-env-add { margin: 0; padding: 0 6px; height: 17px; border-radius: 3px; cursor: pointer; font: 11px var(--font-serif);
+               color: var(--accent-gold-soft); background: transparent; border: 1px dashed var(--accent-bronze); }
+.dip-env-add[disabled] { opacity: 0.5; cursor: default; }
+.dip-sort { align-self: flex-end; margin: 0; padding: 3px 4px 4px; border: none; background: none; cursor: pointer; font: 11.5px var(--font-serif); color: var(--text-faint); }
+.dip-sort:hover { color: var(--accent-gold-soft); }
+.dip-pow { position: relative; display: flex; align-items: center; gap: 9px; width: 100%; margin: 0; padding: 3px 8px; border-radius: 4px; cursor: pointer; text-align: left;
+           font: inherit; color: var(--text-cream); background: var(--dip-card-bg); border: 1px solid transparent; border-left: 3px solid var(--fc); }
+.dip-pow:hover { background: var(--panel-bg-mid); }
+.dip-pow.is-on { background: linear-gradient(90deg, color-mix(in srgb, var(--fc) 25%, transparent), var(--panel-bg-mid)); border-color: var(--dip-lit); border-left-color: var(--fc); }
+.dip-pow__id { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.dip-pow__id b { font-size: 13.5px; line-height: 1.2; }
+.dip-state { display: flex; align-items: center; gap: 4px; font-size: 11px; color: var(--text-faint); }
+.dip-state .roman-ico { width: 16px; height: 16px; }
+.dip-state--war { color: var(--dip-war); }
+.dip-state--coldwar { color: var(--dip-cold); }
+.dip-state--trade, .dip-state--nap, .dip-state--alliance, .dip-state--vassal { color: var(--dip-pact); }
+.dip-pow__mark { display: inline-flex; margin-left: 4px; color: var(--accent-gold-soft); }
+.dip-op { position: relative; width: 56px; height: 6px; flex: none; border-radius: 3px; background: rgba(0, 0, 0, 0.55); box-shadow: 0 0 0 1px var(--dip-card-border); }
+.dip-op::after { content: ''; position: absolute; left: 50%; top: -2px; bottom: -2px; width: 1px; background: var(--text-muted); }
+.dip-op i { position: absolute; top: 0; bottom: 0; left: var(--l); width: var(--w); }
+.dip-op i.dip-pos { background: var(--fx-gain); }
+.dip-op i.dip-neg { background: var(--fx-loss); }
+.dip-unmet { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; margin-top: 6px; padding: 6px 8px 0; border-top: 1px solid var(--rule-faint); font-size: 11.5px; color: var(--text-faint); }
+.dip-unmet > span { flex: 0 0 100%; margin-bottom: 2px; }
+.dip-unmet button { margin: 0; padding: 0; border: none; background: none; cursor: pointer; opacity: 0.6; }
+.dip-unmet button.is-on, .dip-unmet button:hover { opacity: 1; }
+
+/* ── Powers: the dossier ── */
+#dip-dossier { min-width: 0; min-height: 0; }
+.dip-dos { height: 100%; display: flex; flex-direction: column; border: 1px solid var(--dip-card-border); border-radius: 6px; background: rgba(14, 8, 1, 0.5); }
+.dip-dos__hd { display: flex; align-items: center; gap: 14px; min-height: 76px; padding: 8px 16px; border-radius: 6px 6px 0 0; border-bottom: 2px solid var(--fc);
+               background: linear-gradient(90deg, rgba(14, 8, 1, 0.92) 30%, rgba(14, 8, 1, 0.35)), var(--art) right center / 1280px 96px no-repeat;
+               image-rendering: pixelated; }   /* the banner: 640 × 48 art px at 2×, from the right */
+.dip-dos__hd.is-plain { background: linear-gradient(90deg, rgba(14, 8, 1, 0.92) 30%, color-mix(in srgb, var(--fc) 30%, rgba(14, 8, 1, 0.6))); }
+.dip-dos__id { display: flex; flex-direction: column; }
+.dip-dos__id b { font: 700 21px/1.2 'Cinzel', var(--font-serif); letter-spacing: 0.06em; color: var(--fl); text-shadow: 0 2px 3px #000; }
+.dip-dos__id span { font-size: 12.5px; color: var(--text-muted); }
+.dip-dos__pills { margin-left: auto; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+.dip-pill { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 12px; font-size: 12px; color: var(--text-cream);
+            background: rgba(10, 6, 0, 0.8); border: 1px solid var(--accent-bronze-dark); }
+.dip-pill .roman-ico { width: 16px; height: 16px; }
+.dip-pill .ii-q { margin-left: 4px; }
+.dip-pill--war { color: var(--dip-war); border-color: var(--btn-danger-border); }
+.dip-dos__cols { flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: 1fr 1fr 1.3fr; gap: 18px; padding: 14px 16px; }
+.dip-dos__cols > section { min-width: 0; }
+.dip-tug { display: grid; grid-template-columns: 96px 1fr 70px; align-items: center; gap: 8px; padding: 4px 0; font-size: 12.5px; color: var(--text-muted); }
+.dip-tug__k { display: flex; align-items: center; gap: 6px; }
+.dip-tug__k .roman-ico { width: 16px; height: 16px; color: var(--accent-bronze-soft); }
+.dip-tug__v { text-align: right; color: var(--fl); font-variant-numeric: tabular-nums; }
+.dip-tug__bar { position: relative; height: 8px; border-radius: 4px; overflow: hidden; background: var(--fc); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.6); }
+.dip-tug__bar i { position: absolute; left: 0; top: 0; bottom: 0; width: var(--you); background: linear-gradient(90deg, var(--accent-bronze), var(--accent-gold-bright)); box-shadow: 2px 0 0 var(--surface-solid); }
+.dip-tug__bar b { position: absolute; left: 50%; top: -1px; bottom: -1px; width: 1px; background: var(--text-cream); }
+.dip-tug.is-unknown { opacity: 0.5; }
+.dip-tug.is-unknown .dip-tug__bar { background: repeating-linear-gradient(90deg, var(--dip-card-border) 0 4px, transparent 4px 8px); }
+.dip-verdict { margin: 6px 0 2px; padding: 4px 10px; border-radius: 4px; text-align: center; font-size: 12.5px; color: var(--text-muted); border: 1px solid var(--rule-faint); }
+.dip-verdict--outmatched { color: var(--dip-war); border-color: var(--btn-danger-border); background: rgba(120, 30, 10, 0.3); }
+.dip-verdict--dominant { color: var(--fx-gain); border-color: var(--fx-gain); }
+.dip-agenda { display: flex; flex-wrap: wrap; gap: 4px; }
+.dip-agenda span { padding: 1px 9px; border-radius: 10px; font-size: 12px; color: var(--dip-cold); border: 1px solid var(--dip-cold); }
+.dip-agenda span.is-held { color: var(--text-faint); border-color: var(--rule-faint); }
+.dip-agenda span.is-yours { color: var(--dip-war); border-color: var(--btn-danger-border); }
+/* Two columns the width of the dossier's own: each verb's price or reason sits under its name, so seven fit. */
+.dip-verbs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.dip-verbs .dip-btn { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 7px; align-content: center; justify-items: start; padding: 6px 9px; }
+.dip-verbs .dip-btn .roman-ico { grid-row: 1 / span 2; align-self: center; }
+.dip-verbs .dip-btn em { grid-column: 2; padding-left: 0; border-left: 0; font-size: 10.5px; }
+.dip-dos__move > .dip-row { margin-top: 8px; }
+.dip-envoy { display: flex; align-items: center; gap: 8px; margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--rule-faint); font-size: 12.5px; color: var(--text-muted); }
+.dip-envoy__g { width: 16px; height: 16px; flex: none; color: var(--accent-gold); }
+.dip-envoy__n { flex: 1; color: var(--text-title); }
+.dip-envoy > b { font-weight: normal; }
+.dip-envoy > i { font-style: normal; color: var(--text-faint); }
+.dip-envoy > .dip-btn:only-child { flex: 1; }
+
+/* peace terms (also embedded in the foreign city's briefing) */
+.dip-terms { margin-top: 4px; }
+.dip-term { display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; align-items: center; gap: 10px; margin-bottom: 5px; padding: 5px 8px; border-radius: 4px;
+            background: var(--dip-card-bg); border: 1px solid var(--rule-faint); }
+.dip-term > .roman-ico { width: 16px; height: 16px; color: var(--accent-bronze-soft); }
+.dip-term.is-off { opacity: 0.7; }
+.dip-term__t b { display: block; font-size: 13px; color: var(--text-cream); }
+.dip-term__t span { font-size: 11.5px; color: var(--text-faint); }
+/* What the terms do at home, once each, under the rows. */
+.dip-terms__home { margin-top: 6px; font-size: 12px; line-height: 1.5; color: var(--text-muted); }
+.dip-terms__home i { font-style: normal; color: var(--text-faint); margin-right: 8px; }
+.dip-terms__home b { font-weight: normal; }
+/* The war card: the sides, the war's own score with the terms as marks on its bar, its verbs. */
+.dip-war { margin-bottom: 12px; padding: 10px 12px 12px; border-radius: 6px; border: 1px solid var(--btn-danger-border); background: rgba(60, 14, 4, 0.28); }
+.dip-war > .dip-k:first-child { margin-top: 0; }
+.dip-sides { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 8px; align-items: start; }
+.dip-side { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.dip-side--them { align-items: flex-end; text-align: right; }
+.dip-mem { display: flex; align-items: center; gap: 7px; min-width: 0; max-width: 100%; }
+.dip-side--them .dip-mem { flex-direction: row-reverse; }
+.dip-mem > span { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
+.dip-mem b { font-weight: normal; font-size: 13px; color: var(--fl); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dip-mem.is-lead b { font-weight: bold; }
+.dip-mem i { font-style: normal; font-size: 11px; color: var(--text-faint); }
+.dip-mem__more { font-size: 12px; color: var(--text-faint); }
+.dip-vs { align-self: center; font: 700 12px 'Cinzel', var(--font-serif); letter-spacing: 2px; color: var(--dip-war); }
+.dip-wscore { margin-top: 10px; }
+.dip-wscore__top { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text-faint); }
+.dip-wscore__top b { font: 700 18px/1 'Cinzel', var(--font-serif); }
+.dip-wscore__bar { position: relative; height: 10px; margin: 6px 0 22px; border-radius: 5px; background: rgba(0, 0, 0, 0.55); box-shadow: 0 0 0 1px var(--dip-card-border); }
+.dip-wscore__bar::after { content: ''; position: absolute; left: 50%; top: -3px; bottom: -3px; width: 1px; background: var(--text-muted); }
+/* A young war: hatched beyond what its score can reach yet. */
+.dip-wscore__bar.is-young::before { content: ''; position: absolute; left: var(--cap); right: 0; top: 0; bottom: 0; border-radius: 0 5px 5px 0;
+  background: repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0 3px, transparent 3px 7px); }
+.dip-wscore__bar > i { position: absolute; top: 0; bottom: 0; left: var(--l); width: var(--w); border-radius: 5px; background: var(--fx-gain); }
+.dip-wscore__bar > i.is-neg { background: var(--fx-loss); }
+.dip-wscore__tick { position: absolute; top: -3px; bottom: -3px; left: var(--at); width: 2px; margin-left: -1px; background: var(--text-cream); opacity: 0.75; }
+.dip-wscore__tick > span { position: absolute; top: 15px; left: 50%; transform: translateX(-50%); display: flex; }
+.dip-wscore__tick .roman-ico { width: 16px; height: 16px; color: var(--text-faint); }
+.dip-wscore__tick.is-ok .roman-ico { color: var(--fx-gain); }
+.dip-war__acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.dip-war__acts .dip-btn { flex: 1; }
+
+/* ── Clients ── */
+.dip-rep { display: flex; align-items: center; gap: 6px; }
+.dip-rep > .roman-ico { width: 16px; height: 16px; color: var(--dip-cold); }
+.dip-rep b { color: var(--dip-cold); }
+.dip-towns { display: flex; flex-wrap: wrap; gap: 4px; }
+.dip-towns span { padding: 0 7px; border-radius: 9px; font-size: 11px; color: var(--text-muted); border: 1px solid var(--rule-faint); }
+.dip-ladder { display: flex; align-items: center; gap: 6px; margin: 10px 0 8px; }
+.dip-ladder__s { padding: 2px 10px; border-radius: 11px; font-size: 12px; color: var(--text-faint); border: 1px solid var(--rule-faint); }
+.dip-ladder__s.is-done { color: var(--accent-gold-soft); border-color: var(--accent-bronze); }
+.dip-ladder__s.is-here { font-weight: bold; color: var(--surface-solid); background: var(--accent-gold); border-color: var(--accent-gold); }
+.dip-ladder__s.is-lost { text-decoration: line-through; color: var(--fx-loss); border-color: var(--btn-danger-border); }
+.dip-ladder__run { position: relative; flex: 1; height: 4px; overflow: hidden; border-radius: 2px; background: rgba(0, 0, 0, 0.5); }
+.dip-ladder__run i { position: absolute; left: 0; top: 0; bottom: 0; width: var(--fill); background: var(--accent-gold); }
+.dip-ladder.is-stalled .dip-ladder__run i { background: var(--fx-loss); }
+/* The fallen: medallions in grey. A lapsed answer: faded, in a word. Many subjects: compact cards. */
+.dip-fallen img { filter: grayscale(1) brightness(0.65); }
+.dip-answer.is-lapsed { opacity: 0.6; }
+.dip-answer__w { font-size: 12px; color: var(--dip-cold); white-space: nowrap; }
+.dip-tag { padding: 0 8px; border-radius: 9px; font-size: 11px; color: var(--dip-pact); border: 1px solid var(--dip-pact); }
+.dip-tag--plain { display: inline-flex; align-items: center; gap: 4px; margin-left: 6px; padding: 0 7px; border-color: var(--rule-faint); }
+.dip-tag--plain .roman-ico { width: 16px; height: 16px; }
+
+/* Should a box still scroll, it does so in the panel's colours. */
+#dip-clients, #dip-list, .dip-dos__cols { scrollbar-width: thin; scrollbar-color: var(--accent-bronze-dark) transparent; }
+
+/* A window far wider than tall, the card's zoom at its floor: the room is all sideways, so the list
+   takes two columns and the terms stand beside the war card. By the window, on every build. */
+@media (min-aspect-ratio: 5/2) {
+  #dip-powers { grid-template-columns: 540px minmax(0, 1fr); }
+  #dip-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; }
+  .dip-pows__hd, #dip-list > .dip-sort, .dip-unmet { grid-column: 1 / -1; }
+  #dip-list > .dip-sort { justify-self: end; }
+  .dip-dos__hd { min-height: 0; padding-block: 2px; }
+  .dip-dos__cols { grid-template-columns: 1fr 1fr 2.6fr; padding-block: 6px; }
+  .dip-war { margin-bottom: 0; }
+  .dip-dos__move:has(.dip-terms) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(5, auto) 1fr; column-gap: 18px; }
+  .dip-dos__move:has(.dip-terms) > * { grid-column: 1; }
+  .dip-dos__move > .dip-terms { grid-column: 2; grid-row: 1 / -1; margin-top: 0; }
+}

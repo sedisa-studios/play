@@ -1,0 +1,29 @@
+/* ══════════════════════════════════════════════════════════════════════
+   The 3D campaign map (js/map3d-view.js; docs/features/Implemented/campaign-map-3d-port.md, slice 3b): its canvas over the 2D
+   map's in #maparea (after #map-fx and #map-hover), under all the game's panels. It takes the pointer (its own
+   camera; clicks to the game's, slice 3e). Hidden while it sleeps (the front door, a battle).
+   ══════════════════════════════════════════════════════════════════════ */
+#map3d-canvas,
+#map3d-chips {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+/* the 2D map's pointer (#mapcanvas, layout.css) */
+#map3d-canvas { cursor: crosshair; }
+/* the towns' name chips (slice 3d), drawn over the 3D map: the pointer goes through to it */
+#map3d-chips { pointer-events: none; }
+/* the 2D map's canvases under it, while it is up over them (map3d-view.js cover) */
+#maparea.is-3d-up #map-zoom-layer { visibility: hidden; }
+#map3d-canvas[hidden],
+#map3d-chips[hidden],
+#map3d-chips.is-idle { display: none; }   /* (idle: the map lays the names itself, map3d-names.js M3.plates) */
+/* the front door's dissolve (slice 7, map3d-title.js): the frame before, over the world after, faded off */
+.map3d-dissolve {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}

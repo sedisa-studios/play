@@ -1,0 +1,63 @@
+/* ── THE CHRONICLE (js/chronicle.js; map.js opens it) ────────────────────────────────────────────
+   Campaign UI rework, the nav-panels slice, step 6. The right lane's full height, 380 px: the head, the
+   filters, and the turns newest on top — a header each (the current one marked), then its lines, each with
+   a glyph by its kind and coloured by its tone, its towns as links. Off the screen to the right until
+   opened (body.show-popup-chronicle); which panel wins the lane is style.css's. Moved out of style.css. */
+
+#log {
+  position: absolute;
+  right: 14px;
+  top: 112px;
+  width: min(380px, 44vw);
+  height: calc((100vh - 112px - 52px) / var(--ui-scale, 1));   /* #log zooms with the UI (components.css) */
+  display: flex;
+  flex-direction: column;
+  padding: 10px 10px 8px;
+  border-radius: 6px;
+  background: var(--tb-pill-bg);
+  border: 1px solid var(--tb-pill-border);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+  z-index: var(--z-battlearea);
+  transform: translateX(calc(100% + 20px));
+  transition: transform 0.22s ease;
+}
+body.show-popup-chronicle #log { transform: translateX(0); }
+
+.chr-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.chr-head .roman-ico { width: 16px; height: 16px; color: var(--accent-gold); }
+.chr-head b { font-size: 12px; letter-spacing: 2px; text-transform: uppercase; color: var(--accent-gold-soft); }
+.chr-x { margin: 0 0 0 auto; padding: 0 6px; border: none; border-radius: 3px; cursor: pointer; background: none; font: 13px var(--font-serif); color: var(--text-muted); }
+.chr-x:hover { color: var(--text-cream); background: rgba(255, 255, 255, 0.06); }
+
+.chr-filters { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; }
+.chr-filters button { display: inline-flex; align-items: center; gap: 4px; margin: 0; padding: 3px 8px; border-radius: 12px; cursor: pointer;
+                      font: 11.5px var(--font-serif); color: var(--text-muted); background: var(--dip-card-bg); border: 1px solid var(--rule-faint); }
+.chr-filters button .roman-ico { width: 16px; height: 16px; }
+.chr-filters button:hover { color: var(--text-cream); }
+.chr-filters button[aria-pressed="true"] { color: var(--accent-gold-bright); border-color: var(--accent-gold); }
+
+/* it scrolls (wheel, drag, touch) but shows no bar, and never sideways */
+.chr-list { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; }
+.chr-list::-webkit-scrollbar { display: none; }
+.chr-th { display: flex; align-items: center; gap: 8px; margin: 8px 0 4px; padding-bottom: 3px; border-bottom: 1px solid var(--rule-faint);
+          font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--accent-gold-soft); }
+.chr-th b { font-weight: normal; }
+.chr-th span { margin-left: auto; letter-spacing: 0.5px; text-transform: none; color: var(--text-faint); }
+.chr-turn:first-child .chr-th { margin-top: 0; }
+.chr-turn.is-now { padding: 2px 6px 4px; border-radius: 4px; background: rgba(240, 192, 64, 0.06); }
+.chr-turn.is-now .chr-th b::after { content: 'this turn'; margin-left: 8px; padding: 0 7px; border-radius: 8px; letter-spacing: 0.5px; text-transform: none;
+                                    font-size: 11px; color: var(--bg-main); background: var(--accent-gold); }
+
+.chr-l { display: flex; gap: 8px; padding: 3px 0; font-size: 12.5px; line-height: 1.45; color: var(--text-muted); }
+.chr-l > .roman-ico { width: 16px; height: 16px; flex: none; margin-top: 1px; color: var(--accent-bronze-soft); }
+.chr-l > span { min-width: 0; overflow-wrap: anywhere; }
+.chr-l--good > .roman-ico { color: var(--fx-gain); }
+.chr-l--bad { color: var(--dip-war); } .chr-l--bad > .roman-ico { color: var(--fx-loss); }
+.chr-l--warn > .roman-ico { color: var(--fx-warn); }
+.chr-l--event > .roman-ico, .chr-l--gold > .roman-ico { color: var(--accent-gold); }
+.chr-l--gold { color: var(--accent-gold-soft); }
+.chr-l--world { font-style: italic; color: var(--text-faint); }
+.chr-fac { font-style: normal; font-weight: 600; color: var(--fc); }
+.chr-place { cursor: pointer; text-decoration: none; color: var(--text-cream); border-bottom: 1px dotted var(--accent-bronze-soft); }
+.chr-place:hover { color: var(--accent-gold-bright); border-bottom-color: var(--accent-gold); }
+.chr-none { margin: 40% 0 0; text-align: center; font-size: 16px; color: var(--text-faint); }

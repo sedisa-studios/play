@@ -1,0 +1,749 @@
+/* ─────────────────────────────────────────────────────────────────────────────
+   battle-rts.css — Battle V3's dock (docs/features/battle-v3.md §5m, js/battle-rts-ui.js; its UI slice
+   docs/features/battle-v3-ui.md, mock-ups docs/mockups/battle-v3/ui/). While V3 runs #battlearea wears
+   `is-rts` and v2's HUD stands aside. No panels: the armies at the top over a shade, the time in the top-right
+   corner; at the foot a soft shade and on it one strip of cards, the general's first; over it the orders for the
+   chosen (and before the battle, Order the charge); the sheet at the bottom-left, the minimap at the bottom-right,
+   the alerts at the top-left.
+   ───────────────────────────────────────────────────────────────────────────── */
+
+#battlearea.is-rts #battle-hud,
+#battlearea.is-rts .bmo { display: none; }
+
+#battlearea.is-rts #bcanvas { touch-action: none; cursor: grab; }
+#battlearea.is-rts #bcanvas:active { cursor: grabbing; }
+
+/* In 3D (js/battle-rts-3d.js; docs/features/battle-v3-3d.md): its WebGL field over the 2D canvas, which stands aside;
+   the box dragged on it to choose (js/battle-rts-3d-input.js sets its place: --x, --y, --w, --h). */
+#battlearea.is-3d #bcanvas { visibility: hidden; }
+.rts-3d { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+.rts-3d-box {
+  position: absolute;
+  left: var(--x); top: var(--y); width: var(--w); height: var(--h);
+  border: 2px solid var(--bhud-pick-edge);
+  background: var(--bhud-pick-fill);
+  box-shadow: 0 0 0 2px var(--bhud-pick-shade);
+  pointer-events: none;
+}
+.rts-3d-box[hidden] { display: none; }
+
+/* 3D on the phone (battle-rts-3d-touch.js; battle-v3-3d.md §10). The ring under a finger held on the ground while units
+   are chosen: it fills over the hold (--hold-ms, set by the script), then stays full — armed: lift to go there, drag for
+   the line. */
+@property --rts-hold-p { syntax: '<number>'; inherits: false; initial-value: 0; }
+@keyframes rts-hold-fill { to { --rts-hold-p: 1; } }
+.rts-3d-hold {
+  --rts-hold-r: 40px;
+  position: absolute;
+  left: calc(var(--x) - var(--rts-hold-r)); top: calc(var(--y) - var(--rts-hold-r));
+  width: calc(var(--rts-hold-r) * 2); height: calc(var(--rts-hold-r) * 2);
+  border-radius: 50%;
+  background: conic-gradient(var(--accent-gold) calc(var(--rts-hold-p) * 1turn), var(--rule-faint) 0);
+  mask: radial-gradient(circle, transparent 62%, black 64%);
+  pointer-events: none;
+  animation: rts-hold-fill var(--hold-ms) linear forwards;
+}
+.rts-3d-hold.is-armed { --rts-hold-p: 1; animation: none; }
+.rts-3d-hold[hidden] { display: none; }
+
+/* Camera place, follow and Select, top-right under the time corner (a pill tall), each as wide as the widest. */
+.rts-3d-cam {
+  position: absolute;
+  right: calc(var(--bhud-edge) + var(--safe-right) + 4px);
+  top: calc(var(--bhud-edge) + var(--rts-pill-h) + 2 * var(--rts-gap));
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--rts-gap);
+  z-index: 2;
+  pointer-events: auto;
+}
+.rts-3d-cam .rts-pill { justify-content: flex-start; }
+/* (the PC's: Orders and Keys in a row, smaller than the time's) */
+.rts-3d-cam--row { flex-direction: row; }
+.rts-3d-cam--row .rts-pill { height: calc(var(--rts-pill-h) * 0.82); font-size: calc(var(--rts-btn-fs) * 0.92); }
+
+/* Sizes. On the phone (its 1,800 px layout, where a px is about 0.086 mm) a corner button is 44 px tall and an order
+   54 (the user, 2026-12-11: the 72 px of before took too much of the field); on the PC 34 (an order 42, its mark over
+   its word). A card's size (--rts-cw, --rts-ch) and the docks' body (--rts-dock-body) are set by battle-rts-ui.js: a
+   whole number of device px an art px, never stretched. */
+.rts-hud {
+  --rts-btn-h: 34px;
+  --rts-btn-fs: 13px;
+  --rts-btn-pad: 10px;
+  --rts-pill-h: 34px;
+  --rts-pill-pad: 10px;
+  --rts-ico: 15px;
+  --rts-top-fs: 15px;
+  --rts-medal: 32px;
+  --rts-ob-h: 42px;
+  --rts-ob-w: 48px;
+  --rts-ob-ico: 17px;
+  --rts-ob-fs: 10.5px;
+  --rts-tip-fs: 12.5px;
+  --rts-gap: 3px;
+  --rts-cw: 68px;
+  --rts-ch: 100px;
+  --rts-dock-gap: 8px;
+  --rts-dock-pad: 5px;
+  --rts-dock-head: 24px;
+  --rts-dock-head-fs: 12px;
+  --rts-dock-fs: 12.5px;
+  --rts-unit-w: 270px;
+  --rts-dock-body: 202px;
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-battle-hud);
+  zoom: calc(var(--ui-scale, 1) * var(--ui-fit, 1));
+  pointer-events: none;
+  font-family: var(--font-serif);
+  color: var(--text-main);
+}
+@media (pointer: coarse) {
+  body.is-touch-build .rts-hud {
+    --rts-btn-h: 46px;
+    --rts-btn-fs: 15px;
+    --rts-btn-pad: 12px;
+    --rts-pill-h: 44px;
+    --rts-pill-pad: 10px;
+    --rts-ico: 18px;
+    --rts-top-fs: 22px;
+    --rts-medal: 64px;
+    --rts-ob-h: 54px;
+    --rts-ob-w: 62px;
+    --rts-ob-ico: 20px;
+    --rts-ob-fs: 13px;
+    --rts-tip-fs: 17px;
+    --rts-gap: 4px;
+    --rts-dock-gap: 10px;
+    --rts-dock-pad: 6px;
+    --rts-dock-head: 34px;
+    --rts-dock-head-fs: 15px;
+    --rts-dock-fs: 16px;
+    --rts-unit-w: 300px;
+    zoom: var(--ui-scale, 1);
+  }
+}
+.rts-hud [hidden] { display: none; }
+/* The march onto the field (js/battle-rts-march.js; docs/features/Implemented/battle-v3-march.md): the dock waits under the opening
+   and fades in after it, as v2's HUD does (battle-hud.css); the camp's haze clears off the field, in the camp's colour. */
+.rts-hud { transition: opacity 0.6s ease; }
+#battlearea.battle-opening .rts-hud { opacity: 0; visibility: hidden; }
+/* (the result card up: the HUD away, as v2's; in a small window its cards stood behind the result's words) */
+body.battle-result-visible .rts-hud { opacity: 0; pointer-events: none; }
+body.is-coached .rts-place-hint { visibility: hidden; }
+/* (painted once under an opening's cover, too faint to see: battle-rts-ui.js ahead) */
+#battlearea.battle-opening.is-hud-ahead .rts-hud { opacity: 0.005; visibility: visible; transition: none; }
+.rts-veil {
+  position: absolute;
+  inset: 0;
+  background: var(--rts-veil);
+  pointer-events: none;
+  transition: opacity var(--rts-veil-s) ease-out;
+}
+.rts-veil.is-clear { opacity: 0; }
+/* the camp's last frame as the veil (a canvas): over the whole field, crossed into it */
+.rts-veil--cover { width: 100%; height: 100%; }
+
+/* A corner button: its mark and its word. */
+.rts-pill {
+  height: var(--rts-pill-h);
+  min-width: var(--rts-pill-h);
+  padding: 0 var(--rts-pill-pad);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font: inherit;
+  font-size: var(--rts-btn-fs);
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--accent-gold-soft);
+  background: var(--bhud-panel-solid);
+  border: 1px solid var(--accent-gold-border);
+  border-radius: 3px;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.rts-pill .roman-ico { font-size: var(--rts-ico); }
+.rts-pill:hover { border-color: var(--accent-gold); }
+.rts-pill[aria-pressed="true"] { color: var(--card-ink); background: var(--accent-gold); border-color: var(--accent-gold); }
+.rts-pill--danger { color: var(--bhud-danger-text); }
+/* A key: after a corner button's word; over an order's top edge; at the left end of a row one key steps through. */
+.rts-pill__key { font: 700 0.82em/1 var(--font-inscription); color: var(--text-muted); }
+.rts-pill[aria-pressed="true"] .rts-pill__key { color: inherit; }
+.rts-key {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  top: -7px;
+  transform: translateX(-50%);
+  padding: 1px 5px;
+  font: 700 10px/1.2 var(--font-inscription);
+  white-space: nowrap;
+  color: var(--text-title);
+  background: var(--surface-solid);
+  border: 1px solid var(--accent-gold-border);
+  border-radius: 2px;
+  pointer-events: none;
+}
+/* (a row's: at its left end, so it is the row's and no one button's) */
+.rts-set > .rts-key { position: static; transform: none; align-self: center; margin: 0 2px 0 3px; border-color: transparent; background: none; }
+.rts-keyed { position: relative; display: inline-flex; gap: 2px; }
+.rts-keyed[hidden] { display: none; }
+.rts-keyed > .rts-key { top: -11px; }
+.rts-keyed.is-keyless > .rts-key { display: none; }
+
+/* The list of keys (battle-rts-keys.js): the field dimmed, the keys in columns on it, no box. */
+.rts-keys {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  overflow: auto;
+  background: color-mix(in srgb, var(--surface-solid) 86%, transparent);
+  pointer-events: auto;
+  cursor: pointer;
+}
+.rts-keys__cols { margin: auto; padding: 16px; display: flex; flex-wrap: wrap; justify-content: center; gap: 22px 40px; }
+.rts-keys__col { margin: 0; }
+.rts-keys__head { padding: 0 0 6px; margin: 0 0 6px; font-size: calc(var(--rts-btn-fs) * 1.15); color: var(--accent-gold); border-bottom: 1px solid var(--accent-gold-border); }
+.rts-keys__row { display: grid; grid-template-columns: 8.5em auto; gap: 10px; padding: 4px 0; font-size: calc(var(--rts-btn-fs) * 1.08); line-height: 1.25; white-space: nowrap; }
+.rts-keys__key { color: var(--text-title); }
+.rts-keys__does { margin: 0; color: var(--text-muted); }
+
+/* ── The top (C5): no box — a shade from the top edge; each army's medallion, its name in its colours, its morale bar
+   with its marks, its state and men; the two meeting at the clock. ── */
+.rts-topshade {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: calc(var(--rts-top-fs) * 6.4);
+  background: linear-gradient(180deg, var(--bhud-foot-shade) 0%, color-mix(in srgb, var(--bhud-foot-shade) 45%, transparent) 55%, transparent 100%);
+}
+.rts-top {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--bhud-edge) - 2px);
+  transform: translateX(-50%);
+  display: grid;
+  grid-template-columns: auto auto auto;
+  align-items: center;
+  column-gap: 12px;
+  white-space: nowrap;
+}
+.rts-army { display: grid; grid-template-columns: auto auto; grid-template-rows: auto auto auto; column-gap: 8px; row-gap: 3px; align-items: center; }
+.rts-army--d { grid-template-columns: 1fr auto; }
+.rts-army__medal { grid-row: 1 / 4; width: var(--rts-medal); height: var(--rts-medal); image-rendering: pixelated; }
+.rts-army--d .rts-army__medal { grid-column: 2; }
+.rts-army__name { font-size: var(--rts-top-fs); font-weight: bold; line-height: 1; letter-spacing: 2px; text-transform: uppercase; text-shadow: var(--bhud-text-shadow); }
+.rts-army--a .rts-army__name { color: var(--rts-a-light, var(--accent-gold)); }
+.rts-army--d .rts-army__name { color: var(--rts-d-light, var(--text-main)); }
+.rts-army--d .rts-army__name, .rts-army--d .rts-army__bar, .rts-army--d .rts-army__row { grid-column: 1; justify-self: end; }
+.rts-army__bar {
+  --rts-fill: 1;
+  position: relative;
+  width: calc(var(--rts-top-fs) * 12);
+  height: calc(var(--rts-top-fs) * 0.5);
+  background: var(--card-ink-iron-shade);
+  box-shadow: 0 0 0 1px var(--card-ink-iron-shade);
+}
+.rts-army__bar > i { position: absolute; top: 0; bottom: 0; left: 0; width: calc(var(--rts-fill) * 100%); background: var(--rts-a-dot, var(--accent-gold)); }
+.rts-army--d .rts-army__bar > i { left: auto; right: 0; background: var(--rts-d-dot, var(--bhud-danger)); }
+/* where it turns Shaken and Wavering, from its own end */
+.rts-army__bar > b { position: absolute; top: -3px; bottom: -3px; left: calc(var(--at) * 100%); width: 2px; background: color-mix(in srgb, var(--text-title) 75%, transparent); }
+.rts-army--d .rts-army__bar > b { left: auto; right: calc(var(--at) * 100%); }
+.rts-army__row { display: flex; align-items: center; gap: 8px; }
+.rts-army--d .rts-army__row { flex-direction: row-reverse; }
+.rts-army__state { font-size: calc(var(--rts-top-fs) * 0.8); color: var(--text-title); text-shadow: var(--bhud-text-shadow); }
+.rts-army__state:empty { display: none; }
+.rts-army__state.is-shaken { color: var(--bhud-mor-warn); }
+.rts-army__state.is-wavering, .rts-army__state.is-broken { color: var(--bhud-mor-danger); }
+.rts-army__men { font-size: calc(var(--rts-top-fs) * 0.8); color: var(--text-muted); text-shadow: var(--bhud-text-shadow); }
+/* the field's numbers under the armies, Simple's chips (battle-hud.css .bhud__fx) */
+/* (as wide as the armies above, never widening them: width 0, min-width all) */
+.rts-field { grid-column: 1 / -1; width: 0; min-width: 100%; display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; margin-top: 2px; white-space: normal; }
+/* (on the panels' dark, not tinted glass: lost on green grass — the user, 2026-12-16) */
+.rts-field .bhud__fx { background: var(--bhud-panel); }
+/* the battle's omen: yours, so beside your army at the head's left end, clear of it — its sign as tall as the medal, in its
+   severity's colour, its name in the clock's. Outside the grid: a long name (two lines) never moves the armies. */
+.rts-omen {
+  --tone: var(--omen-weird);
+  position: absolute;
+  top: calc(var(--rts-medal) / 2);
+  right: calc(100% + 26px);
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: max-content;
+  font-size: var(--rts-top-fs);
+  line-height: 1.1;
+  color: var(--accent-gold-soft);
+  text-shadow: var(--bhud-text-shadow);
+  pointer-events: auto;
+}
+.rts-omen > span { max-width: 8.5em; white-space: normal; text-wrap: balance; }
+.rts-omen--good { --tone: var(--omen-good); }
+.rts-omen--bad { --tone: var(--omen-bad); }
+.rts-omen .omen-ico { flex: none; color: var(--tone); }
+.rts-top__clock { min-width: calc(var(--rts-top-fs) * 3.4); text-align: center; font-size: calc(var(--rts-top-fs) * 1.25); color: var(--accent-gold-soft); text-shadow: var(--bhud-text-shadow); }
+.rts-top__clock.is-won { color: var(--accent-gold-bright); font-weight: bold; letter-spacing: 2px; text-transform: uppercase; }
+.rts-top__clock.is-lost { color: var(--bhud-danger-text); font-weight: bold; letter-spacing: 2px; text-transform: uppercase; }
+.rts-top__clock.is-start { color: var(--accent-gold-bright); animation: rts-clock 0.6s ease-out; }
+@keyframes rts-clock { from { transform: scale(1.6); } to { transform: none; } }
+/* the time and Retreat, in the top-right corner (Warhammer III's place); before the battle, Leave */
+.rts-corner { position: absolute; right: calc(var(--bhud-edge) + var(--safe-right) + 4px); top: var(--bhud-edge); display: flex; align-items: center; gap: var(--rts-gap); }
+.rts-corner__time { display: inline-flex; gap: var(--rts-gap); }
+.rts-corner .rts-pill--danger { margin-left: 8px; }
+
+/* ── The foot (docs/features/Implemented/battle-army-bar.md): a soft shade rising from the screen's edge; on it three docks on one
+   line — the Unit (left), the Army (in the middle, placed by battle-rts-ui.js), the Map (right) — each a slim frame, a
+   head (its mark, its name, what it holds) over its body, each as wide and as tall as what it holds. ── */
+.rts-foot {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: calc(var(--rts-dock-body) + var(--rts-dock-head) + 70px);
+  background: linear-gradient(0deg, color-mix(in srgb, var(--bhud-foot-shade) 70%, transparent) 0%, transparent 100%);
+}
+.rts-dock {
+  position: absolute;
+  bottom: var(--bhud-edge);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  font-size: var(--rts-dock-fs);
+  background: color-mix(in srgb, var(--surface-solid) 82%, transparent);
+  border: 1px solid var(--accent-gold-border);
+  border-radius: 3px;
+  box-shadow: 0 3px 14px var(--card-ink-iron-shade);
+  pointer-events: auto;
+}
+.rts-dock--unit { left: calc(var(--bhud-edge) + var(--safe-left)); width: var(--rts-unit-w); }
+.rts-dock--army { width: max-content; }
+.rts-dock--map { right: calc(var(--bhud-edge) + var(--safe-right)); }
+.is-framed body:not(.is-touch-build) .rts-dock--map { bottom: calc(var(--bhud-edge) + 34px); }   /* (over itch.io's fullscreen button: embed.js) */
+.rts-dock__head {
+  height: var(--rts-dock-head);
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 4px 0 8px;
+  font-size: var(--rts-dock-head-fs);
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--accent-gold-soft);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent-gold) 16%, transparent), color-mix(in srgb, var(--accent-gold) 4%, transparent));
+  border-bottom: 1px solid color-mix(in srgb, var(--accent-gold) 45%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--accent-gold-bright) 25%, transparent);
+}
+.rts-dock__title { display: inline-flex; align-items: center; gap: 6px; color: var(--accent-gold-bright); text-shadow: var(--bhud-text-shadow); }
+.rts-dock__title .roman-ico { font-size: 1.25em; color: var(--accent-gold); }
+.rts-dock__sub { display: inline-flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden; text-overflow: ellipsis; letter-spacing: 0.5px; text-transform: none; color: var(--text-muted); }
+.rts-dock__medal { width: 1.4em; height: 1.4em; image-rendering: pixelated; }
+.rts-dock__rank { color: var(--accent-gold-amber); letter-spacing: 1px; }
+.rts-dock__dot { width: 0.7em; height: 0.7em; border-radius: 50%; background: var(--grp); }
+.rts-dock__tools { flex: 1; display: inline-flex; align-items: center; gap: 4px; min-width: 0; }
+.rts-dock__pages { display: inline-flex; align-items: center; gap: 2px; margin-left: auto; }
+.rts-dock__btn {
+  height: calc(var(--rts-dock-head) - 6px);
+  min-width: calc(var(--rts-dock-head) - 6px);
+  padding: 0 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font: inherit;
+  letter-spacing: 0.5px;
+  text-transform: none;
+  color: var(--accent-gold-soft);
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  cursor: pointer;
+}
+.rts-dock__btn:hover { border-color: var(--accent-gold-border); color: var(--text-title); }
+.rts-dock__btn[disabled] { opacity: 0.35; cursor: default; border-color: transparent; }
+/* a group's chip in the Army's head (D6): its colour, its number; pressed while the whole group is chosen */
+.rts-dock__chip {
+  min-width: calc(var(--rts-dock-head) - 6px);
+  height: calc(var(--rts-dock-head) - 6px);
+  padding: 0 5px;
+  font: inherit;
+  letter-spacing: 0;
+  color: var(--card-ink);
+  background: var(--grp);
+  border: 0;
+  border-radius: 2px;
+  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.25);
+  cursor: pointer;
+}
+.rts-dock__chip:hover { background: color-mix(in srgb, var(--grp) 70%, var(--text-title)); }
+.rts-dock__chip[aria-pressed="true"] { outline: 2px solid var(--text-title); outline-offset: 1px; }
+.rts-dock__body { padding: var(--rts-dock-pad); }
+/* minimised (▾), or the Unit dock with nothing to show: its head alone (its name and ▴) */
+.rts-dock.is-min .rts-dock__body, .rts-dock.is-closed .rts-dock__body { display: none; }
+.rts-dock.is-min .rts-dock__head, .rts-dock.is-closed .rts-dock__head { border-bottom: 0; }
+.rts-dock.is-min .rts-dock__sub, .rts-dock.is-min .rts-dock__tools, .rts-dock.is-closed .rts-dock__sub { display: none; }
+/* the enemy's unit in the Unit dock: its people's colour along the top */
+.rts-dock--unit.is-foe .rts-dock__head { box-shadow: inset 0 2px 0 var(--rts-sheet-side, var(--bhud-danger)); }
+/* just over the Army dock's middle: the orders (placed by battle-rts-ui.js) */
+.rts-over { position: absolute; display: flex; justify-content: center; pointer-events: none; }
+.rts-over .rts-orders { width: fit-content; max-width: 100%; }
+/* just above the orders' place, over the Army dock's middle: Order the charge (placed by battle-rts-ui.js) */
+.rts-charge-at { position: absolute; display: flex; flex-direction: column; align-items: center; gap: 8px; pointer-events: none; }
+/* over it, until you have placed a unit once: how to */
+.rts-place-hint { font: italic calc(var(--rts-btn-fs) * 1.1) var(--font-serif); color: var(--text-cream); text-shadow: 0 1px 2px black, 0 0 6px black; white-space: nowrap; }
+
+/* ── Order the charge (D4, D5): the old engine's button (battle-hud.css .bhud__charge), larger, in the middle over the
+   cards. Pressed, it sinks and is gone; the screen's edges glow softly as the battle starts. ── */
+.rts-charge {
+  display: inline-flex;
+  align-self: center;                   /* (the dock stretches its children; the charge stays its own width) */
+  align-items: center;
+  gap: calc(var(--rts-btn-fs) * 0.9);
+  padding: calc(var(--rts-btn-fs) * 1.15) calc(var(--rts-btn-fs) * 4);
+  font-family: var(--font-serif);
+  font-size: calc(var(--rts-btn-fs) * 1.38);
+  letter-spacing: 5px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--accent-gold-bright);
+  background: linear-gradient(180deg, var(--panel-bg-btn), var(--panel-bg-dark));
+  border: 2px solid var(--accent-gold);
+  border-radius: 2px;
+  box-shadow: inset 0 0 0 1px var(--bhud-frame-hi), var(--bhud-drop), 0 0 14px var(--bhud-glow);
+  cursor: pointer;
+  pointer-events: auto;
+  transition: letter-spacing 0.12s;
+}
+.rts-charge .roman-ico { font-size: calc(var(--rts-btn-fs) * 1.7); letter-spacing: 0; }
+.rts-charge:hover { letter-spacing: 6px; background: linear-gradient(180deg, var(--panel-bg-btn-hover), var(--panel-bg-btn)); }
+.rts-charge.is-going { transform: scale(0.97); border-color: var(--text-title); transition: transform 0.08s; }
+.rts-charge.is-gone { opacity: 0; visibility: hidden; transition: opacity 0.18s ease-out, visibility 0s 0.18s; }
+.rts-hud.is-charging::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  box-shadow: inset 0 0 140px 30px color-mix(in srgb, var(--accent-gold-bright) 28%, transparent);
+  animation: rts-glow 1.6s ease-out forwards;
+}
+@keyframes rts-glow { 0% { opacity: 0; } 20% { opacity: 1; } 100% { opacity: 0; } }
+
+/* ── The cards (C4): one row, or two filled along each row (battle-rts-ui.js sets the columns), no gaps. ── */
+.rts-cards { display: grid; grid-auto-flow: row; gap: 2px; justify-content: center; }
+.rts-cards.is-paged { justify-content: start; }
+/* a group: its colour by its number (the user, 2026-11-25: "give each group its own colour") on its cards' band, its
+   number, its chip */
+[data-grp="1"] { --grp: var(--bhud-grp-1); }
+[data-grp="2"] { --grp: var(--bhud-grp-2); }
+[data-grp="3"] { --grp: var(--bhud-grp-3); }
+[data-grp="4"] { --grp: var(--bhud-grp-4); }
+[data-grp="5"] { --grp: var(--bhud-grp-5); }
+[data-grp="6"] { --grp: var(--bhud-grp-6); }
+[data-grp="7"] { --grp: var(--bhud-grp-7); }
+[data-grp="8"] { --grp: var(--bhud-grp-8); }
+[data-grp="9"] { --grp: var(--bhud-grp-9); }
+.rts-card {
+  --gch: 12px;
+  position: relative;
+  flex: 0 0 auto;
+  width: var(--rts-cw);
+  height: var(--rts-ch);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  pointer-events: auto;
+  transition: transform 0.1s;
+}
+.rts-card__art { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+/* the nerve: the band over the plate, its length the nerve, its colour its band (steady, shaken, wavering) */
+/* (insets in art px through the card's height — 50 art px on the full card and the slim alike: 3 art px is 0.06) */
+.rts-card__bar {
+  position: absolute;
+  left: calc(var(--rts-ch) * 0.06);
+  right: calc(var(--rts-ch) * 0.06);
+  bottom: calc(var(--rts-ch) * 0.23);
+  height: calc(var(--rts-ch) * 0.04);
+  background: var(--card-ink-iron-shade);
+  box-shadow: 0 0 0 1px var(--card-ink-iron-shade);
+}
+.rts-card__bar > i { display: block; width: calc(var(--rts-nerve, 1) * 100%); height: 100%; background: var(--fx-gain); }
+.rts-card.is-shaken .rts-card__bar > i { background: var(--bhud-mor-warn); }
+.rts-card.is-wavering .rts-card__bar > i { background: var(--bhud-mor-danger); }
+.rts-card.is-stand .rts-card__bar > i { background: var(--accent-gold-bright); }
+/* a missile unit's quiver, over its nerve: its length the volleys left (docs/features/battle-v3.md §21 A2) */
+.rts-card__quiver { position: absolute; left: calc(var(--rts-ch) * 0.06); right: calc(var(--rts-ch) * 0.06); bottom: calc(var(--rts-ch) * 0.29); height: calc(var(--rts-ch) * 0.03); background: var(--card-ink-iron-shade); }
+.rts-card__quiver > i { display: block; width: calc(var(--rts-ammo, 1) * 100%); height: 100%; background: var(--card-ink-iron); }
+/* its men, cut into the plate's right end as the campaign's army card's (army-bar.css .cab-card-strength); red at half */
+.rts-card__men {
+  position: absolute;
+  right: calc(var(--rts-ch) * 0.07);
+  bottom: calc(var(--rts-ch) * 0.055);
+  font: 800 calc(var(--rts-ch) * 0.12) / 1 var(--font-inscription);
+  letter-spacing: 0.04em;
+  color: var(--card-ink);
+  text-shadow: 0 1px 0 var(--card-ink-lit);
+  pointer-events: none;
+}
+.rts-card__men.is-low { color: var(--card-ink-low); }
+.rts-card--dark .rts-card__men { color: var(--card-ink-iron); text-shadow: 0 1px 0 var(--card-ink-iron-shade); }
+/* a mark in its corner: what it is doing; routing, the broken mark on a grey card */
+.rts-card__mark {
+  position: absolute;
+  right: 2px;
+  top: 2px;
+  width: calc(var(--rts-ico) * 1.15);
+  height: calc(var(--rts-ico) * 1.15);
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--accent-gold-soft);
+  background: var(--card-ink-iron-shade);
+}
+.rts-card__mark .roman-ico { font-size: calc(var(--rts-ico) * 0.75); }
+.rts-card__mark.is-bad { color: var(--bhud-danger-text); }
+.rts-card__mark.is-flag { color: var(--text-title); }
+.rts-card.is-routing .rts-card__art { filter: grayscale(0.85) brightness(0.8); }
+.rts-card:hover { outline: 1px solid var(--accent-bronze); }
+/* chosen: lit in place (never lifted: in two rows a lift would cover the row above) */
+.rts-card.is-chosen { outline: 2px solid var(--accent-gold); outline-offset: -1px; box-shadow: 0 0 8px var(--bhud-glow); z-index: 1; }
+/* a group's card chosen or pointed at: its group's colour, as its ring on the field */
+.rts-card[data-grp]:hover { outline-color: var(--grp); }
+.rts-card[data-grp].is-chosen { outline-color: var(--grp); box-shadow: 0 0 8px var(--grp); }
+/* in a group: a band of its colour across the top of the picture (inside the frame: on it a gold band was lost in the
+   gold and bronze), its number a label on the band's left end; its corner marks just under the band */
+.rts-card__band { position: absolute; left: calc(var(--rts-ch) * 0.06); right: calc(var(--rts-ch) * 0.06); top: calc(var(--rts-ch) * 0.06); height: calc(var(--rts-ch) * 0.05);
+  background: var(--grp); box-shadow: 0 0 0 1px rgba(10, 6, 2, 0.85); pointer-events: none; z-index: 1; }
+.rts-card__grp { position: absolute; left: calc(var(--rts-ch) * 0.06); top: calc(var(--rts-ch) * 0.06 - 2px); height: var(--gch); padding: 0 3px;
+  font: 800 calc(var(--gch) - 2px)/var(--gch) var(--font-inscription); color: var(--card-ink); background: var(--grp); border-radius: 1px;
+  box-shadow: 0 0 0 1px rgba(10, 6, 2, 0.85); pointer-events: none; z-index: 1; }
+.rts-card__band[hidden], .rts-card__grp[hidden] { display: none; }
+.rts-card[data-grp] .rts-card__mark, .rts-card[data-grp] .rts-card__ab { top: calc(var(--rts-ch) * 0.06 + var(--gch) + 1px); }
+.rts-card[data-grp] .rts-card__eye { top: calc(var(--rts-ch) * 0.06 + var(--gch) + var(--rts-ico) * 1.15 + 3px); }
+.rts-card.is-gone { opacity: 0.35; }
+/* struck in the flank or rear, or charged: a red flash round it, three beats */
+.rts-card.is-flash { animation: rts-flash 0.9s steps(1, end); }
+@keyframes rts-flash {
+  0%, 33%, 66% { box-shadow: 0 0 0 2px var(--bhud-danger), 0 0 12px var(--bhud-danger); }
+  16%, 50%, 83%, 100% { box-shadow: none; }
+}
+/* the general wounded: his card grey, a red slash across it */
+.rts-card--gen.is-wounded .rts-card__art { filter: grayscale(1) brightness(0.6); }
+.rts-card--gen.is-wounded::after {
+  content: '';
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  top: 38%;
+  height: 4px;
+  background: var(--bhud-danger);
+  box-shadow: 0 0 6px var(--bhud-danger);
+  transform: rotate(-35deg);
+  pointer-events: none;
+}
+/* his ability on it: its mark in a square badge at the top-left (the round mark at the top-right is what it is doing),
+   edged and lit in the ability's colour; under Last Stand its bar gold */
+.rts-card__ab {
+  position: absolute;
+  left: 2px;
+  top: 2px;
+  width: calc(var(--rts-ico) * 1.15);
+  height: calc(var(--rts-ico) * 1.15);
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  border: 1px solid var(--ab, var(--accent-gold));
+  border-radius: 3px;
+  color: var(--ab, var(--accent-gold));
+  background: var(--surface-solid);
+  box-shadow: 0 0 6px var(--ab, var(--accent-gold));
+  pointer-events: none;
+}
+.rts-card__ab[hidden] { display: none; }
+.rts-card__ab .roman-ico { font-size: calc(var(--rts-ico) * 0.75); }
+/* the enemy can't see it (a 3D battle's ground, U6): eyes in the thicket, in a round mark at the left under the ability's */
+.rts-card__eye {
+  position: absolute;
+  left: 2px;
+  top: calc(var(--rts-ico) * 1.15 + 4px);
+  width: calc(var(--rts-ico) * 1.15);
+  height: calc(var(--rts-ico) * 1.15);
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--accent-gold-soft);
+  background: var(--card-ink-iron-shade);
+  pointer-events: none;
+}
+.rts-card__eye[hidden] { display: none; }
+.rts-card__eye .roman-ico { font-size: calc(var(--rts-ico) * 0.75); }
+
+/* ── The orders for the chosen (D1): one row over the strip, only while units are chosen; in sets, each order its
+   mark over its word — or its mark alone (Settings › Display › Battle buttons: .is-marks). ── */
+.rts-orders { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px 10px; width: 100%; box-sizing: border-box; pointer-events: auto; }
+.rts-set { position: relative; display: inline-flex; gap: 2px; padding: 2px; background: color-mix(in srgb, var(--surface-solid) 55%, transparent); border-radius: 4px; }
+.rts-ob {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: var(--rts-ob-w);
+  height: var(--rts-ob-h);
+  padding: 0 7px;
+  font: inherit;
+  color: var(--accent-gold-soft);
+  background: var(--bhud-panel-solid);
+  border: 1px solid var(--accent-gold-border);
+  border-radius: 3px;
+  cursor: pointer;
+}
+.rts-ob .roman-ico { font-size: var(--rts-ob-ico); }
+.rts-ob__word { font-size: var(--rts-ob-fs); line-height: 1; white-space: nowrap; letter-spacing: 0.2px; }
+.rts-ob:hover { border-color: var(--accent-gold-bright); color: var(--text-title); }
+.rts-ob[aria-pressed="true"] { color: var(--card-ink); background: var(--accent-gold); border-color: var(--accent-gold); }
+/* snug: the dock is tight — drop each order's least width and its side padding, keep the word */
+.rts-orders.is-snug { gap: 6px 6px; }
+.rts-orders.is-snug .rts-ob { min-width: 0; padding: 0 4px; }
+.rts-orders.is-marks .rts-ob { min-width: 0; width: var(--rts-btn-h); height: var(--rts-btn-h); padding: 0; border-radius: 50%; }
+.rts-orders.is-marks .rts-ob__word { display: none; }
+/* (without its word, Ungroup is Group's mark lit) */
+.rts-orders.is-marks .rts-ob[data-tip="ungroup"] { color: var(--card-ink); background: var(--accent-gold); border-color: var(--accent-gold); }
+.rts-orders.is-marks .rts-set { border-radius: calc(var(--rts-btn-h) / 2 + 2px); }
+/* the general's: Rally's charges as pips; an ability running lit in its colour (--ab, BATTLE_RTS.general.abilities),
+   its time draining along its foot; while one runs the others wait (its rim draining at their foot); a press refused, a
+   shake (docs/features/battle-v3-stratagems.md §3, §15) */
+.rts-ob--gen { --ab: var(--accent-gold-bright); --rts-fill: 0; overflow: hidden; border-color: var(--accent-gold-amber); }
+.rts-ob__pips { position: absolute; right: 4px; top: 4px; display: flex; gap: 2px; }
+.rts-ob__pips > i { width: 5px; height: 5px; border-radius: 50%; background: var(--accent-gold-bright); box-shadow: 0 0 4px var(--accent-gold); }
+.rts-ob--gen.is-running { color: var(--card-ink); background: var(--ab); border-color: var(--ab); box-shadow: 0 0 12px var(--ab); }
+.rts-ob--gen.is-running::after { content: ''; position: absolute; left: 0; bottom: 0; height: 3px; width: calc(var(--rts-fill) * 100%); background: var(--card-ink); }
+.rts-ob--gen.is-waiting { opacity: 0.7; }
+.rts-ob--gen.is-waiting::after { content: ''; position: absolute; left: 0; bottom: 0; height: 3px; width: calc(var(--rts-fill) * 100%); background: var(--ab-run, var(--accent-gold)); }
+.rts-ob.is-refused { animation: rts-no 0.35s; }
+@keyframes rts-no { 0%, 100% { transform: none; } 20% { transform: translateX(-4px); } 50% { transform: translateX(4px); } 80% { transform: translateX(-2px); } }
+
+/* ── A tooltip (battle-rts-tips.js): its name and key, its line, its gains and costs; a barred one says why. ── */
+.rts-tip {
+  position: absolute;
+  z-index: 1;
+  width: calc(var(--rts-tip-fs) * 19);
+  padding: 8px 10px;
+  box-sizing: border-box;
+  font-size: var(--rts-tip-fs);
+  line-height: 1.3;
+  text-align: left;
+  color: var(--text-main);
+  background: var(--bhud-panel-solid);
+  border: 1px solid var(--accent-gold-border);
+  border-top: 2px solid var(--accent-gold);
+  box-shadow: 0 4px 16px var(--card-ink-iron-shade);
+  pointer-events: none;
+}
+.rts-tip__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 3px; }
+.rts-tip__head b { font-size: 1.12em; color: var(--text-title); }
+.rts-tip__head kbd { font: 0.88em/1 var(--font-serif); padding: 2px 5px; color: var(--text-muted); border: 1px solid var(--rule-faint); border-radius: 2px; }
+.rts-tip__line { margin: 0 0 5px; }
+.rts-tip__fx { margin: 0; padding: 0; list-style: none; }
+.rts-tip__fx li { display: flex; gap: 6px; margin: 2px 0 0; }
+.rts-tip__fx i { flex: 0 0 auto; width: 0.9em; font-style: normal; font-weight: bold; text-align: center; }
+.rts-tip__fx .is-pos i { color: var(--fx-gain); }
+.rts-tip__fx .is-neg i { color: var(--fx-loss); }
+.rts-tip__off { color: var(--text-faint); }
+
+/* ── The Unit dock's inside (battle-rts-sheet.js; §6c round 2, re-laid in the army bar §4c): its card on the left; its
+   men, nerve and why beside it; what it is doing on a ruled line; its four numbers in boxes. ── */
+.rts-unit { display: grid; grid-template-columns: auto 1fr; column-gap: 10px; row-gap: 6px; line-height: 1.2; }
+.rts-unit__pic { position: relative; align-self: center; }
+.rts-unit__pic canvas { display: block; image-rendering: pixelated; outline: 1px solid var(--rule-faint); }
+.rts-unit__many { position: absolute; right: -3px; bottom: -3px; padding: 1px 5px; font-size: 0.9em; color: var(--card-ink); background: var(--accent-gold); border-radius: 2px; }
+.rts-unit__info { display: flex; flex-direction: column; justify-content: center; gap: 8px; min-width: 0; }
+.rts-unit__counts { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.rts-unit__count { display: inline-flex; align-items: baseline; gap: 5px; white-space: nowrap; }
+.rts-unit__count i, .rts-unit__label, .rts-unit__stats i { font-style: normal; color: var(--text-faint); }
+.rts-unit__count b { font: 800 1.3em/1.1 var(--font-inscription); color: var(--text-title); }
+.rts-unit__count small { color: var(--text-faint); }
+.rts-unit__count.is-low b { color: var(--fx-loss); }
+.rts-unit__nerve { display: grid; grid-template-columns: 1fr auto; row-gap: 4px; align-items: baseline; }
+.rts-unit__meter { display: grid; grid-template-columns: auto 1fr; gap: 8px; align-items: center; }
+.rts-unit__bar { grid-column: 1 / -1; position: relative; height: calc(var(--rts-dock-fs) * 0.45); background: var(--card-ink-iron-shade); box-shadow: 0 0 0 1px var(--card-ink-iron-shade); }
+.rts-unit__meter .rts-unit__bar { grid-column: auto; }
+.rts-unit__bar > i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--fx-gain); }
+.rts-unit__bar.is-shaken > i { background: var(--bhud-mor-warn); }
+.rts-unit__bar.is-wavering > i { background: var(--bhud-mor-danger); }
+.rts-unit__meter--rage .rts-unit__bar > i { background: var(--fx-loss); }
+.rts-unit__bar > b { position: absolute; top: -2px; bottom: -2px; width: 1px; background: color-mix(in srgb, var(--text-title) 70%, transparent); }
+.rts-unit__word { font-weight: bold; }
+.rts-unit__word.is-steady { color: var(--fx-gain); }
+.rts-unit__word.is-shaken { color: var(--bhud-mor-warn); }
+.rts-unit__word.is-wavering, .rts-unit__word.is-routing { color: var(--bhud-mor-danger); }
+.rts-unit__why { display: flex; flex-wrap: wrap; gap: 2px 10px; font-size: 0.92em; }
+.rts-unit__why .is-neg { color: var(--fx-loss); }
+.rts-unit__why .is-pos { color: var(--fx-gain); }
+.rts-unit__kinds { display: flex; flex-direction: column; gap: 2px; font-size: 0.95em; color: var(--text-main); }
+.rts-unit__doing { grid-column: 1 / -1; display: flex; align-items: center; gap: 7px; padding-top: 6px; border-top: 1px solid var(--rule-faint); white-space: nowrap; overflow: hidden; color: var(--accent-gold-soft); }
+.rts-unit__doing .roman-ico { font-size: 1.1em; }
+.rts-unit__doing.is-bad { color: var(--bhud-danger-text); }
+.rts-unit__stats { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.rts-unit__stats span { padding: 3px 0 2px; text-align: center; background: color-mix(in srgb, var(--accent-gold) 7%, transparent); border: 1px solid var(--rule-faint); border-radius: 2px; }
+.rts-unit__stats i { display: block; font-size: 0.72em; letter-spacing: 0.8px; text-transform: uppercase; }
+.rts-unit__stats b { display: block; font: 800 1.1em/1.2 var(--font-inscription); color: var(--text-title); }
+.rts-unit__stats .is-shaken b { color: var(--bhud-mor-warn); }
+.rts-unit__stats .is-wavering b { color: var(--bhud-mor-danger); }
+/* the phone: the why-lines left out (the old phone sheet did the same), the rows closer, the kinds on one line */
+@media (pointer: coarse) {
+  body.is-touch-build .rts-unit { row-gap: 4px; }
+  body.is-touch-build .rts-unit__info { gap: 6px; }
+  body.is-touch-build .rts-unit__why { display: none; }
+  body.is-touch-build .rts-unit__doing { padding-top: 4px; }
+  body.is-touch-build .rts-unit__stats span { padding: 1px 0; }
+  body.is-touch-build .rts-unit__kinds { flex-direction: row; flex-wrap: wrap; gap: 0 10px; font-size: 0.85em; max-height: 2.5em; overflow: hidden; }
+}
+
+/* ── The minimap (battle-rts-minimap.js; D3) in the Map dock, as tall as the cards; a block in trouble on a layer of its
+   own, blinking on and off (steps: crisp, no fade). ── */
+.rts-dock--map .rts-dock__body { display: flex; align-items: center; justify-content: center; }
+.rts-minimap { position: relative; cursor: pointer; pointer-events: auto; touch-action: none; outline: 1px solid var(--rule-faint); }
+.rts-minimap canvas { display: block; image-rendering: pixelated; }
+.rts-minimap__trouble { position: absolute; left: 0; top: 0; pointer-events: none; animation: rts-blink 1s steps(1, end) infinite; }
+@keyframes rts-blink { 65% { opacity: 0; } }
+
+/* ── Alerts (battle-rts-alerts.js; C6): at the top-left, a line each, a press looks there. ── */
+.rts-alerts { position: absolute; left: calc(var(--bhud-edge) + var(--safe-left) + 4px); top: calc(var(--bhud-edge) + 4px); display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.rts-alert {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: calc(var(--rts-btn-h) * 0.88);
+  padding: 0 12px 0 8px;
+  font: inherit;
+  font-size: calc(var(--rts-btn-fs) * 1.08);
+  white-space: nowrap;
+  color: var(--text-title);
+  text-shadow: var(--bhud-text-shadow);
+  background: var(--bhud-panel);
+  border: 0;
+  border-left: 3px solid var(--accent-gold);
+  cursor: pointer;
+  pointer-events: auto;
+}
+.rts-alert .roman-ico { font-size: calc(var(--rts-btn-fs) * 1.2); color: var(--accent-gold-soft); }
+.rts-alert.is-bad { border-left-color: var(--bhud-danger); }
+.rts-alert.is-bad .roman-ico { color: var(--bhud-danger-text); }
+.rts-alert.is-good { border-left-color: var(--fx-gain); }
+.rts-alert.is-good .roman-ico { color: var(--fx-gain); }
+
+/* The phone's half-size cards (two rows, .is-half on the HUD): their men, marks and group number at a size that reads. */
+.rts-hud.is-half .rts-card { --gch: 9px; }
+.rts-hud.is-half .rts-card__men { font-size: 13px; letter-spacing: 0; right: 3px; bottom: 1px; }
+.rts-hud.is-half .rts-card__mark, .rts-hud.is-half .rts-card__ab, .rts-hud.is-half .rts-card__eye { width: 18px; height: 18px; }
+.rts-hud.is-half .rts-card__mark .roman-ico, .rts-hud.is-half .rts-card__ab .roman-ico, .rts-hud.is-half .rts-card__eye .roman-ico { font-size: 12px; }
+.rts-hud.is-half .rts-card__grp { font-size: 8px; padding: 0 2px; }

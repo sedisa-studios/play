@@ -1,0 +1,60 @@
+/* ── Cutscenes v2: the card (js/cutscene.js) ─────────────────────────────────
+   The big moments (war, peace, a vassal, a rebellion, an annexation, a siege
+   begun, a great power's fall, the campaign won or lost) in a gilt card over
+   the dimmed map. The picture is sized in device pixels by the script (no CSS
+   scaling, which would blur the pixel art); the card's words scale with it. */
+
+.cs-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-event-modal);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--cs-card-dim);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  cursor: pointer;
+}
+.cs-overlay.is-open { opacity: 1; }
+
+.cs-card {
+  flex: none;
+  box-sizing: content-box;   /* the frame sits outside the picture's width */
+  opacity: 0;
+  transform: scale(0.97);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+  background: var(--cs-card-bg);
+  border: 2px solid var(--cs-card-border);
+  box-shadow: 0 0 0 1px var(--cs-card-edge), var(--shadow-lg);
+}
+.cs-card.is-open { opacity: 1; transform: none; }
+
+.cs-card__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.7em;
+  padding: 0.55em 1em 0.45em;
+  border-bottom: 1px solid var(--cs-card-rule);
+  background: linear-gradient(var(--cs-card-head-top), var(--cs-card-head-bottom));
+}
+.cs-card__title {
+  margin: 0;
+  font: 700 1.5em/1.1 var(--font-inscription);
+  color: var(--cs-card-title);
+  letter-spacing: 0.08em;
+}
+.cs-card__latin { font: italic 1em/1 var(--font-serif); color: var(--cs-card-latin); }
+.cs-card__latin:empty { display: none; }
+.cs-card__scene { display: block; image-rendering: pixelated; }
+.cs-card__caption {
+  margin: 0;
+  padding: 0.6em 1.2em 0.7em;
+  min-height: 3.2em;
+  text-align: center;
+  font: 1.05em/1.35 var(--font-serif);
+  color: var(--cs-card-words);
+  border-top: 1px solid var(--cs-card-rule);
+  background: var(--cs-card-head-bottom);
+}

@@ -1,0 +1,49 @@
+
+/* Tab buttons moved to `.ii-tabs__tab` in components.css (2026-08 rework).
+   This block and a competing one in components.css both styled the same button
+   with different values, and BOTH were dead: styleTab() wrote inline styles that
+   outranked them. State now lives on [aria-selected]. */
+
+
+
+
+
+/* Army card — reinforce / troop panel */
+
+/* Concept art layout — combat → intel → recruit/upgrade tiles → merc → tree → logistics */
+
+/* Crossed swords (Unicode) — levy / legion imagery, not emoji */
+
+/* Star sigillum — auxiliary / mercenary contract mark (classical typeface) */
+
+/* Troop Tree: faction chips on top, grid fills width below */
+.strategy-troop-tabs {
+  flex-shrink: 0;
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+#troop-tree-modal-content-inline {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  min-width: 0;
+}
+
+
+
+
+
+/* ── End Faction Info Tab ─────────────────────────────────────────────────── */
+
+
+
+
+
+/* ── Province-view clientage box — the same vocabulary, smaller surface ──────
+   Used by _pvClientageHtml in province-ui-enemy.js. */
+

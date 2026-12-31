@@ -1,0 +1,155 @@
+/* ── MISSIONS — the panel (missions-ui.js) ─────────────────────────────────────
+   Campaign UI rework, the nav-panels slice (step 3): the .ii-modal shell with two tabs in the head
+   row; Conquests — the guidance mission, the fronts as lanes of chapters, the selected mission on
+   the right — and Deeds. The card fits any window (.ii-modal__card--fit, II.panelFit). Also the
+   reward Notice's rows and the branch picker.
+   ───────────────────────────────────────────────────────────────────────── */
+
+#missions-modal .ii-modal__head { gap: 16px; }
+#missions-modal .ii-modal__title { display: flex; align-items: center; }
+#missions-modal .ii-modal__glyph { width: 16px; height: 16px; color: var(--accent-gold); }
+#missions-modal .ii-modal__head .ii-tabs { margin: 0 auto 0 12px; }
+.mis-tab__n { margin-left: 6px; padding: 0 6px; border-radius: 8px; font-size: 11px; color: var(--surface-solid); background: var(--accent-gold); }
+.mis-tab__n[hidden] { display: none; }
+#missions-modal .ii-tabs__tab[hidden] { display: none; }
+.mis-pane { min-height: 0; overflow-y: auto; overflow-x: hidden; display: flex; flex-direction: column; }
+#missions-modal .roman-ico { width: 16px; height: 16px; flex: none; }
+
+/* a heading inside the detail */
+.mis-k { display: flex; align-items: baseline; gap: 10px; margin: 12px 0 6px; padding-bottom: 4px; border-bottom: 1px solid var(--rule-faint);
+         font-size: 10.5px; letter-spacing: 2px; text-transform: uppercase; color: var(--accent-bronze-soft); }
+.mis-k em { margin-left: auto; font-style: normal; letter-spacing: 0.5px; text-transform: none; font-size: 12px; color: var(--text-faint); }
+
+/* ── Conquests: the guidance mission, the lanes, the detail ── */
+.mis-split { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 16px; }
+.mis-tree { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 10px 8px; }
+.mis-rootcol { flex: none; }
+.mis-lanes { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 12px; padding-left: 12px; border-left: 2px solid var(--dip-card-border); }
+.mis-lane { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.mis-lane__k { flex: 0 0 104px; display: flex; flex-direction: column; }
+.mis-lane__k b { font: 700 13px/1.2 'Cinzel', var(--font-serif); color: var(--accent-gold-soft); }
+.mis-lane__k span { font-size: 11px; font-style: italic; color: var(--text-faint); }
+.mis-lane__row { flex: 1; min-width: 0; display: flex; align-items: center; }
+.mis-link { flex: 0 1 8px; min-width: 2px; height: 2px; background: var(--dip-card-border); }
+
+.mis-node { position: relative; flex: 0 1 100px; min-width: 68px; height: 80px; margin: 0; padding: 5px 4px; display: flex; flex-direction: column; align-items: center; gap: 3px;
+            cursor: pointer; text-align: center; font: 12px var(--font-serif); color: var(--text-muted); border-radius: 6px; border: 1px solid var(--rule-faint); background: var(--dip-card-bg); }
+.mis-node b { font-size: 11px; line-height: 1.15; font-weight: bold; overflow-wrap: break-word; }
+.mis-node__g { display: flex; align-items: center; justify-content: center; width: 26px; height: 26px; flex: none; border-radius: 50%;
+               border: 1px solid var(--accent-bronze-dark); background: rgba(0, 0, 0, 0.4); }
+#missions-modal .mis-node__g .roman-ico { width: 16px; height: 16px; }
+.mis-node--locked { opacity: 0.5; }
+.mis-node--open { color: var(--text-cream); }
+.mis-node--active { color: var(--text-cream); border-color: var(--dip-card-border); }
+.mis-node--active .mis-node__g { color: var(--accent-gold-soft); border-color: var(--accent-bronze); }
+.mis-node--done { color: var(--accent-bronze-soft); }
+.mis-node--done .mis-node__g { color: var(--accent-bronze-soft); }
+.mis-node--claim { color: var(--accent-gold-bright); border-color: var(--accent-gold); box-shadow: 0 0 12px var(--dip-lit); }
+.mis-node--claim .mis-node__g { color: var(--surface-solid); background: var(--accent-gold); border-color: var(--accent-gold); }
+.mis-node--cap { border-style: double; border-width: 3px; }
+.mis-node--root { flex: none; width: 116px; height: 100px; }
+.mis-node--root .mis-node__g { width: 36px; height: 36px; }
+.mis-node--root b { font-size: 13px; }
+.mis-node.is-on { border-color: var(--accent-gold-soft); box-shadow: inset 0 0 0 1px var(--accent-gold-soft); }
+.mis-node--claim.is-on { border-color: var(--accent-gold); box-shadow: inset 0 0 0 1px var(--accent-gold), 0 0 12px var(--dip-lit); }
+.mis-node:not(.is-on):not(.mis-node--claim):hover { border-color: var(--accent-bronze); }
+.mis-node__mark { position: absolute; top: -7px; right: -7px; display: flex; align-items: center; justify-content: center; width: 20px; height: 20px;
+                  border-radius: 50%; border: 1px solid var(--accent-bronze); background: var(--surface-solid); color: var(--accent-gold); }
+.mis-node__mark--claim { background: var(--mis-claim); color: var(--accent-gold-bright); font: bold 12px/18px var(--font-serif); }
+.mis-node .mis-meter { margin-top: auto; }
+/* a chapter's pixel scene (img/missions/, 370 × 247): a small one on the card, faded until the land is begun;
+   in the detail and the Notice at its own size (kept crisp under the panel's zoom: missions-art.js sharpen) */
+.mis-node--art { flex: 0 1 104px; min-width: 76px; height: auto; padding: 4px 4px 5px; }
+.mis-node--art.mis-node--root { width: 120px; }
+.mis-node__art { display: block; width: 96px; max-width: 100%; aspect-ratio: 3 / 2; border-radius: 3px; background: var(--dip-card-bg); }
+.mis-node--open .mis-node__art { filter: grayscale(0.6) brightness(0.8); }
+.mis-node--locked .mis-node__art { filter: grayscale(0.9) brightness(0.6); }
+.mis-det__art, .notice__art { display: block; width: 370px; max-width: 100%; aspect-ratio: 370 / 247; margin: 0 auto 10px; border-radius: 4px; }
+.mis-det__art { box-shadow: 0 0 0 1px var(--dip-card-border); }
+.mis-node__early { margin-top: auto; padding: 0 6px; border-radius: 8px; font-size: 10px; letter-spacing: 0.5px; color: var(--surface-solid); background: var(--accent-gold-soft); }
+.mis-ok { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: var(--fx-gain); }
+.mis-meter { display: block; width: 70%; height: 4px; border-radius: 2px; background: rgba(0, 0, 0, 0.5); overflow: hidden; }
+.mis-meter i { display: block; width: var(--w); height: 100%; background: var(--accent-gold); }
+
+.mis-det { min-height: 0; padding: 12px 14px; border-radius: 6px; border: 1px solid var(--dip-card-border); background: var(--dip-card-bg); }
+.mis-det__hd { padding-bottom: 8px; border-bottom: 1px solid var(--rule-faint); }
+.mis-det__col { display: block; font-size: 10.5px; letter-spacing: 2px; text-transform: uppercase; color: var(--accent-bronze-soft); }
+.mis-det__hd b { display: flex; align-items: center; font: 700 20px/1.2 'Cinzel', var(--font-serif); color: var(--accent-gold); }
+.mis-det__hd b .ii-q { margin-left: 8px; }
+.mis-det__hd > span:last-child { font-size: 13px; color: var(--text-muted); }
+.mis-task { display: flex; align-items: center; gap: 8px; padding: 3px 0; font-size: 13px; color: var(--text-cream); }
+#missions-modal .mis-task .roman-ico { color: var(--accent-gold-soft); }
+#missions-modal .mis-task b .roman-ico { color: var(--fx-gain); }
+.mis-task span { flex: 1; min-width: 0; }
+.mis-task em { display: block; font-style: normal; font-size: 11px; color: var(--text-faint); }
+.mis-task b { color: var(--fx-gain); font-variant-numeric: tabular-nums; }
+.mis-task.is-not { color: var(--text-faint); }
+.mis-task.is-not b { color: var(--text-muted); font-weight: normal; }
+#missions-modal .mis-task.is-not .roman-ico { color: var(--text-dim); }
+.mis-rew { display: flex; align-items: center; gap: 7px; padding: 4px 8px; margin: 0 0 4px; border-radius: 4px; font-size: 12.5px; color: var(--text-cream);
+           border: 1px solid var(--rule-faint); background: rgba(0, 0, 0, 0.25); }
+.mis-rew .roman-ico { width: 16px; height: 16px; flex: none; color: var(--accent-gold); }
+.mis-rew span { flex: 1; }
+.mis-rew i { font-style: normal; font-size: 10.5px; color: var(--text-faint); padding: 0 5px; border: 1px solid var(--rule-faint); border-radius: 8px; white-space: nowrap; }
+.mis-rew.is-bad .roman-ico, .mis-rew.is-bad span { color: var(--fx-loss); }
+.mis-rew.is-dead { opacity: 0.6; }
+.mis-rival { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; padding: 6px 8px; border-radius: 5px;
+             border: 1px solid var(--fc); border-left-width: 4px; background: var(--dip-card-bg); }
+.mis-rival b { display: block; font: 700 15px 'Cinzel', var(--font-serif); color: var(--fl); }
+.mis-rival span { display: block; font-size: 11.5px; color: var(--text-faint); }
+.mis-branches { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.mis-branch { display: flex; flex-direction: column; gap: 4px; padding: 6px; border-radius: 5px; border: 1px solid var(--rule-faint); }
+.mis-branch > b { font-size: 12.5px; color: var(--accent-gold-soft); }
+.mis-branch.is-on { border-color: var(--accent-gold); }
+.mis-branch .mis-rew { margin: 0; font-size: 11.5px; }
+.mis-branch .mis-go, .mis-branch .mis-ok { margin-top: auto; align-self: flex-start; }
+.mis-go { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; }
+.mis-det > .mis-go { width: 100%; justify-content: center; }
+
+/* ── Deeds: each stands alone ── */
+.mis-deeds { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.mis-deeds__k { display: flex; align-items: center; gap: 7px; margin-bottom: 8px; padding-bottom: 4px; border-bottom: 1px solid var(--rule-faint);
+                font: 700 13px 'Cinzel', var(--font-serif); color: var(--accent-gold-soft); }
+.mis-deed { display: flex; align-items: center; gap: 9px; padding: 6px 8px; margin-bottom: 6px; border-radius: 5px; border: 1px solid var(--rule-faint); background: var(--dip-card-bg); }
+.mis-deed__t { flex: 1; min-width: 0; }
+.mis-deed__t b { display: flex; align-items: center; font-size: 13px; color: var(--text-cream); }
+.mis-deed__t b .ii-q { margin-left: 6px; }
+.mis-deed__t > span { display: block; font-size: 11.5px; color: var(--text-muted); }
+.mis-deed--done, .mis-deed--locked { opacity: 0.6; }
+.mis-deed--claim { border-color: var(--accent-gold); box-shadow: 0 0 10px var(--dip-lit); }
+.mis-deed--claim .mis-node__g { color: var(--surface-solid); background: var(--accent-gold); border-color: var(--accent-gold); }
+.mis-deed--active .mis-node__g { color: var(--accent-gold-soft); border-color: var(--accent-bronze); }
+.mis-deed .mis-go { margin-top: 0; }
+/* .btn is full width (components.css); in a row it would squeeze the card's words into a column */
+.mis-deed .mis-go, .mis-branch .mis-go { flex: none; width: auto; margin-bottom: 0; padding: 5px 12px; font-size: 13px; }
+.mis-inline { display: flex; flex-wrap: wrap; gap: 2px 8px; margin-top: 2px; }
+.mis-inline i { display: inline-flex; align-items: center; gap: 4px; font-style: normal; font-size: 11px; color: var(--accent-gold-soft); }
+#missions-modal .mis-inline .roman-ico { width: 16px; height: 16px; }
+.mis-count { font-size: 12px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+
+/* ── the reward Notice (dialogs.css's .notice__*) ── */
+.notice__rewards .mis-rew { margin-top: 6px; font-size: 13px; }
+
+/* Branch-picker modal */
+.mbp-overlay{
+  position:fixed;inset:0;z-index:var(--z-event-modal);display:flex;align-items:center;justify-content:center;
+  background:transparent;
+}
+.mbp-card-wrap{
+  width:min(620px,92vw);background:rgba(10,6,1,0.98);border:1px solid rgba(190,140,50,0.55);
+  border-radius:10px;padding:18px 20px;font-family:Georgia,serif;color:#d8c0a0;
+  box-shadow:0 0 44px rgba(0,0,0,0.7);
+}
+.mbp-head{font-size:16px;color:var(--accent-gold-soft);font-weight:700;letter-spacing:1px;margin-bottom:4px}
+.mbp-flavor{font-size:12px;color:#a08858;font-style:italic;margin-bottom:14px}
+.mbp-choices{display:flex;gap:12px;flex-wrap:wrap}
+.mbp-card{
+  flex:1 1 240px;min-width:220px;text-align:left;cursor:pointer;
+  background:rgba(28,18,6,0.7);border:1px solid #5a3c16;border-radius:7px;
+  padding:12px 14px;color:#d8c0a0;font-family:Georgia,serif;transition:all .15s ease;
+}
+.mbp-card:hover{border-color:#f0c24c;background:rgba(60,40,12,0.8);transform:translateY(-2px)}
+.mbp-card-title{font-size:14px;color:var(--accent-gold-soft);font-weight:700;margin-bottom:8px}
+.mbp-card-rewards{display:flex;flex-direction:column;gap:3px}
+.mbp-rew{font-size:11px;color:var(--text-muted)}
+.mbp-note{margin-top:14px;font-size:11px;color:#9a7a4a;font-style:italic;text-align:center}

@@ -1,0 +1,240 @@
+/* ── Debug menu (dev and testing — docs/features/Implemented/debug-menu.md) ──────────────
+   Ctrl+Shift+D. Deliberately plain dev styling (mono, flat) so it never reads as game UI.
+   A column at the right, under the top bar: the head, the context line, the tabs, the tab's
+   groups of tools (they scroll; the panel and the page never do), the status line. */
+
+.debug-panel {
+  display: none;
+  flex-direction: column;
+  position: fixed;
+  top: var(--alert-rail-top);
+  right: var(--space-md);
+  width: min(440px, calc(100vw - 2 * var(--space-md)));
+  max-height: calc(100vh - var(--alert-rail-top) - var(--space-md));
+  background: var(--panel-bg-dark);
+  border: 1px solid var(--accent-gold-border);
+  border-radius: 6px;
+  box-shadow: var(--shadow-md);
+  z-index: var(--z-popover);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-main);
+}
+.debug-panel.is-open { display: flex; }
+
+.debug-panel__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-xs) var(--space-xs) 0 var(--space-sm);
+}
+.debug-panel__title {
+  font-size: 11px;
+  font-weight: bold;
+  letter-spacing: 2px;
+  color: var(--accent-gold);
+}
+.debug-panel__keys {
+  flex: 1;
+  font-size: 10px;
+  color: var(--text-faint);
+}
+.debug-panel__close {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 2px 6px;
+}
+.debug-panel__close:hover { color: var(--accent-gold-bright); }
+
+/* Turn · you · the selected region · the selected army: in view whatever the tab. */
+.debug-panel__context {
+  padding: 2px var(--space-sm) var(--space-xs);
+  font-size: 10px;
+  line-height: 1.35;
+  color: var(--text-muted);
+  word-break: break-word;
+}
+
+/* The tabs: folder tabs on a rule; the chosen one is cut into the body below. */
+.debug-panel__tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 0 var(--space-sm);
+  border-bottom: 1px solid var(--border-warm);
+}
+.debug-panel__tab {
+  margin-bottom: -1px;
+  padding: 4px 9px;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 4px 4px 0 0;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  cursor: pointer;
+}
+.debug-panel__tab:hover { color: var(--accent-gold-soft); }
+.debug-panel__tab[aria-selected="true"] {
+  background: var(--panel-bg-dark);
+  border-color: var(--border-warm);
+  border-bottom-color: var(--panel-bg-dark);
+  color: var(--accent-gold);
+}
+
+.debug-panel__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-warm) transparent;
+  padding: var(--space-sm);
+}
+.debug-panel__pane {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+.debug-panel__pane[hidden] { display: none; }
+
+.debug-panel__group-title {
+  margin: 0 0 var(--space-xs);
+  padding-bottom: 2px;
+  border-bottom: 1px solid var(--rule-faint);
+  font-size: 10px;
+  font-weight: bold;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--accent-gold-soft);
+}
+.debug-panel__note {
+  margin: 0 0 var(--space-xs);
+  font-size: 10px;
+  line-height: 1.35;
+  color: var(--text-muted);
+}
+.debug-panel__note:empty { display: none; }
+.debug-panel__note--warn { color: var(--fx-warn); }
+
+/* A labelled select: its label in a narrow column, the select filling the rest. */
+.debug-panel__field {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-xs);
+  margin-bottom: var(--space-xs);
+}
+.debug-panel__label {
+  font-size: 10px;
+  color: var(--text-muted);
+}
+.debug-panel__select {
+  width: 100%;
+  min-width: 0;
+  background: var(--panel-bg-btn);
+  border: 1px solid var(--border-warm);
+  border-radius: 4px;
+  color: var(--text-main);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 4px 5px;
+  cursor: pointer;
+}
+
+.debug-panel__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-xs);
+}
+.debug-panel__grid--1 { grid-template-columns: minmax(0, 1fr); }
+.debug-panel__grid--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+.debug-panel__btn {
+  background: var(--panel-bg-btn);
+  border: 1px solid var(--border-warm);
+  border-radius: 4px;
+  color: var(--text-main);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.25;
+  padding: 5px 7px;
+  text-align: left;
+  cursor: pointer;
+}
+.debug-panel__btn:hover:not(:disabled) {
+  background: var(--panel-bg-btn-hover);
+  color: var(--accent-gold-soft);
+}
+.debug-panel__btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* The last thing done (the chronicle has them all), then the state worth knowing at a glance. */
+.debug-panel__status {
+  padding: var(--space-xs) var(--space-sm);
+  border-top: 1px solid var(--border-warm);
+  font-size: 10px;
+  line-height: 1.35;
+}
+.debug-panel__said {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--text-main);
+}
+.debug-panel__state { color: var(--text-faint); }
+
+/* The events' sheets (js/debug-events.js): left of the panel — the seven versions side by side,
+   the gap check, the pool, the queue, the charges, the crises, the counts. Dev styling, as the panel's. */
+.debug-ev {
+  position: fixed;
+  top: var(--alert-rail-top);
+  right: calc(440px + 2 * var(--space-md));
+  width: min(1240px, calc(100vw - 440px - 3 * var(--space-md)));
+  max-height: calc(100vh - var(--alert-rail-top) - var(--space-md));
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-warm) transparent;
+  padding: var(--space-sm);
+  background: var(--panel-bg-dark);
+  border: 1px solid var(--accent-gold-border);
+  border-radius: 6px;
+  box-shadow: var(--shadow-md);
+  z-index: var(--z-popover);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-main);
+}
+.debug-ev[hidden] { display: none; }
+.debug-ev__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-xs);
+  color: var(--accent-gold);
+}
+.debug-ev__body p { margin: 0 0 var(--space-xs); color: var(--text-muted); }
+.debug-ev__body h4 { margin: var(--space-sm) 0 var(--space-xs); color: var(--accent-gold-soft); font-size: 10px; }
+.debug-ev__table { border-collapse: collapse; width: 100%; }
+.debug-ev__table th, .debug-ev__table td { border: 1px solid var(--border-warm); padding: 2px 4px; text-align: left; vertical-align: top; }
+.debug-ev__table th { color: var(--accent-gold-soft); }
+.debug-ev__st--own { color: var(--fx-gain); }
+.debug-ev__st--words { color: var(--fx-warn); }
+.debug-ev__st--missing { color: var(--fx-loss); }
+.debug-ev__st--na { color: var(--text-muted); }
+.debug-ev__cards { display: grid; grid-template-columns: repeat(7, minmax(170px, 1fr)); gap: var(--space-xs); }
+.debug-ev__card { border: 1px solid var(--border-warm); border-radius: 4px; padding: var(--space-xs); }
+.debug-ev__card--missing, .debug-ev__card--na { opacity: 0.6; }
+.debug-ev__card p { margin: var(--space-xs) 0; color: var(--text-main); }
+.debug-ev__who { color: var(--accent-gold-soft); margin-bottom: 2px; }
+.debug-ev__eye { color: var(--text-muted); }
+.debug-ev__choice { border-top: 1px solid var(--border-warm); padding-top: 2px; margin-top: 2px; }
+.debug-ev__choice small { display: block; color: var(--text-muted); }
+.debug-ev__about { margin-bottom: 2px; color: var(--text-muted); }
+.debug-ev__bust { float: right; width: 40px; height: 48px; margin-left: var(--space-xs); image-rendering: pixelated; }

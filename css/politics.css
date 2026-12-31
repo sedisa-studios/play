@@ -1,0 +1,246 @@
+/* ── POLITICS — the screen (js/politics-ui.js, politics-ui-appoint.js) ─────────────────────────────────────────
+   docs/features/Implemented/politics-council.md. The general's page's bones (generals.css: .gen-grp, .gen-row) round the council's
+   chamber (politics-scenes.js) and its two pairs of rivals; .pc-* is this screen's own. The card is scaled to the
+   window (--pc-zoom, fit() in politics-ui.js), never scrolled: .is-wide puts the chamber beside the rivals, .is-compact
+   is a phone's layout. One set of rules on every build. A promise's end is a Council event card (event-kinds.css);
+   its two halves are coloured here (.pr-toll). Also the Story tab's bust and button (events-story.js). */
+
+/* It opens under the bars as the pop-up does: under the topbar's pills, and under the alert rail's last row while it has
+   chips (bug V10); centred in what is left. */
+#pol-overlay[data-kind="dialog"] { --panel-top: var(--alert-rail-top); padding: var(--panel-top) 16px 16px; }
+/* Opened by you it leaves the bars free as the other panels do: over them it took every hover and click meant for their
+   buttons. A sitting that wants its answer (no data-backdrop) covers them. */
+#pol-overlay[data-backdrop="1"] { top: var(--panel-top); padding-top: 0; }
+body.has-alerts #pol-overlay[data-kind="dialog"] { --panel-top: calc(var(--alert-rail-top) + var(--alert-rows) * (var(--alert-chip-h) + var(--alert-gap))); }
+#pol-card.pc-card { zoom: var(--pc-zoom, 1); flex: none; width: max-content; max-width: none; max-height: none; padding: 14px 22px 18px; border-top: 3px solid var(--accent-bronze); }
+
+
+/* what a bloc cares for abroad, the same four colours for every people (the general's paths') */
+.pc--war { --path: var(--gen-warrior); } .pc--peace { --path: var(--gen-commander); } .pc--land { --path: var(--gen-tactician); } .pc--trade { --path: var(--gen-statesman); }
+
+.pc-card .gen-head .ii-modal__title { display: flex; align-items: center; gap: 10px; }
+.pc-card .gen-head .ii-modal__title .roman-ico { color: var(--accent-gold); }
+/* the council's name in its people's colour, the kind of government under it, a rule between it and the title */
+.pc-council { display: flex; flex-direction: column; gap: 2px; padding-left: 16px; border-left: 1px solid var(--accent-bronze-dark); line-height: 1.1; }
+.pc-council b { font: 700 14px 'Cinzel', var(--font-serif); letter-spacing: 0.09em; text-transform: uppercase; color: var(--fl, var(--accent-gold-soft)); white-space: nowrap; }
+.pc-council small { font: italic 12.5px var(--font-serif); color: var(--text-muted); white-space: nowrap; }
+.is-compact .pc-council { padding-left: 10px; } .is-compact .pc-council b { font-size: 12px; } .is-compact .pc-council small { font-size: 11px; }
+.pc-when { display: flex; align-items: center; gap: 7px; margin-left: auto; font: 14px var(--font-serif); color: var(--text-muted); } .pc-when b { font-weight: normal; color: var(--text-title); } .pc-when .roman-ico { color: var(--accent-bronze-soft); }
+.pc-card .gen-head .ii-modal__tools { margin-left: 8px; }
+
+/* ── lines, buttons, busts ── */
+/* a figure as long as a reward wraps under itself, right-aligned, never over its label */
+#pol-card .gen-row > span:not(.roman-ico) { flex: 1 1 auto; min-width: min-content; }
+#pol-card .gen-row > b { flex: 0 1 auto; max-width: 70%; white-space: normal; text-align: right; line-height: 1.25; }
+.gen-row.is-bad b { color: var(--fx-loss); }
+.gen-row.is-fact b { color: var(--text-title); }
+.gen-row.is-warn b { color: var(--fx-warn); }
+.gen-row.is-idle b, .gen-row.is-idle .pc-note { color: var(--text-faint); }
+.pc-note { margin-left: 7px; font-size: 12px; color: var(--text-muted); white-space: nowrap; }
+.pc-sub { padding: 7px 2px 1px; font-size: 12px; color: var(--fx-warn); }
+.pc-names b.is-dead { color: var(--fx-loss); }
+.pc-verdict h3 { color: var(--fx-gain); } .pc-verdict.is-fail h3 { color: var(--fx-loss); }
+.gen-head { cursor: grab; touch-action: none; }
+.gen-row .roman-ico { color: var(--accent-bronze-soft); }
+.pc-pill { font: 12px var(--font-serif); letter-spacing: 0; text-transform: none; color: var(--fx-gain); }
+.pc-pill.is-half { color: var(--fx-warn); }
+.pc-bust { display: block; flex: none; width: 40px; height: 40px; border-radius: 50%; overflow: hidden; border: 1px solid var(--accent-bronze-dark); background: var(--frame-well); }
+.pc-bust img { display: block; width: 100%; image-rendering: pixelated; margin-top: -2%; }
+.pc-bust--xs { width: 22px; height: 22px; border-color: var(--accent-gold-amber); }
+.pc-vote b { width: 56px; text-align: right; } .gen-row.pc-vote { gap: 6px; } .gen-row.pc-vote > .roman-ico { margin-right: 4px; }
+.pc-vote .is-up { color: var(--fx-gain); } .pc-vote .is-dn { color: var(--fx-loss); } .pc-vote .is-nil { color: var(--text-faint); font-weight: normal; }
+.pc-vote--hd b { font-weight: normal; font-size: 12px; color: var(--text-muted); } .gen-row.pc-vote--hd { min-height: 22px; }
+.pc-men { display: flex; gap: 2px; padding-top: 10px; }
+.pc-men--pick { flex-wrap: wrap; row-gap: 8px; }
+.pc-man { position: relative; display: flex; flex-direction: column; align-items: center; gap: 5px; flex: 0 0 58px; min-width: 0; margin: 0; padding: 0; border: 0; background: none; cursor: pointer; font: 10.5px var(--font-serif); color: var(--text-faint); }
+.pc-man span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pc-man .pc-bust { border-width: 2px; opacity: 0.6; }
+.pc-man.is-his { color: var(--text-title); }
+.pc-man.is-his .pc-bust { border-color: var(--accent-gold-amber); opacity: 1; }
+.pc-fit { position: absolute; top: 24px; left: 34px; display: flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; border: 1px solid var(--accent-gold-amber); background: var(--gen-dark); color: var(--accent-gold-bright); }
+.pc-fit .roman-ico { width: 13px; height: 13px; }
+.pc-men--pick.is-many { gap: 0; row-gap: 6px; } .is-many .pc-man { flex-basis: 52px; } .is-many .pc-man .pc-bust { width: 36px; height: 36px; } .is-many .pc-fit { top: 20px; left: 31px; }
+.pc-man.is-in .pc-bust { opacity: 1; box-shadow: 0 0 0 2px var(--gen-dark), 0 0 0 4px var(--gen-lit); }
+.pc-foot { display: flex; flex-direction: column; gap: 8px; margin-top: auto; }
+.pc-two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.pc-two--alone { grid-template-columns: 5fr 7fr; } .gen-card .pc-two--alone .btn.pc-btn { padding: 6px 4px 7px; font-size: 12.5px; white-space: nowrap; }
+
+/* ── the hall: the chamber, a wing either side ── */
+.pc-hall { display: grid; grid-template-columns: 262px 1fr 262px; gap: 26px; min-height: 296px; }
+.pc-wing { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.pc-chamber { position: relative; box-sizing: border-box; width: 440px; margin: 0 auto; padding-top: 228px; }   /* the scene and the seats over it; the names in the flow under them, so a long one grows it */
+.pc-scene { position: absolute; left: 0; top: 0; width: 440px; height: 224px; image-rendering: pixelated; }
+.pc-favour { position: absolute; z-index: 1; transform: translateX(-50%); display: flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--accent-gold-bright); background: var(--gen-dark); color: var(--accent-gold-bright); }
+.pc-favour[hidden] { display: none; }
+.pc-sworn { display: block; margin-top: 2px; font: italic 15px var(--font-serif); color: var(--accent-gold-soft); }
+.pc-niches { position: absolute; left: 0; right: 0; top: 102px; display: flex; justify-content: center; gap: 8px; }
+/* a seat in its niche, three screen px an art px */
+.pc-niche { position: relative; box-sizing: border-box; display: flex; justify-content: center; width: 92px; height: 116px; margin: 0; padding: 0; border: 2px solid var(--accent-gold-amber); border-radius: 46px 46px 3px 3px; overflow: hidden; background: var(--gen-dark); color: var(--gen-locked); }
+.pc-niche img { flex: none; width: 120px; height: 144px; margin-top: -2px; image-rendering: pixelated; }
+.pc-niche.is-empty { align-items: center; border-color: var(--gen-wire); } .pc-niche.is-empty .roman-ico { width: 48px; height: 48px; }
+button.pc-niche { cursor: pointer; } button.pc-niche:not(.is-active) { border-color: var(--accent-bronze); }
+.pc-niche.is-active { border-color: var(--gen-lit); border-width: 3px; }
+.is-one .pc-niche { width: 120px; border-radius: 60px 60px 3px 3px; }
+.pc-names { position: relative; display: flex; justify-content: center; text-align: center; }
+.pc-names > div { flex: 0 0 190px; min-width: 0; }
+.pc-names small { display: block; font-size: 11.5px; color: var(--text-faint); }
+.pc-names b { display: block; font: 15px/1.3 var(--font-serif); color: var(--text-title); }
+.pc-names em { display: inline-flex; align-items: center; gap: 5px; margin-top: 2px; font: 12px var(--font-serif); color: var(--accent-gold); }
+.pc-names em.is-off { color: var(--text-faint); }
+.pc-names em .roman-ico { width: 14px; height: 14px; }
+.pc-none { position: relative; padding-top: 8px; text-align: center; font: 700 17px 'Cinzel', var(--font-serif); letter-spacing: 1px; color: var(--text-muted); }
+.pc-none.is-bad { color: var(--fx-loss); } .pc-none small { display: block; margin-top: 4px; font: 14px var(--font-serif); letter-spacing: 0; color: var(--text-cream); }
+
+/* ── the blocs: two pairs of rivals, each bloc's mark towards the other's, a line between ── */
+.pc-duels { display: grid; grid-template-columns: 548px 548px; gap: 32px; margin-top: 14px; }
+.pc-duel { position: relative; display: grid; grid-template-columns: 1fr 1fr; border-top: 2px solid var(--accent-bronze); background: var(--dip-card-bg); }
+.pc-side { display: flex; flex-direction: column; min-width: 0; padding: 18px 18px 16px; }
+.pc-side.is-mirror { border-left: 1px solid var(--accent-bronze-dark); }
+.pc-side.is-office { background: color-mix(in srgb, var(--path) 16%, transparent); }
+.pc-side[data-bloc] { cursor: pointer; }
+.pc-side[data-bloc]:not(.is-barred):not(.is-office):hover { background: var(--gen-pick-bg); }
+.pc-side.is-barred > * { opacity: 0.45; }
+.pc-vs { position: absolute; z-index: 1; left: 50%; top: 35px; width: 76px; transform: translateX(-50%); text-align: center; font: 700 10.5px 'Cinzel', var(--font-serif); letter-spacing: 1.5px; text-transform: uppercase; color: var(--text-title); }
+.pc-vs::before { content: ""; position: absolute; left: 0; right: 0; top: 18px; height: 2px; background: var(--fx-loss); }
+/* the one on the left reads outwards from the middle: its mark by the line, its number outside */
+.pc-top { display: flex; align-items: center; gap: 10px; height: 58px; padding-right: 20px; }
+.is-mirror .pc-top { flex-direction: row-reverse; padding: 0 0 0 20px; }
+.pc-who { flex: 1; min-width: 0; text-align: right; } .is-mirror .pc-who { text-align: left; }
+.pc-who b { display: block; font: 700 14.5px/1.15 'Cinzel', var(--font-serif); color: var(--text-title); }
+.pc-who > span { display: inline-flex; align-items: center; gap: 5px; margin-top: 3px; font-size: 12.5px; color: var(--path); }
+.pc-who > span > .roman-ico { width: 14px; height: 14px; }
+.pc-num { position: relative; flex: none; } .pc-num strong { font: 700 30px/1 'Cinzel', var(--font-serif); color: var(--text-title); }
+.pc-num b { position: absolute; left: 0; right: 0; top: 33px; text-align: center; font: bold 13px var(--font-serif); } .pc-num .is-up { color: var(--fx-gain); } .pc-num .is-dn { color: var(--fx-loss); }
+.pc-mark { position: relative; flex: none; box-sizing: border-box; display: flex; align-items: center; justify-content: center; width: 52px; height: 52px; border-radius: 50%; border: 2px solid var(--path); background: var(--gen-well-open); color: var(--path); }
+.pc-mark > .roman-ico { width: 32px; height: 32px; }
+.is-office .pc-mark { background: var(--path); color: var(--gen-lit); }
+.pc-lob { position: absolute; left: -9px; bottom: -7px; } .is-mirror .pc-lob { left: auto; right: -9px; } .pc-lob--1 { left: 14px; } .is-mirror .pc-lob--1 { right: 14px; }
+.pc-lob .pc-bust { width: 24px; height: 24px; border: 2px solid var(--accent-gold-amber); }
+.pc-bar { position: relative; display: flex; justify-content: flex-end; height: 10px; margin: 18px -18px 0 0; background: var(--gen-dark); border: 1px solid var(--gen-wire); border-right: 0; }
+.is-mirror .pc-bar { justify-content: flex-start; margin: 18px 0 0 -18px; border-right: 1px solid var(--gen-wire); border-left: 0; }
+.pc-bar i { display: block; width: var(--w); height: 100%; background: var(--path); }
+.pc-bar u { position: absolute; right: var(--at); top: -4px; bottom: -4px; width: 2px; background: var(--text-title); } .is-mirror .pc-bar u { right: auto; left: var(--at); }
+.pc-bar u::after { content: attr(data-n); position: absolute; top: 15px; left: 1px; transform: translateX(-50%); font: 11px var(--font-serif); text-decoration: none; color: var(--text-faint); }
+/* the story's mark: what it needs of this bloc, a gold pennant over the bar */
+.pc-goal { position: absolute; right: var(--at); top: -11px; width: 0; height: 0; margin-right: -6px; border: 6px solid transparent; border-top: 8px solid var(--accent-gold-bright); border-bottom: 0; }
+.is-mirror .pc-goal { right: auto; left: var(--at); margin: 0 0 0 -6px; }
+/* over a table: when these effects are yours; at the foot: the standing that brings what is under it */
+.pc-hd { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 0 2px 5px; border-bottom: 1px solid currentColor; font-size: 13px; line-height: 1.25; white-space: nowrap; }
+.pc-hd b { flex: none; font-weight: bold; }
+.pc-hd.is-good { color: var(--fx-gain); } .pc-hd.is-bad { color: var(--fx-loss); } .pc-hd.is-warn { color: var(--fx-warn); } .pc-hd.is-office { color: var(--accent-gold); } .pc-hd.is-idle { color: var(--text-muted); border-color: var(--gen-wire); }
+.pc-gives { flex: 1; margin-top: 22px; padding-bottom: 14px; }
+.pc-due { padding-bottom: 12px; } .pc-due .gen-row { min-height: 26px; }
+.pc-course { margin: 0; padding: 5px 2px 2px; font: italic 14px var(--font-serif); color: var(--text-title); }
+
+/* ── buttons: every one filled, an edge at its foot; one you can't use is flat ── */
+#pol-card .btn.pc-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; width: 100%; min-height: 44px; margin: 0; padding: 6px 8px 9px; border-radius: 5px; line-height: 1.1; font-size: 14px;
+                        border: 1px solid var(--accent-bronze-soft); background: var(--panel-bg-btn-hover); color: var(--gen-lit); box-shadow: inset 0 -3px 0 var(--panel-bg-btn); }
+#pol-card .btn.pc-btn > span { white-space: nowrap; }
+#pol-card .btn.pc-btn small { font-size: 11.5px; line-height: 1.2; text-align: center; color: var(--accent-gold-soft); white-space: nowrap; }
+#pol-card .btn.pc-btn:hover:not([disabled]) { border-color: var(--accent-gold-bright); color: var(--accent-gold-bright); }
+#pol-card .btn.pc-btn--main { border-color: var(--accent-gold-bright); background: var(--accent-bronze); box-shadow: inset 0 -3px 0 var(--accent-bronze-dark); }
+#pol-card .btn.pc-btn--main small { color: var(--gen-lit); }
+#pol-card .btn.pc-btn--danger { border-color: var(--fx-loss); background: var(--mis-claim); box-shadow: inset 0 -3px 0 var(--panel-bg-btn); } #pol-card .btn.pc-btn--danger small { color: var(--btn-danger-text); }
+#pol-card .btn.pc-btn[disabled] { border: 1px dashed var(--gen-wire); background: none; box-shadow: none; color: var(--text-faint); } #pol-card .btn.pc-btn[disabled] small { color: var(--text-faint); }
+.pc-stack { display: flex; flex-direction: column; gap: 8px; padding-top: 10px; }
+
+/* a short, wide window (a phone on its side): the chamber beside the rivals, its wings under it */
+.is-wide .pc-body { display: grid; grid-template-columns: 470px auto; gap: 26px; }
+.is-wide .pc-hall { grid-template-columns: 1fr 1fr; grid-template-rows: auto auto; gap: 6px 18px; min-height: 0; }
+.is-wide .pc-chamber { grid-column: 1 / -1; grid-row: 1; }
+.is-wide .pc-wing { grid-row: 2; }
+.is-wide .pc-wing:empty { display: none; }
+.is-wide .pc-duels { margin-top: 0; gap: 24px; }
+/* a phone, or any window where the rest would draw under 3/4 size: the chamber small (one screen px an art px) with its wings under
+   it, beside the four columns, everything closer */
+#pol-card.is-compact { padding: 8px 12px 10px; }
+.is-compact .gen-head { min-height: 0; padding-bottom: 6px; }
+.is-compact .pc-body { display: grid; grid-template-columns: 420px auto; gap: 10px; align-items: start; }
+/* the wings side by side under the chamber, the left's in the first column and the right's in the second (a phone is short) */
+.is-compact .pc-hall { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-auto-flow: dense; gap: 6px 14px; min-height: 0; align-items: start; }
+.is-compact .pc-hall .gen-row > span { flex: 0 0 auto; max-width: 62%; } .is-compact .pc-hall .gen-row b { flex: 1 1 auto; min-width: 0; white-space: normal; text-align: right; }
+.is-compact .pc-wing { display: contents; } .is-compact .pc-wing:first-child > * { grid-column: 1; } .is-compact .pc-wing:last-child > * { grid-column: 2; } .is-compact .pc-wing > .pc-foot { margin: 0; padding: 0; }
+.is-compact .pc-sworn { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* a phone: the favour's three buttons two to a row; the last terms one line, and none beside an empty seat or the favour's buttons */
+.is-compact .pc-stack { display: grid; grid-template-columns: 1fr 1fr; } .is-compact .pc-stack > :first-child { grid-column: 1 / -1; }
+.is-compact .gen-grp[data-grp="Last terms"] .gen-row ~ .gen-row { display: none; } .is-compact .pc-wing:first-child > .gen-grp[data-grp="Last terms"] { grid-column: 2; }   /* beside the promise, not under it */ .is-compact .is-crowded > .gen-grp[data-grp="Last terms"] { display: none; }
+.is-compact .pc-chamber { order: -1; grid-column: 1 / -1; width: 220px; height: auto; margin: 0 auto; padding-top: 116px; } .is-compact .pc-chamber.is-one { padding-top: 120px; }
+.is-compact .pc-scene { width: 220px; height: 112px; }
+.is-compact .pc-niches { zoom: 0.5; }
+.is-compact .pc-favour { width: 22px; height: 22px; } .is-compact .pc-favour .roman-ico { width: 13px; height: 13px; }
+.is-compact .pc-names { top: 0; }   /* under the seats in the flow: a name on two lines grows the chamber */ .is-compact .pc-names > div { flex-basis: 110px; }
+.is-compact .pc-names small { font-size: 10.5px; } .is-compact .pc-names b { font-size: 12.5px; } .is-compact .pc-names em { font-size: 11px; } .is-compact .pc-sworn { font-size: 12px; }
+.is-compact .pc-none { padding-top: 4px; font-size: 13px; } .is-compact .pc-none small { font-size: 12px; }
+/* a phone, choosing: the seats without the benches behind them (the room is for the choice), Refuse and the choice side by side */
+.is-compact.is-choosing .pc-scene { display: none; } .is-compact.is-choosing .pc-chamber { padding-top: 62px; } .is-compact.is-choosing .pc-chamber.is-one { padding-top: 64px; }
+.is-compact.is-choosing .pc-niches { top: 0; } .is-compact.is-choosing .pc-names { top: 0; } .is-compact.is-choosing .pc-favour { display: none; }
+.is-compact .pc-wing--go > .pc-foot { flex-direction: row; } .is-compact .pc-wing--go > .pc-foot > .btn { flex: 1 1 0; min-width: 0; }
+.is-compact .gen-grp[data-grp="If chosen"], .is-compact .gen-grp[data-grp="The vote"] { display: none; }
+.is-compact .gen-grp h3 { font-size: 12px; }
+.is-compact .pc-stack, .is-compact .pc-foot { gap: 5px; padding-top: 4px; }
+.is-compact .pc-man { flex-basis: 44px; font-size: 10px; } .is-compact .pc-man .pc-bust { width: 34px; height: 34px; } .is-compact .pc-fit { top: 18px; left: 26px; width: 17px; height: 17px; } .is-compact .pc-men { padding-top: 4px; }
+#pol-card.is-compact .pc-foot .btn.pc-btn { min-height: 40px; font-size: 12px; } #pol-card.is-compact .pc-foot .btn.pc-btn > span { white-space: normal; }
+.is-compact .pc-duels { grid-template-columns: auto auto; gap: 8px; margin-top: 0; }
+.is-compact .pc-duel { grid-template-columns: 180px 180px; }
+.is-compact .pc-side { padding: 6px 7px; }
+.is-compact .pc-top { height: 44px; gap: 5px; padding-right: 10px; } .is-compact .is-mirror .pc-top { padding: 0 0 0 10px; }
+.is-compact .pc-num strong { font-size: 22px; } .is-compact .pc-num b { top: 24px; font-size: 11px; }
+.is-compact .pc-mark { width: 32px; height: 32px; } .is-compact .pc-mark > .roman-ico { width: 22px; height: 22px; }
+.is-compact .pc-lob .pc-bust { width: 18px; height: 18px; }
+.is-compact .pc-who b { font-size: 11.5px; letter-spacing: 0; } .is-compact .pc-who > span { margin-top: 1px; font-size: 11.5px; }
+/* (the word has no room between the marks: the red line alone joins the rivals) */
+.is-compact .pc-vs { top: 9px; width: 24px; font-size: 0; } .is-compact .pc-vs::before { top: 13px; }
+.is-compact .pc-bar { height: 8px; margin: 8px -7px 0 0; } .is-compact .is-mirror .pc-bar { margin: 8px 0 0 -7px; }
+.is-compact .pc-bar u::after { top: 11px; font-size: 10px; }
+.is-compact .pc-gives { margin-top: 17px; padding-bottom: 6px; }
+.is-compact .gen-row { min-height: 21px; padding: 1px; gap: 5px; font-size: 12.5px; } .is-compact .gen-row > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .is-compact .gen-row .roman-ico { width: 13px; height: 13px; }
+.is-compact .pc-note { margin-left: 4px; font-size: 11px; }
+.is-compact .pc-hd { flex-wrap: wrap; padding-bottom: 3px; font-size: 12px; white-space: normal; } .is-compact .pc-hd b { margin-left: auto; } .is-compact .pc-sub { font-size: 11.5px; padding-top: 4px; }
+.is-compact .pc-due { padding-bottom: 6px; } .is-compact .pc-due .gen-row { min-height: 21px; }
+.is-compact .pc-course { padding-top: 3px; font-size: 12.5px; }
+.is-compact .pc-two { gap: 5px; }
+#pol-card.is-compact .btn.pc-btn { min-height: 34px; padding: 4px 6px 6px; font-size: 12.5px; gap: 1px; } #pol-card.is-compact .btn.pc-btn small { font-size: 10.5px; }
+
+
+/* the promise's two halves, in the Council's colour (the crisis card's halves in its red); a broken one's first half red */
+.pr-toll .ek-toll__c { background: var(--ek-council-lit); } .pr-toll .ek-toll__c.is-next { background: none; } .pr-toll .ek-toll__c.is-next::before { border-left-color: var(--ek-council-lit); }
+.pr-toll.is-broken .ek-toll__c:first-child { background: var(--ek-crisis-now); } .pr-toll.is-broken .ek-toll__c.is-next::before { border-left-color: var(--ek-crisis-now); }
+.pr-toll .ek-toll__h b.is-kept { color: var(--fx-gain); } .pr-toll .ek-toll__h b.is-broken { color: var(--ek-cream); }
+.pr-toll .fx-row.pr-next { margin-top: 3px; padding-top: 5px; border-top: 1px solid var(--k-line); color: var(--text-muted); }
+.pr-toll .fx-row.pr-next b { font-weight: normal; color: var(--text-title); }
+
+/* pointing at the council */
+.is-marking .pc-side:not(.is-marked) { opacity: 0.35; }
+
+/* a promise's end: its two halves in the Council's colour (the crisis card's in its red); a broken one's first half red */
+.pr-toll .ek-toll__c { background: var(--ek-council-lit); } .pr-toll .ek-toll__c.is-next { background: none; } .pr-toll .ek-toll__c.is-next::before { border-left-color: var(--ek-council-lit); }
+.pr-toll.is-broken .ek-toll__c:first-child { background: var(--ek-crisis-now); } .pr-toll.is-broken .ek-toll__c.is-next::before { border-left-color: var(--ek-crisis-now); }
+.pr-toll.is-kept .ek-toll__c:first-child .ek-toll__h b { color: var(--fx-gain); }
+
+/* ── the Story tab's bust and button (events-story.js, politicsUi.storyParts) ── */
+.ii-tabs__tab .pol-dot { display: inline-block; width: 7px; height: 7px; margin-left: 7px; border-radius: 50%; vertical-align: 2px; background: var(--accent-gold); }
+.pol-bust { display: inline-flex; align-items: flex-end; justify-content: center; width: 40px; height: 46px; flex: none; overflow: hidden;
+            border-radius: 4px; border: 1px solid var(--accent-bronze-dark); background: rgba(0, 0, 0, 0.45); }
+.pol-bust img { width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; }
+.pol-bust--sm { width: 22px; height: 26px; border-radius: 3px; }
+.pol-bust.pol-bust--xs { width: 16px; height: 19px; border-radius: 3px; }
+.pol-verbs { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; margin-top: auto; padding-top: 12px; }
+.pol-do { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-width: 0; min-height: 44px; margin: 0; padding: 3px 10px;
+          border-radius: 5px; cursor: pointer; font: 13px/1.2 var(--font-serif); text-align: center; color: var(--accent-gold-soft);
+          border: 1px solid var(--accent-bronze-soft); background: var(--panel-bg-btn); }
+.pol-do > b { font-weight: normal; }
+.pol-do > span { font-size: 11px; color: var(--text-faint); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pol-do > span .roman-ico { width: 12px; height: 12px; vertical-align: -2px; }
+.pol-do:hover:not(:disabled) { background: var(--panel-bg-btn-hover); border-color: var(--accent-gold-soft); }
+.pol-do--main { border-color: var(--accent-gold-soft); color: var(--accent-gold-warm); }
+.pol-do--danger { border-color: var(--fx-loss); color: var(--text-title); background: var(--mis-claim); }
+.pol-do:disabled { cursor: default; color: var(--text-dim); border-color: var(--accent-bronze-dark); background: var(--panel-bg-deep); }
+.pol-do:disabled > span { color: var(--dip-war); }
+.pol-do.is-armed { box-shadow: 0 0 0 2px var(--fx-loss); }
+
+/* ── a phone, last: nothing cut short. The notes that a money effect acts on nothing go (its figure stays grey), a long
+   line wraps, the seats' skill list behind the bloc's ? (the office's head says 50% already) ── */
+.is-compact .pc-note, .is-compact .pc-why { display: none; }
+.is-compact .gen-row > span { white-space: normal; text-overflow: clip; }
+.is-compact .pc-hall .gen-row > span { flex: 1 1 auto; max-width: none; } .is-compact .pc-hall .gen-row b { flex: 0 1 auto; }
+#pol-card.is-compact .btn.pc-btn small { white-space: normal; }

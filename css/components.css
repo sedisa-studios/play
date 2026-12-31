@@ -1,0 +1,348 @@
+/* ── Utility classes ────────────────────────────────────────────────────────
+   Small, opt-in helpers that show up across many features. Prefer these to
+   inline `element.style.display = ...` assignments in JS / `style="..."` in
+   HTML. Added: 2026-05 cleanup (Phase 4). */
+.hidden { display: none !important; }
+.flex-1 { flex: 1; }
+.flex-end { display: flex; justify-content: flex-end; }
+
+/* Repeated layout / typography patterns lifted from inline styles in index.html. */
+.text-micro { font-size: 9px; color: var(--text-dim); margin-top: 1px; }
+.text-small { font-size: 10px; color: var(--text-dim); margin-top: 3px; }
+.text-gold-bold { color: var(--accent-gold-soft); font-weight: bold; }
+.text-gold-bright-bold { color: var(--accent-gold-warm); font-weight: bold; }
+.panel-stat-row { display: flex; justify-content: space-between; color: var(--accent-bronze-soft); font-size: 12px; letter-spacing: 1px; margin-bottom: 4px; }
+/* (the gold, as the switches': the browser gives a darker colour a white track) */
+.range-slider { width: 100%; accent-color: var(--accent-gold); color-scheme: dark; cursor: pointer; }
+.btn-quiet { border-color: var(--accent-bronze-dark); color: var(--text-muted); padding: 8px 18px; }
+
+/* A faction's medallion (II.heraldry): 32 art px of pixel art, sized 32 or 64 by its frame, never between. */
+.ii-heraldry { image-rendering: pixelated; }
+
+/* ── Nav modal shell (2026-08 CSS rework) ──────────────────────────────────
+   ONE shell for every topbar panel — Missions, Politics, Strategy. Before this,
+   each panel re-specified its own overlay/card/head from scratch in a different
+   medium (a CSS file, a style="" attribute, a JS template string), which is why
+   they had three widths, three borders and three z-indexes between them.
+
+   Look is the former Strategy modal's (translucent + blur) per design decision.
+   Tokens live in tokens.css so sizes are changed in one place.
+
+   The plain card carries a real `height`, not just `max-height`. The nav panels'
+   --fit card is only as tall as what it holds (below). Content scrolls in __body. */
+.ii-modal {
+  display: none;                       /* JS flips to flex to open */
+  position: fixed; inset: 0;
+  align-items: center; justify-content: center;
+  padding: var(--modal-inset-block) 0;  /* guarantees top/bottom breathing room */
+  background: var(--modal-backdrop);
+  z-index: var(--z-modal-backdrop);
+}
+/* A nav panel (not a dialog) opens under the bars: under the topbar's pills, and under the alert
+   rail's last row while it has chips — the region panel's own rule (alert-rail.css) — so the bars
+   stay in view and in reach. A margin at its foot; the card shrinks into what is left.
+   It stands in the middle of the window, as far down as the bars let it: the room under the card
+   starts --panel-top larger than the room over it and the two share the rest, so a card too tall
+   for the middle takes from the room under it first, and never rises into the bars. */
+.ii-modal:not(.ii-modal--dialog) {
+  --panel-top: var(--alert-rail-top);
+  top: var(--panel-top); bottom: auto;
+  height: calc(100svh - var(--panel-top));
+  padding: 0;
+  flex-direction: column;
+}
+.ii-modal:not(.ii-modal--dialog)::before { content: ''; flex: 1 1 0; }
+.ii-modal:not(.ii-modal--dialog)::after { content: ''; flex: 1 1 var(--panel-top); min-height: var(--modal-inset-bottom); }
+body.has-alerts .ii-modal:not(.ii-modal--dialog) {
+  --panel-top: calc(var(--alert-rail-top) + var(--alert-rows) * (var(--alert-chip-h) + var(--alert-gap)));
+}
+/* A nav panel that fits any window (panel-fit.js): the card zooms with --ui-fit, and further while
+   what it holds still outgrows it (--panel-zoom, measured); every length is divided back by the zoom
+   so it still draws at its size. It is only as tall as what it holds, up to what is left under the
+   bars (it never shrinks below that: the room under it gives way instead). One rule on every build
+   (mobile.css leaves these cards alone). */
+.ii-modal__card.ii-modal__card--fit {
+  --panel-z: var(--panel-zoom, var(--ui-fit, 1));
+  zoom: var(--panel-z);
+  width: calc(var(--modal-w) / var(--panel-z));
+  height: auto;
+  max-height: calc(min(var(--modal-h), 100svh - var(--panel-top) - var(--modal-inset-bottom)) / var(--panel-z));
+  flex: none;
+}
+/* A tabbed one is as tall as its tallest tab, so switching tabs never moves it: its tabs
+   (.ii-modal__pane) share one cell of the body, the unchosen ones laid out but unseen (visibility keeps
+   them from clicks, focus and screen readers; each pane's own display beats [hidden]'s). What sits above
+   the tabs (Diplomacy's answers) takes the row before them. */
+.ii-modal__body:has(> .ii-modal__pane) { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); }
+.ii-modal__pane { grid-area: 2 / 1; }
+.ii-modal__pane[hidden] { visibility: hidden; }
+.ii-modal__card {
+  width: var(--modal-w); height: var(--modal-h);
+  max-height: 100%;                    /* never outgrow the inset padding */
+  padding: var(--modal-pad);
+  background: var(--modal-bg);
+  backdrop-filter: blur(var(--modal-blur));
+  -webkit-backdrop-filter: blur(var(--modal-blur));
+  border: 1px solid var(--modal-border);
+  border-radius: var(--modal-radius);
+  box-shadow: var(--modal-shadow);
+  color: var(--text-cream);
+  display: flex; flex-direction: column;
+  box-sizing: border-box; overflow: hidden;
+  /* The card is a flex ITEM of the overlay, so min-width:auto would let its
+     content (a six-tab strip) push it wider than the viewport. */
+  min-width: 0;
+}
+.ii-modal__head {
+  display: flex; justify-content: space-between; align-items: center;
+  flex-shrink: 0;
+  margin-bottom: 10px; padding-bottom: 8px;
+  border-bottom: 1px solid var(--rule-faint);
+}
+/* One header rank for every panel: a small letterspaced eyebrow. */
+.ii-modal__title {
+  font-family: var(--font-serif); font-size: 13px; font-weight: bold;
+  letter-spacing: 2px; text-transform: uppercase;
+  color: var(--accent-gold-soft);
+}
+.btn.ii-modal__close {
+  width: auto; margin: 0; padding: 8px 14px; font-size: 13px;
+  border-color: var(--rule-faint); color: var(--text-muted);
+}
+.ii-modal__body {
+  flex: 1; min-height: 0;
+  overflow-x: hidden; overflow-y: auto;
+  display: flex; flex-direction: column;
+}
+/* Panels built by JS are inserted already-open, so they carry --open rather than
+   waiting for a script to set display. --above keeps a panel over another one
+   (Politics used to hardcode z-index:340 to sit above Strategy). */
+.ii-modal--open { display: flex; }
+.ii-modal--above { z-index: var(--z-event-modal); }
+/* Content-sized card. The default fixed height exists so a TABBED panel doesn't
+   resize as you switch tabs — but a short popup (the Senate nomination prompt is
+   a header, four faction cards and two buttons) would then float in a large empty
+   box. Panels with no tabs size to their content and stop at the same ceiling. */
+.ii-modal__card--auto { height: auto; max-height: 100%; }
+/* Optional second rank under the eyebrow, for panels that carried a bigger
+   title before the rework (Politics' "Year of the Consulship N"). */
+.ii-modal__subtitle {
+  font-family: var(--font-serif); font-size: 20px; font-weight: bold;
+  color: var(--accent-gold-warm); margin-bottom: 2px;
+}
+.ii-modal__lede { font-size: 13px; color: var(--text-parchment); margin-bottom: 14px; }
+
+/* ── Dialog: the shell at decision size (2026-10 campaign UI rework, 8a) ─────
+   The old pop-ups were each a div of inline styles, duplicated across three entry
+   points, at a literal z between 200 and 280. A Dialog is the nav panels' own
+   shell — same card, head, title and close — content-sized and narrow. II.dialog
+   (dialogs.js) opens it with --open, registers its Esc layer, and closes it on a
+   click outside the card or on any [data-dialog-close]. What goes inside lives in
+   dialogs.css. */
+.ii-modal--dialog { background: var(--dialog-backdrop); z-index: var(--z-dialog); }
+.ii-modal__card--dialog { width: var(--dialog-w); height: auto; padding: var(--dialog-pad); }
+.ii-modal__card--wide { width: var(--dialog-w-wide); }
+.ii-modal__card--narrow { width: var(--dialog-w-narrow); }
+/* A Notice: something happened, one verb to acknowledge it (the welcome, a mission
+   reward, a new unit tier). The same shell, a little wider for its prose. */
+.ii-modal__card--notice { width: var(--dialog-w-notice); }
+/* A dialog the game opens over its own interruptions: --above sits with the turn's
+   events (the tier unlock), --top over them (the welcome, over a turn-one sitting). */
+.ii-modal--dialog.ii-modal--above { z-index: var(--z-event-modal); }
+.ii-modal--dialog.ii-modal--top { z-index: var(--z-overlay); }
+/* The system panels — main menu, save / load, hotkeys — pause the game: over everything,
+   the title screen included, on a dimmed screen. The confirm they open goes over them. */
+.ii-modal--dialog.ii-modal--system {
+  z-index: var(--z-system); background: var(--system-backdrop);
+}
+.ii-modal--dialog.ii-modal--confirm { z-index: var(--z-confirm); }
+/* Small print in a head (a version, a key to press). */
+.ii-modal__note { font-size: 11px; color: var(--text-faint); white-space: nowrap; }
+.ii-modal__actions--start { justify-content: flex-start; }
+.btn.ii-modal__btn--danger { background: transparent; border-color: var(--btn-danger-border); color: var(--btn-danger-text); }
+.btn.ii-modal__btn--danger:hover:not([disabled]) { background: rgba(136, 68, 40, 0.18); }
+/* Rises into place and sinks away (II.dialog adds .is-shown a frame after opening). */
+.ii-modal--rise .ii-modal__card { opacity: 0; transform: translateY(12px); transition: opacity 0.4s ease, transform 0.4s ease; }
+.ii-modal--rise.is-shown .ii-modal__card { opacity: 1; transform: none; }
+/* One of the game's glyphs before a dialog's title. */
+.ii-modal__glyph { width: 16px; height: 16px; margin-right: 9px; color: var(--accent-bronze-soft); }
+.ii-modal__tools { display: flex; align-items: center; gap: 14px; }
+/* What the decision costs, and what the treasury reads after it. */
+.ii-modal__cost { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--text-muted); white-space: nowrap; }
+.ii-modal__cost[hidden] { display: none; }
+.ii-modal__cost .roman-ico { width: 16px; height: 16px; color: var(--accent-gold); }
+.ii-modal__cost b { color: var(--accent-gold); font-size: 13px; }
+.ii-modal__cost-after { color: var(--text-faint); font-size: 11px; padding-left: 8px; margin-left: 3px; border-left: 1px solid var(--rule-faint); }
+/* The decision's verbs, bottom right: a quiet Cancel, then the verb in End Turn's bronze. */
+.ii-modal__actions { display: flex; justify-content: flex-end; align-items: center; gap: 8px; margin-top: var(--space-md); flex-shrink: 0; }
+.ii-modal__actions[hidden] { display: none; }
+.btn.ii-modal__btn { width: auto; margin: 0; padding: 9px 18px; font-size: 13px; }
+.btn.ii-modal__btn--quiet { background: transparent; border-color: var(--accent-bronze-dark); color: var(--text-muted); }
+.btn.ii-modal__btn--quiet:hover:not([disabled]) { background: transparent; border-color: var(--accent-bronze); color: var(--accent-gold-soft); }
+.btn.ii-modal__btn--go { border-color: var(--btn-go-border); background: var(--btn-go-bg); color: var(--accent-gold-bright); letter-spacing: 0.5px; }
+.btn.ii-modal__btn--go:hover:not([disabled]) { background: var(--btn-go-bg-hover); }
+
+/* ── Tab strip ─────────────────────────────────────────────────────────────
+   Active state is driven by [aria-selected="true"], NOT by JS writing inline
+   styles. The previous styleTab() wrote el.style.* directly, which beat every
+   stylesheet — so the two competing .strategy-tab-btn rules that used to live
+   here and in strategy-modal.css were dead code. */
+/* One row, always — measured at the real mobile viewport (mobile.html lays out at
+   width=1800 and scales down) six tabs use ~463px of ~1730px, so they fit with
+   room to spare. overflow-x is the safety valve for narrower layouts: the strip
+   scrolls rather than stretching the card past the screen. */
+.ii-tabs {
+  display: flex; gap: var(--space-sm); flex-shrink: 0; margin-bottom: 12px;
+  flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none;
+}
+.ii-tabs::-webkit-scrollbar { display: none; }
+/* The top bar's panels share the Politics screen's head (politics.css .pc-council): the title at its size, its glyph in gold, a
+   thin rule, then what follows it, their tabs (Politics: its council's name). */
+:is(#events-journal, #missions-modal, #diplomacy-modal, #factions-modal) .ii-modal__head { gap: 16px; }
+:is(#events-journal, #missions-modal, #diplomacy-modal, #factions-modal) .ii-modal__head > .ii-modal__title { display: flex; align-items: center; font-size: 17px; }
+:is(#events-journal, #missions-modal, #diplomacy-modal, #factions-modal) .ii-modal__head > .ii-modal__title .ii-modal__glyph { margin-right: 10px; color: var(--accent-gold); }
+:is(#events-journal, #missions-modal, #diplomacy-modal, #factions-modal) .ii-modal__head > .ii-modal__title + .ii-tabs { margin-left: 0; padding-left: 16px; border-left: 1px solid var(--accent-bronze-dark); }
+.btn.ii-tabs__tab { flex: 0 0 auto; }
+.btn.ii-tabs__tab {
+  width: auto; margin: 0; padding: 8px 16px; font-size: 12px;
+  letter-spacing: 0.5px;
+  border-color: var(--rule-faint);
+  color: var(--text-faint);
+  background: rgba(20,12,4,0.9);
+}
+.btn.ii-tabs__tab[aria-selected="true"] {
+  border-color: var(--tab-sel-border);
+  color: var(--accent-gold-soft);
+  background: var(--tab-sel-bg);
+}
+
+/* Small section label inside roman-themed modals. */
+.roman-section-label { font-size: 10px; letter-spacing: 3px; color: #907040; margin-bottom: 4px; text-transform: uppercase; }
+
+/* ── Buttons ─────────────────────────────────────────────────────────────── */
+.hk-key { display:inline-block; min-width:42px; padding:3px 9px; background:rgba(106,72,24,0.3); border:1px solid var(--accent-bronze-dark); border-radius:3px; color:var(--accent-gold-warm); font-family:var(--font-mono); font-weight:bold; text-align:center; font-size:11px }
+
+.btn{width:100%;padding:11px 10px;border-radius:6px;margin:4px 0;font-family:var(--font-serif);font-size:15px;cursor:pointer;border:1px solid var(--accent-bronze);background:var(--panel-bg-btn);color:var(--accent-gold-soft);text-align:center}
+.btn:hover:not([disabled]){background:var(--panel-bg-btn-hover)}
+.btn[disabled]{background:#160c00;border-color:#3a2400;color:var(--text-dim);cursor:default}
+.btn-red{border-color:#aa3020;background:#380e00;color:#ffb090}
+.btn-red:hover:not([disabled]){background:#581800}
+.btn-red[disabled]{background:#160600;border-color:#3a1a10;color:#6a3020}
+.btn-orange{border-color:#cc6600;background:#3a1800;color:#ffaa55}
+.btn-orange:hover:not([disabled]){background:#5a2800}
+.btn-orange[disabled]{background:#160800;border-color:#4a2800;color:#6a4020}
+
+/* War-gated attack buttons (diplomacy-refinement R3): the lock must WIN over
+   every variant's class colours and inline styles — hence !important. The
+   short reason is written into the label; this just makes it read as locked. */
+.btn.army-btn--warlock,
+.btn.army-btn--warlock:hover {
+  background: #14100a !important;
+  border-color: #3a3020 !important;
+  color: #6a5c40 !important;
+  cursor: not-allowed !important;
+  box-shadow: none !important;
+}
+
+/* ── UI scale (Settings → Display) ──────────────────────────────────────── */
+/* A dialog zooms its card, not its root: the root fills the screen (it holds the dim, and
+   takes the clicks around the card), and a zoomed root no longer covers it. The nav panels,
+   the general's profile and the occupation card zoom their own cards to fit the window, so
+   they keep the UI scale on the root. The Main Menu zooms its own card (dialogs.css). */
+#topbar,
+#log,
+#unit-stat-panel-root,
+#city-nav-sidebar,
+#army-nav-sidebar,
+#missions-modal,
+#politics-modal-root,
+#factions-modal,
+#appoint-general-modal > .ii-modal__card,
+#merc-picker-modal > .ii-modal__card,
+#army-deploy-modal > .ii-modal__card,
+#transfer-modal > .ii-modal__card,
+#fleet-launch-modal > .ii-modal__card,
+#settlement-modal,
+#general-profile,
+#idle-warning-modal > .ii-modal__card,
+/* Battle overlays that scale (#battle-hud scales itself in battle-hud.css; the result card,
+   .brc__inner, there too). */
+#omen-wheel-root {
+  zoom: var(--ui-scale, 1);
+}
+/* Skipped: the rite's words gone at once, the camp there till the field is made (omen-camp.js whenReady). */
+#omen-wheel-root.is-leaving > * { visibility: hidden; }
+
+/* ── ASSAULT CHOOSER (combined-stack-attack) ──────────────────────────────────
+   Solo vs combined assault when several armies share a tile.
+   docs/features/Implemented/combined-stack-attack.md */
+.assault-overlay {
+  position: fixed; inset: 0; z-index: var(--z-modal);
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(0, 0, 0, 0.72);
+}
+.assault-card {
+  width: min(460px, 92vw); max-height: 86vh; overflow-y: auto;
+  background: var(--panel-bg-dark); color: var(--text-muted);
+  border: 1px solid var(--accent-gold-border);
+  border-radius: 8px; padding: var(--space-lg, 16px);
+  font-family: var(--font-serif); box-shadow: var(--shadow-md, 0 8px 32px rgba(0,0,0,0.7));
+}
+.assault-card__title {
+  margin: 0 0 6px; font-size: 15px; letter-spacing: 1px;
+  color: var(--accent-gold-soft);
+}
+.assault-card__lead { margin: 0 0 var(--space-md); font-size: 11px; line-height: 1.5; }
+.assault-rows { display: flex; flex-direction: column; gap: 6px; }
+.assault-row {
+  display: flex; align-items: center; gap: 9px; cursor: pointer;
+  padding: 8px 10px; border-radius: 5px;
+  border: 1px solid var(--accent-bronze-dark, var(--accent-bronze-deep));
+  background: rgba(0, 0, 0, 0.25); transition: border-color 0.15s ease, background 0.15s ease;
+}
+.assault-row:hover { border-color: var(--accent-bronze, var(--accent-gold-border)); }
+.assault-row--on { border-color: var(--accent-gold); background: rgba(60, 40, 0, 0.45); }
+.assault-row__body { display: flex; flex-direction: column; gap: 2px; }
+.assault-row__name { font-size: 12px; color: var(--accent-gold-soft); }
+.assault-row__comp { font-size: 10px; color: var(--text-dim, var(--text-faint)); }
+.assault-total {
+  margin-top: var(--space-md); padding-top: 8px; font-size: 11px;
+  border-top: 1px solid var(--accent-bronze-dark, var(--accent-bronze-deep));
+}
+.assault-total b { color: var(--accent-gold-soft); }
+/* .btn carries width:100%, which becomes each button's flex-basis — Cancel then
+   claimed the row and squeezed the primary action onto three lines. Reset the
+   width and size them explicitly: the assault button owns the row, Cancel takes
+   only what its label needs. */
+.assault-actions { display: flex; gap: 8px; margin-top: var(--space-md); align-items: stretch; }
+.assault-actions .btn { width: auto; margin: 0; }
+.assault-btn--go { flex: 1 1 auto; padding: 10px 14px; white-space: nowrap; cursor: pointer; }
+.assault-btn--cancel {
+  flex: 0 0 auto; padding: 10px 18px; white-space: nowrap; cursor: pointer;
+  background: transparent; border-color: var(--accent-bronze-dark, var(--accent-bronze-deep));
+  color: var(--text-dim, var(--text-faint));
+}
+.assault-btn--cancel:hover:not([disabled]) { border-color: var(--accent-bronze, var(--accent-gold-border)); color: var(--accent-gold-soft); background: transparent; }
+
+/* ── The "?" beside what it explains (js/help-marks.js, II.help) ──────────────────
+   Panels carry state and verbs; a rule, a breakdown or a description sits behind a small ?
+   that opens on hover, focus or a tap. Its tip is copied into one floating bubble. */
+.ii-q {
+  display: inline-flex; align-items: center; justify-content: center; flex: none;
+  width: 14px; height: 14px; margin-left: 5px; vertical-align: 1px; border-radius: 50%;
+  font: bold 9px/1 var(--font-serif); color: var(--text-faint);
+  border: 1px solid var(--accent-bronze-deep); cursor: help;
+}
+.ii-q:hover, .ii-q:focus-visible { color: var(--accent-gold-bright); border-color: var(--accent-gold); outline: none; }
+.ii-q__tip { display: none; }
+.ii-help-tip {
+  position: fixed; z-index: var(--z-help); max-width: 260px; padding: 8px 10px;
+  font: 11.5px/1.45 var(--font-serif); color: var(--text-muted); pointer-events: none;
+  background: var(--surface-solid); border: 1px solid var(--tip-border); border-radius: 5px; box-shadow: var(--tip-shadow);
+}
+.ii-help-tip[hidden] { display: none; }
+.ii-help-tip b { font-weight: normal; color: var(--text-title); }
+/* a breakdown: label, value — a grid of rows (its sum is the figure beside the ?); a note under a rule */
+.ii-help-tip .help-rows { display: grid; grid-template-columns: 1fr auto; column-gap: 14px; margin-top: 4px; }
+.ii-help-tip .help-rows > :nth-child(even) { text-align: right; color: var(--text-cream); }
+.ii-help-tip .help-note { margin-top: 4px; padding-top: 3px; border-top: 1px solid var(--tip-rule); }

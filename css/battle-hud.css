@@ -1,0 +1,974 @@
+/* ── Battle HUD (battle-graphics-v2 Phase 7) ──────────────────────────────────
+   Floats over the full-window battle canvas: a banner top-centre (names, the
+   two-sided morale bar, the phase ribbon) with the log line under it, a column
+   in each top corner (a chip over a collapsible side card) and the command dock
+   bottom-centre. Land and naval share it; js/battle-hud.js fills it.
+   Faction colours arrive as custom properties on #battle-hud (--atk-c,
+   --atk-light, --atk-dot and the --def-* three); bar fills as --fill (0–100).
+   The canvas fills the area, but the armies' field stops --bhud-band above the
+   bottom (battle.js / battle-naval.js read the token): the dock sits on ground
+   no man can reach.
+   ───────────────────────────────────────────────────────────────────────────── */
+
+#battle-hud {
+  --bhud-scale: calc(var(--ui-scale, 1) * var(--ui-fit, 1));   /* the window fit: tokens.css */
+  position: absolute;
+  inset: 0;
+  zoom: var(--bhud-scale);
+  z-index: var(--z-battle-hud);
+  pointer-events: none;
+  font-family: var(--font-serif);
+  color: var(--text-main);
+  transition: opacity 0.6s ease;
+}
+#battle-hud [hidden] { display: none; }
+/* F6 — the opening (battle-march.js): the HUD waits in the camp and on the march until the
+   lines are formed, then fades in; meanwhile Skip sits in the corner. */
+#battlearea.battle-opening #battle-hud { opacity: 0; visibility: hidden; }
+.battle-skip {
+  position: absolute;
+  right: calc(var(--bhud-edge) + max(var(--safe-right), var(--safe-corner)));   /* clear of the screen's corner */
+  bottom: var(--bhud-edge);
+  z-index: var(--z-battle-hud);
+  padding: 9px 18px;
+  background: var(--bhud-panel);
+  border: 2px solid var(--bhud-frame);
+  border-radius: 2px;
+  box-shadow: inset 0 0 0 1px var(--bhud-frame-hi), var(--bhud-drop);
+  color: var(--accent-gold-bright);
+  font-family: var(--font-serif);
+  font-size: 13px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.battle-skip:hover { border-color: var(--accent-gold); }
+.battle-skip { transform: scale(var(--ui-fit, 1)); transform-origin: 100% 100%; }
+body.is-touch-build .battle-skip { transform: scale(var(--bhud-touch-zoom)); }
+/* (in itch.io's page: its fullscreen button is 30px, 8px off this corner — embed.js) */
+.is-framed body:not(.is-touch-build) .battle-skip { right: calc(var(--bhud-edge) + 40px); }
+body.battle-result-visible #battle-hud,
+#battle-hud.bhud--over { display: none; }
+
+/* ── Shared frame ─────────────────────────────────────────────────────────── */
+.bhud__chip,
+.bhud__banner,
+.bhud__card,
+.bhud__dock {
+  background: var(--bhud-panel);
+  border: 2px solid var(--bhud-frame);
+  border-radius: 2px;
+  box-shadow: inset 0 0 0 1px var(--bhud-frame-hi), var(--bhud-drop);
+  pointer-events: auto;
+}
+
+/* ── Top row: corner columns around the banner ───────────────────────────── */
+/* Each column keeps clear of a rounded screen corner and of a camera cut-out on its side
+   (tokens.css; #battle-hud zooms by --bhud-scale). */
+.bhud__top {
+  position: absolute;
+  top: var(--bhud-edge);
+  left: calc(var(--bhud-edge) + max(var(--safe-left), var(--safe-corner)) / var(--bhud-scale));
+  right: calc(var(--bhud-edge) + max(var(--safe-right), var(--safe-corner)) / var(--bhud-scale));
+  display: grid;
+  grid-template-columns: var(--bhud-col-w) 1fr var(--bhud-col-w);
+  align-items: start;
+  gap: var(--space-sm);
+}
+.bhud__col {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+/* Sim controls: three framed buttons, the dock's look */
+.bhud__sim {
+  display: flex;
+  gap: 4px;
+  pointer-events: auto;
+}
+.bhud__btn {
+  flex: 1 1 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 30px;
+  padding: 0 8px;
+  border: 2px solid var(--bhud-frame);
+  border-radius: 2px;
+  background: var(--bhud-panel);
+  box-shadow: inset 0 0 0 1px var(--bhud-frame-hi), var(--bhud-drop);
+  color: var(--accent-gold-soft);
+  font-family: var(--font-serif);
+  font-size: 12px;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.bhud__btn:hover { background: var(--panel-bg-btn); border-color: var(--accent-bronze); }
+.bhud__btn.is-on { border-color: var(--fx-gain); color: var(--fx-gain); }
+.bhud__btn--retreat { color: var(--bhud-danger-text); }
+.bhud__btn--retreat:hover,
+.bhud__btn--retreat.is-armed { background: var(--bhud-danger-bg); border-color: var(--bhud-danger); color: var(--text-main); }
+
+/* Terrain / season / timer chip */
+.bhud__field {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  column-gap: var(--space-sm);
+  padding: 5px 9px;
+}
+.bhud__field-name {
+  font-size: 12px;
+  font-weight: bold;
+  letter-spacing: 1px;
+  color: var(--accent-gold-soft);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bhud__field-desc {
+  grid-column: 1 / -1;
+  font-size: 10px;
+  font-style: italic;
+  color: var(--text-faint);
+}
+/* The terrain's effects as chips (battle-hud.js battleHudTerrainFx). */
+.bhud__field-desc--fx {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  margin-top: 4px;
+  font-style: normal;
+}
+.bhud__timer {
+  grid-row: 1;
+  grid-column: 2;
+  font-size: 12px;
+  font-weight: bold;
+  color: var(--text-cream);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Banner, with the log line hanging under it ───────────────────────────── */
+.bhud__mid {
+  justify-self: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(620px, 100%);
+}
+.bhud__banner {
+  width: 100%;
+  padding: 6px 12px 5px;
+}
+.bhud__sides {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 10px;
+}
+.bhud__name {
+  min-width: 0;
+  font-size: 15px;
+  font-weight: bold;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  text-shadow: var(--bhud-text-shadow);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bhud__name--atk { text-align: right; color: var(--atk-light, var(--accent-gold-soft)); }
+.bhud__name--def { text-align: left; color: var(--def-light, var(--accent-gold-soft)); }
+
+/* Two-sided morale bar: each side fills outward from the crest. */
+.bhud__morale {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.bhud__mor-num {
+  min-width: 22px;
+  font-size: 12px;
+  font-weight: bold;
+  color: var(--text-cream);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.bhud__mor-track {
+  display: flex;
+  width: 104px;
+  height: 10px;
+  padding: 1px;
+  background: var(--bhud-panel-solid);
+  border: 1px solid var(--accent-bronze-deep);
+  contain: strict;            /* its size is its own: the fill's sliding width lays out this track alone, not the HUD */
+}
+.bhud__mor-track--atk { justify-content: flex-end; }
+.bhud__mor-fill {
+  width: calc(var(--fill, 100) * 1%);
+  height: 100%;
+  background: var(--side-c);
+  box-shadow: inset 0 2px 0 var(--bhud-sheen);
+  transition: width 0.3s, background-color 0.4s;
+}
+.bhud__mor-track--atk .bhud__mor-fill { --side-c: var(--atk-c, var(--accent-bronze)); }
+.bhud__mor-track--def .bhud__mor-fill { --side-c: var(--def-c, var(--accent-bronze)); }
+.bhud__mor-fill.is-warn { background: var(--bhud-mor-warn); }
+.bhud__mor-fill.is-danger { background: var(--bhud-mor-danger); animation: bhud-danger 0.8s steps(2) infinite; }
+@keyframes bhud-danger { 50% { opacity: 0.55; } }
+.bhud__crest {
+  width: 10px;
+  height: 10px;
+  background: var(--accent-gold);
+  border: 1px solid var(--bhud-frame);
+  transform: rotate(45deg);
+}
+/* Each side's bar with its band word under it (battle-morale.js bands). A start
+   above 100 fills the bar and lights a gold mark at its outer end. */
+.bhud__mor-side {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.bhud__mor-side--atk { align-items: flex-end; }
+.bhud__mor-side--def { align-items: flex-start; }
+.bhud__band {
+  min-height: 8px;
+  font-size: 8px;
+  line-height: 1;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+.bhud__band[data-band="shaken"] { color: var(--bhud-mor-warn); }
+.bhud__band[data-band="wavering"],
+.bhud__band[data-band="broken"] { color: var(--bhud-mor-danger); }
+.bhud__mor-track { position: relative; }
+.bhud__mor-track.is-over::after {
+  content: "";
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 3px;
+  background: var(--accent-gold-bright);
+  box-shadow: 0 0 6px var(--bhud-glow);
+}
+.bhud__mor-track--atk.is-over::after { left: -3px; }
+.bhud__mor-track--def.is-over::after { right: -3px; }
+[data-mortip] { cursor: help; }
+
+/* The morale breakdown: opens under the banner while a side's morale is hovered
+   (long-pressed on touch), on that side's half. */
+.bhud__banner { position: relative; }
+.bhud__mortip {
+  position: absolute;
+  top: calc(100% + 4px);
+  min-width: 200px;
+  padding: 6px 10px 5px;
+  background: var(--bhud-panel);
+  border: 2px solid var(--bhud-frame);
+  border-radius: 2px;
+  box-shadow: inset 0 0 0 1px var(--bhud-frame-hi), var(--bhud-drop);
+  font-size: 11px;
+  pointer-events: none;
+}
+.bhud__mortip[data-side="atk"] { left: 0; }
+.bhud__mortip[data-side="def"] { right: 0; }
+.bhud__mortip-head {
+  margin-bottom: 3px;
+  font-size: 9px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--accent-gold-soft);
+}
+.bhud__mortip-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 18px;
+  color: var(--text-faint);
+  font-variant-numeric: tabular-nums;
+}
+.bhud__mortip-row--sum {
+  margin: 2px 0;
+  padding-top: 2px;
+  border-top: 1px solid var(--rule-faint);
+  color: var(--text-cream);
+}
+.bhud__mortip-up { color: var(--fx-gain); }
+.bhud__mortip-down { color: var(--fx-loss); }
+
+/* Phase ribbon */
+.bhud__phases {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  margin: 4px 0 0;
+  padding: 3px 0 0;
+  list-style: none;
+  border-top: 1px solid var(--rule-faint);
+  font-size: 9px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+.bhud__phase { padding: 1px 6px; color: var(--text-dim); }
+.bhud__phase + .bhud__phase::before { content: "›"; margin: 0 6px 0 -6px; color: var(--accent-bronze-deep); }
+.bhud__phase.done { color: var(--text-brown); }
+.bhud__phase.active { color: var(--accent-gold-soft); }
+
+/* ── Side cards ───────────────────────────────────────────────────────────── */
+.bhud__card { padding: 0; overflow: hidden; }
+.bhud__card--atk { --c: var(--atk-c, var(--accent-bronze)); --light: var(--atk-light, var(--accent-gold-soft)); --dot: var(--atk-dot, var(--accent-bronze-soft)); }
+.bhud__card--def { --c: var(--def-c, var(--accent-bronze)); --light: var(--def-light, var(--accent-gold-soft)); --dot: var(--def-dot, var(--accent-bronze-soft)); }
+.bhud__card { border-top-color: var(--c); }
+
+.bhud__card-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  width: 100%;
+  padding: 6px 8px;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.bhud__comp {
+  flex: 1;
+  display: flex;
+  height: 10px;
+  padding: 1px;
+  background: var(--bhud-panel-solid);
+  border: 1px solid var(--accent-bronze-deep);
+  contain: strict;            /* its size never comes from the segments: their sliding widths lay out this bar alone */
+}
+.bhud__comp-seg {
+  flex: 0 0 calc(var(--fill, 0) * 1%);
+  height: 100%;
+  transition: flex-basis 0.4s ease;
+}
+.bhud__comp-seg[data-row="hinf"] { background: var(--c); }
+.bhud__comp-seg[data-row="linf"] { background: var(--light); opacity: 0.82; }
+.bhud__comp-seg[data-row="cav"]  { background: var(--light); }
+.bhud__comp-seg[data-row="arc"]  { background: var(--dot); }
+.bhud__comp-seg[data-row="spec"] { background: var(--accent-gold); }
+.bhud__comp-seg.is-loss { animation: bhud-loss 0.42s ease-out; }
+@keyframes bhud-loss {
+  0%   { filter: brightness(2.1); }
+  100% { filter: brightness(1); }
+}
+.bhud__kills {
+  min-width: 34px;
+  font-size: 15px;
+  font-weight: bold;
+  color: var(--light);
+  text-align: right;
+  text-shadow: var(--bhud-text-shadow);
+  font-variant-numeric: tabular-nums;
+}
+.bhud__kills-ico { width: 16px; height: 16px; margin-right: 3px; opacity: 0.8; }
+
+.bhud__card-body { padding: 0 8px 7px; }
+.bhud__card-head[aria-expanded="false"] + .bhud__card-body { display: none; }
+
+.bhud__rows,
+.bhud__bonuses {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.bhud__row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 0;
+  font-size: 11px;
+}
+.bhud__row-ico { flex-shrink: 0; color: var(--light); }
+.bhud__row[data-row="hinf"] .bhud__row-ico { color: var(--c); }
+.bhud__row-label { flex: 1; color: var(--text-faint); letter-spacing: 0.5px; }
+.bhud__row-count { font-weight: bold; color: var(--accent-gold-soft); font-variant-numeric: tabular-nums; }
+
+/* The orders' effects: a chip each, gain or cost, with a pixel arrow. */
+.bhud__orders:not(:empty) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  margin-top: 5px;
+  padding-top: 5px;
+  border-top: 1px solid var(--rule-faint);
+}
+.bhud__fx {
+  --tone: var(--fx-gain);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px 2px 5px;
+  border: 1px solid color-mix(in srgb, var(--tone) 50%, transparent);
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--tone) 12%, transparent);
+  font-size: 10px;
+  line-height: 1.2;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+.bhud__fx--bad { --tone: var(--fx-loss); }
+.bhud__fx::before {
+  content: "";
+  width: 6px;
+  height: 4px;
+  background: var(--tone);
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+.bhud__fx--bad::before { transform: rotate(180deg); }
+/* Even-handed effects (terrain on both sides): gold, the arrow following the sign. */
+.bhud__fx--even { --tone: var(--accent-gold-soft); }
+.bhud__fx--down::before { transform: rotate(180deg); }
+.bhud__fx-v {
+  color: var(--tone);
+  font-variant-numeric: tabular-nums;
+}
+.bhud__omen,
+.bhud__general {
+  margin-top: 5px;
+  padding-top: 5px;
+  border-top: 1px solid var(--rule-faint);
+  font-size: 11px;
+}
+.bhud__general-name { color: var(--accent-gold-soft); font-weight: bold; }
+.bhud__general-meta { color: var(--text-faint); }
+
+.bhud__bonuses:not(:empty) {
+  margin-top: 5px;
+  padding-top: 4px;
+  border-top: 1px solid var(--rule-faint);
+}
+.bhud__bonus { font-size: 9.5px; line-height: 1.6; color: var(--accent-bronze-soft); }
+.bhud__bonus--loss { color: var(--fx-loss); }
+.bhud__bonus--gold { color: var(--accent-gold-warm); }
+
+/* ── Log: two plaques under the banner, the newest on top and the one before it
+   dimmed below. A new line fades in; a line fades out once it has been up a
+   while (battle-hud.js paces them). ──────────────────────────────────────── */
+.bhud__log {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  max-width: 88%;
+  margin-top: 6px;
+}
+.bhud__log-line {
+  max-width: 100%;
+  padding: 3px 16px 4px;
+  background: var(--bhud-panel);
+  border: 1px solid var(--accent-bronze-deep);
+  border-radius: 2px;
+  box-shadow: var(--bhud-drop);
+  color: var(--blog-c, var(--accent-bronze-soft));
+  font-size: 12px;
+  line-height: 1.45;
+  text-align: center;
+  text-shadow: var(--bhud-text-shadow);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: opacity 0.6s;
+  animation: bhud-log-in 0.35s ease-out;
+}
+.bhud__log-line + .bhud__log-line { opacity: 0.6; }
+.bhud__log-line.is-gone { opacity: 0; }
+@keyframes bhud-log-in {
+  from { opacity: 0; }
+}
+
+/* ── Command dock ─────────────────────────────────────────────────────────── */
+.bhud__dock {
+  position: absolute;
+  left: 50%;
+  bottom: var(--bhud-band-pad);
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  height: calc(var(--bhud-band) - 2 * var(--bhud-band-pad));
+  padding: 0 14px;
+  max-width: calc(100% - 2 * var(--bhud-edge));
+  box-sizing: border-box;
+}
+.bhud__group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+.bhud__group-label {
+  font-size: 9px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--text-brown);
+}
+.bhud__seg { display: flex; gap: 4px; }
+.bhud__seg-btn {
+  min-width: 92px;
+  padding: 7px 12px;
+  border: 1px solid var(--accent-bronze-deep);
+  border-radius: 2px;
+  background: var(--bhud-panel-solid);
+  color: var(--text-faint);
+  font-family: var(--font-serif);
+  font-size: 12px;
+  letter-spacing: 1px;
+  cursor: pointer;
+}
+.bhud__seg-btn:hover:not(.active):not(:disabled) { background: var(--panel-bg-btn); color: var(--accent-bronze-soft); }
+.bhud__seg-btn.active {
+  background: var(--bhud-btn-on);
+  border-color: var(--accent-gold-soft);
+  color: var(--accent-gold-soft);
+  box-shadow: inset 0 0 0 1px var(--bhud-frame-hi), 0 0 8px var(--bhud-glow);
+}
+.bhud__seg-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+/* Rally: one gold button, only while the side holds a charge. */
+.bhud__rally {
+  border-color: var(--accent-gold-soft);
+  color: var(--accent-gold-bright);
+  box-shadow: inset 0 0 0 1px var(--bhud-frame-hi), 0 0 8px var(--bhud-glow);
+}
+/* Engine v2's stratagems after it (battle-hud.js setBattleHudStratagems): ready as any button;
+   timed and running, lit, its time a gold rule draining under its name; conditional and armed,
+   a dashed gold edge until its moment comes. Spent, it leaves the dock. */
+.bhud__strat { position: relative; min-width: 0; }
+.bhud__strat.is-active { background: var(--bhud-btn-on); border-color: var(--accent-gold-soft); color: var(--accent-gold-soft); }
+.bhud__strat.is-armed { border-style: dashed; border-color: var(--accent-gold-soft); color: var(--accent-gold-soft); cursor: default; }
+.bhud__strat-time {
+  display: none;
+  position: absolute;
+  left: 3px;
+  right: 3px;
+  bottom: 2px;
+  height: 2px;
+  background: var(--accent-gold-soft);
+  transform: scaleX(var(--left, 1));
+  transform-origin: 0 50%;
+}
+.bhud__strat.is-active .bhud__strat-time { display: block; }
+.bhud__group-label .ii-q { width: 12px; height: 12px; font-size: 8px; letter-spacing: 0; }
+/* The group's ?: a row a stratagem — its name, what it does, when it acts. */
+.ii-help-tip:has(.strat-tip) { max-width: 540px; }
+.strat-tip { display: grid; grid-template-columns: auto 1fr auto; gap: 6px 14px; align-items: baseline; }
+.strat-tip__name { font-size: 13px; color: var(--accent-gold-soft); white-space: nowrap; }
+.strat-tip__does { font-size: 12px; color: var(--text-cream); }
+.strat-tip__when { font-size: 9px; letter-spacing: 2px; text-transform: uppercase; color: var(--text-faint); white-space: nowrap; }
+/* The enemy's, scouted, in its card: grey words; a spent one struck through. */
+.bhud__foe-strats { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; margin-top: 4px; font-size: 9.5px; color: var(--text-muted); }
+.bhud__foe-strats .bhud__group-label { letter-spacing: 2px; }
+.bhud__foe-strat.is-spent { text-decoration: line-through; opacity: 0.5; }
+
+/* ── Centre overlays: reforming, the charge ──────────────────────────────── */
+.bhud__reforming {
+  position: absolute;
+  top: 42%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  padding: 10px 24px;
+  background: var(--bhud-panel);
+  border: 2px solid var(--accent-gold-soft);
+  color: var(--accent-gold-soft);
+  font-size: 16px;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  box-shadow: var(--bhud-drop);
+  animation: bhud-reform 0.6s ease-in-out infinite alternate;
+}
+@keyframes bhud-reform {
+  from { opacity: 0.85; box-shadow: var(--bhud-drop), 0 0 12px var(--bhud-glow); }
+  to   { opacity: 1;    box-shadow: var(--bhud-drop), 0 0 24px var(--bhud-glow); }
+}
+.bhud__charge {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--bhud-band) + 14px);
+  transform: translateX(-50%);
+  padding: 13px 44px;
+  border: 2px solid var(--accent-gold);
+  border-radius: 2px;
+  background: linear-gradient(180deg, var(--panel-bg-btn), var(--panel-bg-dark));
+  color: var(--accent-gold-bright);
+  font-family: var(--font-serif);
+  font-size: 14px;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  pointer-events: auto;
+  box-shadow: inset 0 0 0 1px var(--bhud-frame-hi), var(--bhud-drop), 0 0 28px var(--bhud-glow);
+  transition: letter-spacing 0.12s, box-shadow 0.12s;
+}
+.bhud__charge .roman-ico { margin-right: 12px; vertical-align: -3px; }
+.bhud__charge:hover { letter-spacing: 5px; background: linear-gradient(180deg, var(--panel-bg-btn-hover), var(--panel-bg-btn)); }
+.bhud__charge:active { transform: translate(-50%, 1px); }
+
+/* ── Result card (land and naval) ─────────────────────────────────────────── */
+.brc {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2vh 0;
+  background: var(--brc-scrim);
+  font-family: var(--font-serif);
+  opacity: 0;
+  transition: opacity 0.9s ease;
+}
+.brc[hidden] { display: none; }
+.brc.is-shown { opacity: 1; }
+/* The card zooms with the UI, not .brc: a zoomed .brc would shrink its scrim off the screen. */
+.brc__inner {
+  zoom: calc(var(--ui-scale, 1) * var(--bhud-touch-zoom));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: min(860px, 92%);
+  padding: 0 16px;
+}
+.brc__banner {
+  --tone: var(--brc-win);
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px 24px 11px;
+  text-align: center;
+  background: var(--brc-win-bg);
+  border: 2px solid var(--tone);
+  border-radius: 2px;
+  box-shadow: inset 0 0 0 1px var(--bhud-frame-hi), var(--bhud-drop), var(--shadow-md);
+}
+.brc--loss .brc__banner { --tone: var(--brc-loss); background: var(--brc-loss-bg); }
+.brc__title {
+  color: var(--tone);
+  font-size: 38px;
+  font-weight: bold;
+  letter-spacing: 7px;
+  text-transform: uppercase;
+  text-shadow: var(--bhud-text-shadow);
+}
+.brc__subtitle { margin-top: 2px; font-size: 14px; color: var(--text-warm); }
+.brc__honor { margin-top: 2px; font-size: 13px; font-style: italic; color: var(--text-faint); }
+
+.brc__sides {
+  display: flex;
+  gap: 14px;
+  width: 100%;
+  justify-content: center;
+}
+.brc__side {
+  flex: 1;
+  max-width: 380px;
+  padding: 12px 16px;
+  background: var(--bhud-panel-solid);
+  border: 2px solid var(--bhud-frame);
+  border-top-color: var(--side-c, var(--bhud-frame));
+  border-radius: 2px;
+  box-shadow: inset 0 0 0 1px var(--bhud-frame-hi), var(--bhud-drop);
+}
+.brc__side-name {
+  margin: 0 0 8px;
+  padding-bottom: 7px;
+  border-bottom: 1px solid var(--rule-faint);
+  text-align: center;
+  font-size: 16px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--side-light, var(--accent-gold-soft));
+  text-shadow: var(--bhud-text-shadow);
+}
+.brc__row {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 4px 0;
+  border-bottom: 1px dashed var(--rule-faint);
+  font-size: 13px;
+}
+.brc__row:last-child { border-bottom: none; }
+.brc__row-label { color: var(--text-faint); }
+.brc__row-val { color: var(--text-cream); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.brc__row-val--good { color: var(--fx-gain); }
+.brc__row-val--warn { color: var(--bhud-mor-warn); }
+.brc__row-val--bad  { color: var(--fx-loss); }
+
+.brc__tiers {
+  width: 100%;
+  max-width: 720px;
+  box-sizing: border-box;
+  padding: 10px 16px;
+  background: var(--brc-tier-bg);
+  border: 1px solid var(--brc-tier-edge);
+  border-radius: 2px;
+  box-shadow: var(--bhud-drop);
+  text-align: center;
+}
+.brc__tiers-title { font-size: 16px; font-weight: bold; letter-spacing: 1px; color: var(--brc-tier-title); }
+.brc__tiers-sub { margin: 2px 0 8px; font-size: 10px; line-height: 1.4; color: var(--brc-tier-dim); }
+.brc__tiers-lines {
+  margin-bottom: 6px;
+  padding: 7px 10px;
+  background: var(--brc-tier-well);
+  border: 1px solid var(--brc-tier-edge);
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--brc-tier-text);
+  text-align: left;
+}
+.brc__tiers-hint { font-size: 9px; font-style: italic; line-height: 1.35; color: var(--brc-tier-faint); }
+
+.brc__context { font-size: 11px; letter-spacing: 1px; color: var(--text-faint); text-shadow: var(--bhud-text-shadow); }
+.brc__continue {
+  padding: 13px 50px;
+  border: 2px solid var(--accent-gold);
+  border-radius: 2px;
+  background: linear-gradient(180deg, var(--panel-bg-btn), var(--panel-bg-dark));
+  color: var(--accent-gold-bright);
+  font-family: var(--font-serif);
+  font-size: 14px;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: inset 0 0 0 1px var(--bhud-frame-hi), var(--bhud-drop), 0 0 28px var(--bhud-glow);
+  transition: letter-spacing 0.12s, box-shadow 0.12s;
+}
+.brc__continue:hover { letter-spacing: 5px; background: linear-gradient(180deg, var(--panel-bg-btn-hover), var(--panel-bg-btn)); }
+.brc__continue:active { transform: translateY(1px); }
+/* A custom battle's two: as wide as the two sides above them, half each */
+.brc__actions { display: flex; justify-content: center; gap: 14px; width: 100%; max-width: 774px; }
+.brc__actions > :not([hidden]) + * , .brc__actions > #brc-other:not([hidden]) { flex: 1 1 0; padding-inline: 12px; }
+
+/* ── Smaller windows ──────────────────────────────────────────────────────── */
+/* Up to 1,900 px wide — the phone's 1,800 included, by size and not by touch — the dock is
+   compact: each button as wide as its words (battle-engine-v2.md §16a). */
+@media (max-width: 1900px) {
+  .bhud__dock { gap: 12px; padding: 0 10px; }
+  .bhud__group { gap: 2px; }
+  .bhud__seg-btn { min-width: 0; padding: 5px 8px; font-size: 11px; letter-spacing: 0.5px; }
+}
+@media (max-width: 1100px) {
+  .bhud__mor-track { width: 72px; }
+  .brc__title { font-size: 30px; letter-spacing: 5px; }
+}
+
+/* ── Touch build: the same HUD, scaled for the 1,800px virtual viewport ──── */
+body.is-touch-build #battle-hud {
+  --bhud-scale: calc(var(--ui-scale, 1) * var(--bhud-touch-zoom));
+}
+body.is-touch-build #battle-hud button {
+  touch-action: manipulation;
+  user-select: none;
+}
+body.is-touch-build .bhud__btn:active,
+body.is-touch-build .bhud__seg-btn:active { filter: brightness(1.2); }
+/* The result card: centred on the short landscape screen, scaled like the HUD. */
+body.is-touch-build .brc { overflow-y: auto; }
+body.is-touch-build .brc__continue { touch-action: manipulation; }
+
+/* ── Moments (engine v2, battle-sim-ui.js) ────────────────────────────────── */
+/* The player's moments on the field: a pill over its spot on a short stem — red for a
+   threat, gold for a chance — and, while one is open, its answers beside it. A layer of
+   its own over the canvas, at the HUD's size (transform, so its spot is the field's). */
+.bmo {
+  --bmo-scale: calc(var(--ui-scale, 1) * var(--ui-fit, 1));
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-battle-hud);
+  pointer-events: none;
+  font-family: var(--font-serif);
+  transition: opacity 0.6s ease;
+}
+body.is-touch-build .bmo { --bmo-scale: calc(var(--ui-scale, 1) * var(--bhud-touch-zoom)); }
+/* The plan's marks and the general's wait out the opening's march with the HUD: the lines
+   aren't formed yet (battle-march.js). */
+#battlearea.battle-opening .bmo,
+/* Paused, the field is yours to look at: the marks go, the field's and the storm's. */
+#battlearea.battle-paused .bmo,
+#battlearea.battle-paused .sb-mk { opacity: 0; visibility: hidden; }
+.bmo__mark {
+  position: absolute;
+  left: var(--mx);
+  top: var(--my);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  transform: translate(-50%, -100%) scale(var(--bmo-scale));
+  transform-origin: 50% 100%;
+  pointer-events: auto;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+}
+.bmo__pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px 4px 7px;
+  border-radius: 12px;
+  background: var(--bhud-panel);
+  font-size: 12px;
+  letter-spacing: 1px;
+  white-space: nowrap;
+  box-shadow: var(--bhud-drop);
+}
+.bmo__stem { width: 2px; height: 14px; }
+.bmo__ico { display: inline-block; width: 10px; height: 10px; }
+.bmo__mark--threat .bmo__pill { border: 1.5px solid var(--bhud-danger); color: var(--bhud-danger-text); }
+.bmo__mark--threat .bmo__stem,
+.bmo__mark--threat .bmo__ico { background: var(--bhud-danger); }
+.bmo__mark--threat .bmo__ico { clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+/* The threat's pulse fades a drawn glow (opacity stays off the main thread; a growing box-shadow
+   repainted the battle's page every frame for as long as the mark stood). */
+.bmo__mark--threat:not(.is-open) .bmo__pill { position: relative; }
+.bmo__mark--threat:not(.is-open) .bmo__pill::after {
+  content: ""; position: absolute; inset: -1.5px; border-radius: inherit; pointer-events: none;
+  box-shadow: 0 0 12px var(--bhud-danger); opacity: 0;
+  animation: bmo-pulse 1.2s ease-in-out infinite alternate;
+}
+.bmo__mark--chance .bmo__pill { border: 1.5px solid var(--accent-gold-soft); color: var(--accent-gold-soft); }
+.bmo__mark--chance .bmo__stem,
+.bmo__mark--chance .bmo__ico { background: var(--accent-gold-soft); }
+.bmo__mark--chance .bmo__ico { clip-path: polygon(0 0, 100% 50%, 0 100%); }
+.bmo__mark.is-open .bmo__pill { background: var(--bhud-btn-on); }
+/* The plan before the charge (battle-engine-v2.md §15): the player's in gold and still, the
+   enemy's (scouted) quiet and read-only. */
+.bmo__mark--plan .bmo__pill { border: 1.5px solid var(--accent-gold-soft); color: var(--accent-gold-soft); }
+.bmo__mark--plan .bmo__stem,
+.bmo__mark--plan .bmo__ico { background: var(--accent-gold-soft); }
+.bmo__mark--plan .bmo__ico { clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+/* The general's mark (battle-sim-general.js) is the plan's; leading, his time a gold rule draining
+   under its words, as a timed stratagem's; wounded, the enemy's grey. */
+.bmo__mark--plan .bmo__pill { position: relative; }
+.bmo__time {
+  display: none;
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 2px;
+  height: 2px;
+  background: var(--accent-gold-soft);
+  transform: scaleX(var(--left, 1));
+  transform-origin: 0 50%;
+}
+.bmo__mark.is-leading .bmo__time { display: block; }
+.bmo__ans .ii-q { align-self: center; margin: 0 2px 0 4px; }
+.bmo__mark--foe { cursor: default; }
+.bmo__mark--foe .bmo__pill { border: 1.5px solid var(--text-muted); color: var(--text-muted); }
+.bmo__mark--foe .bmo__stem,
+.bmo__mark--foe .bmo__ico { background: var(--text-muted); }
+.bmo__mark--foe .bmo__ico { clip-path: circle(50%); }
+@keyframes bmo-pulse {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+.bmo__ans {
+  position: absolute;
+  left: var(--mx);
+  top: var(--my);
+  display: flex;
+  gap: 4px;
+  padding: 5px;
+  background: var(--bhud-panel);
+  border: 2px solid var(--bhud-frame);
+  border-radius: 2px;
+  box-shadow: inset 0 0 0 1px var(--bhud-frame-hi), var(--bhud-drop);
+  transform: translate(36px, -100%) scale(var(--bmo-scale));
+  transform-origin: 0 100%;
+  pointer-events: auto;
+}
+.bmo__ans[hidden] { display: none; }
+/* Choosing the reserve (battle-engine-v2.md §18): while a moment's reserve answers are open, each
+   reserve cohort's name over it; the kind pointed at, the cohort it sends outlined and its way. The
+   guarding horse's mark is the plan's, and does nothing when tapped. */
+.bmo__tag {
+  position: absolute;
+  left: var(--mx);
+  top: var(--my);
+  padding: 1px 7px;
+  border-radius: 8px;
+  background: var(--bhud-panel);
+  border: 1px solid var(--bhud-frame);
+  color: var(--accent-gold-soft);
+  font-size: 11px;
+  letter-spacing: 1px;
+  white-space: nowrap;
+  transform: translate(-50%, -100%) scale(var(--bmo-scale));
+  transform-origin: 50% 100%;
+}
+.bmo__tag[hidden], .bmo__pick[hidden] { display: none; }
+.bmo__pick {
+  position: absolute;
+  left: var(--mx);
+  top: var(--my);
+  width: var(--mw);
+  height: var(--mh);
+  border: 2px dashed var(--accent-gold-soft);
+  background: var(--bhud-pick-fill);
+}
+.bmo__way { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; }
+.bmo__way path { fill: none; stroke: var(--accent-gold-soft); stroke-width: 3; stroke-dasharray: 12 8; }
+.bmo__mark--still { cursor: default; }
+/* Setting up before the charge (battle-engine-v2.md §19, battle-sim-setup.js): a carried cohort's
+   men lift off the field and follow the pointer, faint; its place dimmed and outlined; the cohort
+   under it glows; let go, the carried men settle onto it (or glide home) and fade, and the two
+   cohorts are outlined a moment as they walk to their new places. */
+.bmo__setup { position: absolute; inset: 0; pointer-events: none; }
+.bmo__setup[hidden], .bmo__slot[hidden] { display: none; }
+.bmo__tag.is-on { background: var(--bhud-btn-on); border-color: var(--accent-gold-soft); }
+.bmo__slot {
+  position: absolute;
+  left: var(--mx);
+  top: var(--my);
+  width: var(--mw);
+  height: var(--mh);
+  border: 2px dashed var(--accent-gold-soft);
+  background: var(--bhud-slot-fill);
+}
+.bmo__pick--target { border-style: solid; animation: bmo-target 0.7s ease-in-out infinite alternate; }
+.bmo__pick--done { border-style: solid; animation: bmo-done 0.9s ease-out forwards; }
+@keyframes bmo-target {
+  from { box-shadow: 0 0 0 var(--bhud-glow); }
+  to   { box-shadow: 0 0 14px var(--bhud-glow); }
+}
+@keyframes bmo-done {
+  from { opacity: 1; box-shadow: 0 0 14px var(--bhud-glow); }
+  to   { opacity: 0; box-shadow: 0 0 0 var(--bhud-glow); }
+}
+.bmo__drag {
+  position: absolute;
+  left: var(--mx);
+  top: var(--my);
+  width: var(--mw);
+  height: var(--mh);
+  image-rendering: pixelated;
+  opacity: 0.85;
+  filter: drop-shadow(var(--bhud-drop));
+  transition: transform 140ms ease-out, opacity 140ms ease-out;
+}
+.bmo__drag.is-lifted { transform: translateY(-6px) scale(1.04); opacity: 0.7; }
+.bmo__drag.is-dropping,
+.bmo__drag.is-returning {
+  transform: none;
+  opacity: 0;
+  transition: left 200ms ease-in-out, top 200ms ease-in-out, transform 200ms ease-in-out, opacity 120ms ease-in 100ms;
+}
+.bmo__ans .bhud__seg-btn { min-width: 0; padding: 7px 14px; touch-action: manipulation; }
+
+/* At sea the dock holds Rally alone, when an omen gives one (the sea's own bar is battle-sea-ui.js's). */
+.bhud--naval .bhud__group:not(#bhud-rally) { display: none; }
+.bhud__dock[hidden] { display: none; }
+

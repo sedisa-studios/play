@@ -1,0 +1,28 @@
+#game{position:relative;height:100vh;opacity:0;transition:opacity 1.8s ease;overflow:hidden}
+#topbar{position:absolute;top:10px;left:18px;right:18px;height:62px;background:none;border:none;padding:0;display:block;z-index:var(--z-topbar);pointer-events:none}
+#maparea{position:absolute;inset:0;overflow:hidden;background:var(--bg-main);z-index:1}
+#map-zoom-layer{position:absolute;inset:0;overflow:hidden}
+#mapcanvas{position:absolute;top:0;left:0;width:100%;height:100%;cursor:crosshair;backface-visibility:hidden}
+#battlearea{display:none;position:absolute;inset:0;overflow:hidden;background:#1a0f00;z-index:var(--z-battlearea)}
+
+/* The battle coming up over the map, and going from it (battle-hud.js battlePassage) */
+#battlearea.is-coming { opacity: 0; pointer-events: none; }
+#battlearea.is-coming.is-here { opacity: 1; transition: opacity 0.42s ease; }
+#battlearea.is-going { pointer-events: none; }
+#battlearea.is-going.is-gone { opacity: 0; transition: opacity 0.42s ease; }
+
+/* When fullscreen battle mode is active, hide all chrome */
+body.battle-fullscreen #topbar,
+body.battle-fullscreen #treasury-strain-banner,
+body.battle-fullscreen #msgbar,
+body.battle-fullscreen #log,
+body.battle-fullscreen #log-panel,
+body.battle-fullscreen #hotkey-hint { display:none !important; }
+body.battle-fullscreen #game {
+  grid-template-columns: 1fr !important;
+  grid-template-rows: 1fr !important;
+}
+body.battle-fullscreen #battlearea {
+  grid-column: 1 / -1 !important;
+  grid-row: 1 / -1 !important;
+}
